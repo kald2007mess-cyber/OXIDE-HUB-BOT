@@ -144,7 +144,9 @@ export async function onRequestPost({request,env,context}){
   if(typeof context?.waitUntil==="function")context.waitUntil(task);
   else await task;
   const total=await env.DB.prepare("SELECT COUNT(DISTINCT ti.telegram_user_id) AS total FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid WHERE u.status='active'").first();
-  return json({success:true,jobId,total:Number(total?.total||0),status:"queued"});
+  let channelTotal=0;
+  if(safeChannelIds.length){const marks=safeChannelIds.map(()=>"?").join(",");const selected=await env.DB.prepare(`SELECT COUNT(*) AS total FROM oxide_broadcast_channels WHERE enabled=1 AND id IN (${marks})`).bind(...safeChannelIds).first();channelTotal=Number(selected?.total||0);}
+  return json({success:true,jobId,total:Number(total?.total||0)+channelTotal,userTotal:Number(total?.total||0),channelTotal,status:"queued"});
  }catch(error){return json({success:false,error:"BROADCAST_FAILED",detail:String(error?.message||"").slice(0,180)},500);}
 }
 export async function onRequestGet({request,env}){
