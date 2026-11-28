@@ -88,12 +88,6 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
  const DB=env.DB;
  try{
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='sending' WHERE id=?").bind(jobId).run();
-  const users=await DB.prepare(`SELECT DISTINCT ti.telegram_user_id AS chat_id,ti.user_uuid
-   FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid
-   LEFT JOIN oxide_telegram_delivery_status ds ON ds.telegram_user_id=ti.telegram_user_id
-   WHERE u.status='active' AND COALESCE(ds.state,'reachable') <> 'blocked'
-   ORDER BY ti.telegram_user_id`).all();
-  const recipients=users.results||[];
   const ids=channelIds.map(Number).filter(Number.isSafeInteger);
   let channels=[];
   if(ids.length){
@@ -101,9 +95,30 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
    const selected=await DB.prepare(`SELECT id,title,chat_id FROM oxide_broadcast_channels WHERE enabled=1 AND id IN (${marks})`).bind(...ids).all();
    channels=selected.results||[];
   }
+  const users=await DB.prepare(`SELECT DISTINCT ti.telegram_user_id AS chat_id,ti.user_uuid
+   FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid
+   LEFT JOIN oxide_telegram_delivery_status ds ON ds.telegram_user_id=ti.telegram_user_id
+   WHERE u.status='active' AND COALESCE(ds.state,'reachable') <> 'blocked'
+   ORDER BY ti.telegram_user_id`).all();
+  const recipients=users.results||[];
   const total=recipients.length+channels.length;
   await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(total,jobId).run();
   let sent=0,failed=0;const deliveryErrors=[];
+  // CHANNELS FIRST: publish to selected channels before processing the user list.
+  for(const channel of channels){
+   try{
+    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);
+    sent++;
+    deliveryErrors.push("CHANNEL_OK "+channel.title+" ("+channel.chat_id+")");
+   }catch(error){
+    failed++;
+    deliveryErrors.push("CHANNEL "+channel.title+" ("+channel.chat_id+"): "+String(error?.message||error).slice(0,350));
+   }
+   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,error_details=? WHERE id=?")
+    .bind(sent,failed,deliveryErrors.join('\\n').slice(0,4000),jobId).run();
+   await new Promise(resolve=>setTimeout(resolve,80));
+  }
+  // Only after channel attempts finish, start sending to private bot users.
   for(const user of recipients){
    try{
     await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);
@@ -115,20 +130,16 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
     deliveryErrors.push("USER "+String(user.chat_id)+": "+reason.slice(0,350));
     if(/bot was blocked by the user/i.test(reason))await notifyBlockedUser(env,user,reason);
    }
-   if((sent+failed)%10===0)await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
+   if((sent+failed)%5===0)await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,error_details=? WHERE id=?")
+    .bind(sent,failed,deliveryErrors.join('\\n').slice(0,4000),jobId).run();
    await new Promise(resolve=>setTimeout(resolve,45));
-  }
-  for(const channel of channels){
-   try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);sent++;}
-   catch(error){failed++;deliveryErrors.push('CHANNEL '+channel.title+' ('+channel.chat_id+'): '+String(error?.message||error).slice(0,350));}
-   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
-   await new Promise(resolve=>setTimeout(resolve,80));
   }
   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,error_details=?,status='completed',finished_at=? WHERE id=?")
    .bind(sent,failed,deliveryErrors.join('\\n').slice(0,4000),Math.floor(Date.now()/1000),jobId).run();
  }catch(error){
-  await DB.prepare("UPDATE oxide_broadcast_jobs SET status='failed',sent=COALESCE(sent,0),finished_at=? WHERE id=?")
-   .bind(Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
+  const reason=String(error?.message||error||"BROADCAST_FAILED").slice(0,500);
+  await DB.prepare("UPDATE oxide_broadcast_jobs SET status='failed',error_details=?,sent=COALESCE(sent,0),finished_at=? WHERE id=?")
+   .bind("BROADCAST_WORKER_ERROR: "+reason,Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
  }
 }
 export async function onRequestPost({request,env,context}){
