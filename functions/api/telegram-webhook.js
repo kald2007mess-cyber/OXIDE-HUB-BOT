@@ -32,6 +32,18 @@ const botTexts = {
   }
 };
 
+
+async function stableUserUuid(telegramId) {
+  const digest = new Uint8Array(await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode("OXIDE-HUB-TELEGRAM:" + String(telegramId))
+  ));
+  const bytes = digest.slice(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x50;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -318,6 +330,36 @@ export async function onRequestPost({ request, env }) {
           `).bind(invitedTelegramId, referrerTelegramId, Math.floor(Date.now() / 1000)).run();
         }
       }
+    }
+
+    // Register every private-chat /start user immediately, even if they never open the Mini App.
+    // This makes all bot joiners eligible for future broadcasts.
+    if (env.DB && String(message.chat.type) === "private" && String(message.chat.id) === String(message.from.id)) {
+      const telegramId = String(message.from.id);
+      const userUuid = await stableUserUuid(telegramId);
+      const now = Math.floor(Date.now() / 1000);
+      const publicId = "OX-" + userUuid.replace(/-/g, "").slice(0, 8).toUpperCase();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS telegram_identities (
+        telegram_user_id TEXT PRIMARY KEY,
+        user_uuid TEXT NOT NULL UNIQUE REFERENCES users(user_uuid),
+        created_at INTEGER NOT NULL
+      )`).run();
+      await env.DB.prepare(`INSERT OR IGNORE INTO users
+        (user_uuid, public_id, points, status, created_at, updated_at)
+        VALUES (?, ?, 0, 'active', ?, ?)`).bind(userUuid, publicId, now, now).run();
+      await env.DB.prepare(`INSERT OR IGNORE INTO telegram_identities
+        (telegram_user_id, user_uuid, created_at) VALUES (?, ?, ?)`)
+        .bind(telegramId, userUuid, now).run();
+      // A fresh /start proves the private bot chat is reachable again.
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_telegram_delivery_status (
+        telegram_user_id TEXT PRIMARY KEY, user_uuid TEXT, state TEXT NOT NULL,
+        checked_at INTEGER NOT NULL, error_text TEXT
+      )`).run();
+      await env.DB.prepare(`INSERT INTO oxide_telegram_delivery_status
+        (telegram_user_id,user_uuid,state,checked_at,error_text) VALUES(?,?,'reachable',?,NULL)
+        ON CONFLICT(telegram_user_id) DO UPDATE SET user_uuid=excluded.user_uuid,
+        state='reachable',checked_at=excluded.checked_at,error_text=NULL`)
+        .bind(telegramId, userUuid, now).run();
     }
 
     // Do not register /admin in the public command menu. The owner can still
