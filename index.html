@@ -2738,20 +2738,29 @@ async function claimPlatformDelivery(offer,subscriptionRetry=false){
 async function trackPlatformDeliveryProgress(button,offer,fileIndex){
  const card=button.closest(".oxide-delivery-file"),progress=card?.querySelector(".oxide-download-progress"),fill=card?.querySelector(".oxide-download-fill"),percent=card?.querySelector(".oxide-download-percent"),status=document.getElementById("platformDeliveryViewerStatus");
  if(button.dataset.sending==="1")return;
- button.dataset.sending="1";button.disabled=true;button.textContent="⏳ جارٍ تجهيز التحميل المباشر…";
- if(progress)progress.hidden=false;if(fill){fill.style.width="100%";fill.classList.remove("oxide-download-indeterminate");}if(percent)percent.textContent="تم بدء التحميل";
- if(status)status.textContent="سيتم تنزيل الملف مباشرة من التخزين الآمن إلى جهازك، دون إرساله عبر Telegram.";
+ button.dataset.sending="1";button.disabled=true;button.textContent="⏳ جارٍ إرسال رابط التحميل إلى البوت...";
+ if(progress)progress.hidden=false;
+ if(fill){fill.style.width="35%";fill.classList.add("oxide-download-indeterminate");}
+ if(percent)percent.textContent="جارٍ الإرسال";
+ if(status)status.textContent="سيصلك الآن إشعار في محادثة OXIDE HUB يحتوي على رابط تنزيل الملف.";
  try{
-  const url="/api/platform-delivery?offer="+encodeURIComponent(offer)+"&file="+encodeURIComponent(fileIndex);
-  const link=document.createElement("a");link.href=url;link.style.display="none";document.body.appendChild(link);link.click();link.remove();
-  button.classList.add("is-downloaded");button.textContent="✓ بدأ تنزيل الملف";
-  if(percent)percent.textContent="بدأ";
-  if(status)status.textContent="إذا لم يبدأ التنزيل، اضغط على الزر مرة أخرى.";
+  const response=await fetch("/api/platform-delivery?offer="+encodeURIComponent(offer),{
+   method:"POST",credentials:"same-origin",cache:"no-store",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({offer,fileIndex})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success)throw new Error(result.error||"TELEGRAM_SEND_FAILED");
+  button.classList.add("is-downloaded");button.textContent="✓ تم إرسال رابط التحميل";
+  if(fill){fill.style.width="100%";fill.classList.remove("oxide-download-indeterminate");}
+  if(percent)percent.textContent="تم الإرسال";
+  if(status)status.textContent="✓ أرسل OXIDE HUB رسالة إلى محادثتك في Telegram. افتح المحادثة واضغط «تحميل الملف».";
  }catch(error){
-  button.textContent="↻ إعادة المحاولة";button.disabled=false;
-  if(fill)fill.style.width="0%";
-  if(percent)percent.textContent="تعذّر بدء التنزيل";
-  if(status)status.textContent="تعذّر بدء التنزيل: "+(error.message||"DOWNLOAD_FAILED");
+  button.textContent="↻ إعادة إرسال رابط التحميل";button.disabled=false;
+  if(fill){fill.style.width="0%";fill.classList.remove("oxide-download-indeterminate");}
+  if(percent)percent.textContent="تعذّر الإرسال";
+  const friendly=error.message==="TELEGRAM_SEND_FAILED"?"تعذّر إرسال الرسالة إلى Telegram. تأكد أنك بدأت محادثة مع البوت ثم أعد المحاولة.":error.message;
+  if(status)status.textContent="تعذّر إرسال رابط التحميل: "+(friendly||"DOWNLOAD_FAILED");
  }finally{delete button.dataset.sending;}
 }
 
