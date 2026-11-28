@@ -131,11 +131,13 @@ export async function onRequestPost({request,env}){
   const downloadUrl=new URL("/api/platform-download?token="+token,url.origin).toString();
   const bytes=Number(object.size||file.size||0);
   const sizeLabel=bytes>=1073741824?(bytes/1073741824).toFixed(2)+" GB":bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB";
-  const textMessage="📦 ملفك جاهز للتحميل من OXIDE HUB\\n\\n📄 "+String(file.name||"ملف")+"\\n📦 الحجم: "+sizeLabel+"\\n\\nاضغط الزر أدناه لتنزيل الملف مباشرة.";
+  const offerTitles={beta:"BETA",beta_pc:"BETA PC",ios:"IOS",android:"ANDROID"};
+  const offerTitle=offerTitles[offer]||"OXIDE HUB";
+  const textMessage="📦 <b>OXIDE HUB</b>\\n━━━━━━━━━━━━━━━━━━\\n✅ <b>رابط التحميل جاهز</b>\\n\\n🎮 <b>الإصدار:</b> "+offerTitle+"\\n📦 <b>حجم الملف:</b> "+sizeLabel+"\\n\\nاضغط على الزر الأخضر أدناه لبدء التحميل.";
   try{
    const tg=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{
     method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({chat_id:String(auth.telegramUserId||""),text:textMessage,reply_markup:{inline_keyboard:[[{text:"⬇️ تحميل الملف",url:downloadUrl}]]},disable_web_page_preview:true})
+    body:JSON.stringify({chat_id:String(auth.telegramUserId||""),text:textMessage,parse_mode:"HTML",reply_markup:{inline_keyboard:[[{text:"⬇️ تنزيل "+offerTitle,style:"success",url:downloadUrl}]]},disable_web_page_preview:true})
    });
    const result=await tg.json().catch(()=>null);
    if(!tg.ok||!result?.ok)throw new Error("TELEGRAM_SEND_FAILED");
