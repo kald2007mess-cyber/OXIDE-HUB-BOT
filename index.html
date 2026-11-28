@@ -2754,7 +2754,8 @@ async function trackPlatformDeliveryProgress(button,offer,fileIndex){
   button.classList.add("is-downloaded");button.textContent="✓ تم إرسال رابط التحميل";
   if(fill){fill.style.width="100%";fill.classList.remove("oxide-download-indeterminate");}
   if(percent)percent.textContent="تم الإرسال";
-  if(status)status.textContent="✓ أرسل OXIDE HUB رسالة إلى محادثتك في Telegram. افتح المحادثة واضغط «تحميل الملف».";
+  if(status)status.textContent="✓ أرسل OXIDE HUB رسالة إلى محادثتك في Telegram. جارٍ إغلاق التطبيق...";
+  if(window.Telegram?.WebApp?.close){setTimeout(()=>{try{window.Telegram.WebApp.close();}catch(closeError){console.warn("Mini App close unavailable",closeError);}},900);}
  }catch(error){
   button.textContent="↻ إعادة إرسال رابط التحميل";button.disabled=false;
   if(fill){fill.style.width="0%";fill.classList.remove("oxide-download-indeterminate");}
