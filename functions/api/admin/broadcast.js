@@ -31,11 +31,62 @@ async function sendToUser(token,chatId,body,mediaType,fileId){
  if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:body||undefined,reply_markup});
  return telegram(token,"sendMessage",{chat_id:chatId,text:body,disable_web_page_preview:false,reply_markup});
 }
+async function ensureDeliveryStatus(DB){
+ await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_telegram_delivery_status(
+  telegram_user_id TEXT PRIMARY KEY,user_uuid TEXT,state TEXT NOT NULL CHECK(state IN ('reachable','blocked')),
+  checked_at INTEGER NOT NULL,error_text TEXT
+ )`).run();
+}
+async function saveDeliveryStatus(DB,user,state,errorText=""){
+ await ensureDeliveryStatus(DB);
+ await DB.prepare(`INSERT INTO oxide_telegram_delivery_status(telegram_user_id,user_uuid,state,checked_at,error_text)
+  VALUES(?,?,?,?,?)
+  ON CONFLICT(telegram_user_id) DO UPDATE SET user_uuid=excluded.user_uuid,state=excluded.state,
+  checked_at=excluded.checked_at,error_text=excluded.error_text`)
+  .bind(String(user.chat_id),String(user.user_uuid||""),state,Math.floor(Date.now()/1000),String(errorText).slice(0,500)||null).run();
+}
+async function notifyBlockedUser(env,user,errorText){
+ const DB=env.DB;
+ await ensureDeliveryStatus(DB);
+ const previous=await DB.prepare("SELECT state FROM oxide_telegram_delivery_status WHERE telegram_user_id=?").bind(String(user.chat_id)).first();
+ await saveDeliveryStatus(DB,user,"blocked",errorText);
+ if(previous?.state==="blocked")return;
+ const [profile,missions,ads,adsgram]=await Promise.all([
+  DB.prepare(`SELECT u.points,p.first_name,p.last_name,p.username,u.public_id
+   FROM users u LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid
+   WHERE u.user_uuid=? LIMIT 1`).bind(String(user.user_uuid)).first().catch(()=>null),
+  DB.prepare(`SELECT
+    (SELECT COUNT(*) FROM mission_submissions WHERE user_id=? AND status='approved')+
+    (SELECT COUNT(*) FROM telegram_channel_claims WHERE user_id=?) AS total`)
+   .bind(String(user.user_uuid),String(user.user_uuid)).first().catch(()=>null),
+  DB.prepare("SELECT completed_ads FROM reward_ad_cycles WHERE user_id=?").bind(String(user.user_uuid)).first().catch(()=>null),
+  DB.prepare("SELECT COUNT(*) AS total FROM adsgram_ad_analytics WHERE user_id=? AND event_type='completion'").bind(String(user.user_uuid)).first().catch(()=>null)
+ ]);
+ const name=[profile?.first_name,profile?.last_name].filter(Boolean).join(" ")||"غير متوفر";
+ const username=profile?.username?"@"+profile.username:"غير متوفر";
+ const lines=[
+  "🚫 مستخدم حظر بوت OXIDE HUB",
+  "🆔 Telegram ID: "+String(user.chat_id),
+  "👤 الاسم: "+name,
+  "🔗 Username: "+username,
+  "🪪 OX ID: "+String(profile?.public_id||"غير متوفر"),
+  "💎 رصيد OX: "+String(Number(profile?.points||0)),
+  "📋 المهام المكتملة: "+String(Number(missions?.total||0)),
+  "📺 إعلانات الدورة: "+String(Number(ads?.completed_ads||0))+"/10",
+  "🎬 إعلانات AdsGram المكتملة: "+String(Number(adsgram?.total||0)),
+  "🕒 وقت الاكتشاف: "+new Date().toLocaleString("en-GB",{timeZone:"Africa/Algiers",hour12:false}),
+  "⚠️ سبب Telegram: "+String(errorText).slice(0,250)
+ ];
+ const recipient=env.OXIDE_OWNER_TELEGRAM_ID||env.TELEGRAM_ADMIN_ID;
+ if(recipient&&env.TELEGRAM_BOT_TOKEN){
+  await telegram(env.TELEGRAM_BOT_TOKEN,"sendMessage",{chat_id:String(recipient),text:lines.join("\\n")}).catch(e=>console.error("[OXIDE_BLOCK_NOTICE]",e?.message||e));
+ }
+}
 async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
  const DB=env.DB;
  try{
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='sending' WHERE id=?").bind(jobId).run();
-  const users=await DB.prepare(`SELECT DISTINCT ti.telegram_user_id AS chat_id
+  const users=await DB.prepare(`SELECT DISTINCT ti.telegram_user_id AS chat_id,ti.user_uuid
    FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid
    WHERE u.status='active' ORDER BY ti.telegram_user_id`).all();
   const recipients=users.results||[];
@@ -50,8 +101,15 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(total,jobId).run();
   let sent=0,failed=0;
   for(const user of recipients){
-   try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);sent++;}
-   catch{failed++;}
+   try{
+    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);
+    sent++;
+    await saveDeliveryStatus(DB,user,"reachable");
+   }catch(error){
+    failed++;
+    const reason=String(error?.message||error);
+    if(/bot was blocked by the user/i.test(reason))await notifyBlockedUser(env,user,reason);
+   }
    if((sent+failed)%10===0)await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
    await new Promise(resolve=>setTimeout(resolve,45));
   }
