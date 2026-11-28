@@ -13,13 +13,14 @@ async function ensure(DB){
   channel_ids TEXT NOT NULL DEFAULT '[]',
   status TEXT NOT NULL DEFAULT 'queued',total INTEGER NOT NULL DEFAULT 0,
   sent INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,
-  created_at INTEGER NOT NULL,finished_at INTEGER
+  created_at INTEGER NOT NULL,finished_at INTEGER,error_details TEXT NOT NULL DEFAULT ''
  )`).run();
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_broadcast_channels(
   id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,chat_id TEXT NOT NULL UNIQUE,
   enabled INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL
  )`).run();
  try{await DB.prepare("ALTER TABLE oxide_broadcast_jobs ADD COLUMN channel_ids TEXT NOT NULL DEFAULT '[]'").run();}catch{}
+ try{await DB.prepare("ALTER TABLE oxide_broadcast_jobs ADD COLUMN error_details TEXT NOT NULL DEFAULT ''").run();}catch{}
 }
 async function channelList(DB){
  const r=await DB.prepare("SELECT id,title,chat_id,enabled,created_at FROM oxide_broadcast_channels ORDER BY id DESC").all();
@@ -99,7 +100,7 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   }
   const total=recipients.length+channels.length;
   await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(total,jobId).run();
-  let sent=0,failed=0;
+  let sent=0,failed=0;const channelErrors=[];
   for(const user of recipients){
    try{
     await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);
@@ -115,12 +116,12 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   }
   for(const channel of channels){
    try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);sent++;}
-   catch{failed++;}
+   catch(error){failed++;channelErrors.push(channel.title+' ('+channel.chat_id+'): '+String(error?.message||error).slice(0,350));}
    await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
    await new Promise(resolve=>setTimeout(resolve,80));
   }
-  await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,status='completed',finished_at=? WHERE id=?")
-   .bind(sent,failed,Math.floor(Date.now()/1000),jobId).run();
+  await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,error_details=?,status='completed',finished_at=? WHERE id=?")
+   .bind(sent,failed,channelErrors.join('\\n').slice(0,4000),Math.floor(Date.now()/1000),jobId).run();
  }catch(error){
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='failed',sent=COALESCE(sent,0),finished_at=? WHERE id=?")
    .bind(Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
@@ -214,7 +215,7 @@ export async function onRequestGet({request,env}){
   if(!auth.ok)return adminAuthResponse(auth);
   if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
   await ensure(env.DB);
-  const job=await env.DB.prepare("SELECT id,status,total,sent,failed,created_at,finished_at FROM oxide_broadcast_jobs ORDER BY id DESC LIMIT 1").first();
+  const job=await env.DB.prepare("SELECT id,status,total,sent,failed,created_at,finished_at,error_details FROM oxide_broadcast_jobs ORDER BY id DESC LIMIT 1").first();
   return json({success:true,job:job||null});
  }catch{return json({success:false,error:"BROADCAST_STATUS_FAILED"},500);}
 }
