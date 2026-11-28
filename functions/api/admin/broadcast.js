@@ -90,7 +90,9 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='sending' WHERE id=?").bind(jobId).run();
   const users=await DB.prepare(`SELECT DISTINCT ti.telegram_user_id AS chat_id,ti.user_uuid
    FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid
-   WHERE u.status='active' ORDER BY ti.telegram_user_id`).all();
+   LEFT JOIN oxide_telegram_delivery_status ds ON ds.telegram_user_id=ti.telegram_user_id
+   WHERE u.status='active' AND COALESCE(ds.state,'reachable') <> 'blocked'
+   ORDER BY ti.telegram_user_id`).all();
   const recipients=users.results||[];
   const ids=channelIds.map(Number).filter(Number.isSafeInteger);
   let channels=[];
