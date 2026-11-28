@@ -100,7 +100,7 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   }
   const total=recipients.length+channels.length;
   await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(total,jobId).run();
-  let sent=0,failed=0;const channelErrors=[];
+  let sent=0,failed=0;const deliveryErrors=[];
   for(const user of recipients){
    try{
     await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);
@@ -109,6 +109,7 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
    }catch(error){
     failed++;
     const reason=String(error?.message||error);
+    deliveryErrors.push("USER "+String(user.chat_id)+": "+reason.slice(0,350));
     if(/bot was blocked by the user/i.test(reason))await notifyBlockedUser(env,user,reason);
    }
    if((sent+failed)%10===0)await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
@@ -116,12 +117,12 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   }
   for(const channel of channels){
    try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);sent++;}
-   catch(error){failed++;channelErrors.push(channel.title+' ('+channel.chat_id+'): '+String(error?.message||error).slice(0,350));}
+   catch(error){failed++;deliveryErrors.push('CHANNEL '+channel.title+' ('+channel.chat_id+'): '+String(error?.message||error).slice(0,350));}
    await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
    await new Promise(resolve=>setTimeout(resolve,80));
   }
   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,error_details=?,status='completed',finished_at=? WHERE id=?")
-   .bind(sent,failed,channelErrors.join('\\n').slice(0,4000),Math.floor(Date.now()/1000),jobId).run();
+   .bind(sent,failed,deliveryErrors.join('\\n').slice(0,4000),Math.floor(Date.now()/1000),jobId).run();
  }catch(error){
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='failed',sent=COALESCE(sent,0),finished_at=? WHERE id=?")
    .bind(Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
