@@ -2068,6 +2068,7 @@ async function refreshBroadcastStatus(){
   const job=result.job;
   const labels={queued:"В очереди",sending:"Отправка",completed:"Отправка завершена",failed:"Отправка остановлена из-за ошибки"};
   status.textContent="Статус последней рассылки: "+(labels[job.status]||job.status)+" — Отправлено: "+Number(job.sent||0)+" — ошибок: "+Number(job.failed||0)+" — всего получателей: "+Number(job.total||0);
+  if(job.error_details){const details=document.createElement("pre");details.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb7b7;background:rgba(100,20,25,.22);border:1px solid rgba(255,120,120,.3);border-radius:10px;padding:10px;margin-top:9px;font:12px/1.6 Arial";details.textContent="تفاصيل فشل القنوات:\\n"+job.error_details;status.appendChild(details);}
  }catch(error){status.textContent="Не удалось обновить статус рассылки: "+error.message;}
 }
 /* Остальные разделы управления */
