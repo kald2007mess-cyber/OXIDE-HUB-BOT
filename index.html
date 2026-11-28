@@ -2735,25 +2735,23 @@ async function claimPlatformDelivery(offer,subscriptionRetry=false){
  }
 }
 
-async function trackPlatformDeliveryProgress(button,offer){
+async function trackPlatformDeliveryProgress(button,offer,fileIndex){
  const card=button.closest(".oxide-delivery-file"),progress=card?.querySelector(".oxide-download-progress"),fill=card?.querySelector(".oxide-download-fill"),percent=card?.querySelector(".oxide-download-percent"),status=document.getElementById("platformDeliveryViewerStatus");
  if(button.dataset.sending==="1")return;
- button.dataset.sending="1";button.disabled=true;button.textContent="⏳ جارٍ إرسال الملف إلى محادثة البوت…";
- if(progress)progress.hidden=false;if(fill){fill.style.width="35%";fill.classList.add("oxide-download-indeterminate");}if(percent)percent.textContent="إرسال إلى تيليجرام";
- if(status)status.textContent="انتظر، سيصلك الملف كرسالة من OXIDE HUB داخل محادثة البوت.";
+ button.dataset.sending="1";button.disabled=true;button.textContent="⏳ جارٍ تجهيز التحميل المباشر…";
+ if(progress)progress.hidden=false;if(fill){fill.style.width="100%";fill.classList.remove("oxide-download-indeterminate");}if(percent)percent.textContent="تم بدء التحميل";
+ if(status)status.textContent="سيتم تنزيل الملف مباشرة من التخزين الآمن إلى جهازك، دون إرساله عبر Telegram.";
  try{
-  const response=await fetch("/api/admin/beta-delivery",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({offer})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.success)throw new Error(data.error||"TELEGRAM_DELIVERY_FAILED");
-  if(fill){fill.classList.remove("oxide-download-indeterminate");fill.style.width="100%";}
-  if(percent)percent.textContent="تم الإرسال";
-  button.classList.add("is-downloaded");button.textContent="✓ تم إرسال الملف إلى محادثة البوت";
-  if(status)status.textContent="✅ تم إرسال الملف بنجاح. جارٍ إغلاق Mini App والعودة إلى المحادثة…";setTimeout(()=>{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&typeof tg.close==="function"){tg.close();return;}},500);
+  const url="/api/platform-delivery?offer="+encodeURIComponent(offer)+"&file="+encodeURIComponent(fileIndex);
+  const link=document.createElement("a");link.href=url;link.style.display="none";document.body.appendChild(link);link.click();link.remove();
+  button.classList.add("is-downloaded");button.textContent="✓ بدأ تنزيل الملف";
+  if(percent)percent.textContent="بدأ";
+  if(status)status.textContent="إذا لم يبدأ التنزيل، اضغط على الزر مرة أخرى.";
  }catch(error){
-  button.textContent="↻ إعادة إرسال الملف";button.disabled=false;
-  if(fill)fill.classList.remove("oxide-download-indeterminate");
-  if(percent)percent.textContent="تعذّر الإرسال";
-  if(status)status.textContent="لم يتم إرسال الملف: "+(error.message||"DELIVERY_FAILED");
+  button.textContent="↻ إعادة المحاولة";button.disabled=false;
+  if(fill)fill.style.width="0%";
+  if(percent)percent.textContent="تعذّر بدء التنزيل";
+  if(status)status.textContent="تعذّر بدء التنزيل: "+(error.message||"DOWNLOAD_FAILED");
  }finally{delete button.dataset.sending;}
 }
 
@@ -2779,7 +2777,7 @@ function openPlatformDeliveryViewer(offer,data){
   const card=document.createElement("article");card.className="oxide-delivery-file";
   const name=document.createElement("strong");name.textContent=file.name||("File "+(index+1));
   const size=document.createElement("small");const bytes=Number(file.size||0);size.textContent=bytes<=0?"الحجم غير متاح":bytes<1024?(bytes+" B"):bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";
-  const download=document.createElement("button");download.type="button";download.textContent="⬇ إرسال الملف إلى محادثة البوت";download.className="oxide-delivery-download";download.addEventListener("click",()=>trackPlatformDeliveryProgress(download,offer));
+  const download=document.createElement("button");download.type="button";download.textContent="⬇ إرسال الملف إلى محادثة البوت";download.className="oxide-delivery-download";download.addEventListener("click",()=>trackPlatformDeliveryProgress(download,offer,index));
   const progress=document.createElement("div");progress.className="oxide-download-progress";progress.hidden=true;
   const track=document.createElement("div");track.className="oxide-download-track";
   const fill=document.createElement("div");fill.className="oxide-download-fill";fill.style.width="0%";track.appendChild(fill);
