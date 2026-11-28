@@ -10,10 +10,20 @@ async function telegram(token,method,payload){
 async function ensure(DB){
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_broadcast_jobs(
   id INTEGER PRIMARY KEY AUTOINCREMENT,body TEXT NOT NULL,media_type TEXT,media_file_id TEXT,
+  channel_ids TEXT NOT NULL DEFAULT '[]',
   status TEXT NOT NULL DEFAULT 'queued',total INTEGER NOT NULL DEFAULT 0,
   sent INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,finished_at INTEGER
  )`).run();
+ await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_broadcast_channels(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,chat_id TEXT NOT NULL UNIQUE,
+  enabled INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL
+ )`).run();
+ try{await DB.prepare("ALTER TABLE oxide_broadcast_jobs ADD COLUMN channel_ids TEXT NOT NULL DEFAULT '[]'").run();}catch{}
+}
+async function channelList(DB){
+ const r=await DB.prepare("SELECT id,title,chat_id,enabled,created_at FROM oxide_broadcast_channels ORDER BY id DESC").all();
+ return r.results||[];
 }
 async function sendToUser(token,chatId,body,mediaType,fileId){
  const reply_markup={inline_keyboard:[[{text:"🚀 افتح بوت OXIDE HUB",url:"https://t.me/OxideHub_bot",style:"success"}]]};
@@ -21,7 +31,7 @@ async function sendToUser(token,chatId,body,mediaType,fileId){
  if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:body||undefined,reply_markup});
  return telegram(token,"sendMessage",{chat_id:chatId,text:body,disable_web_page_preview:false,reply_markup});
 }
-async function runBroadcast(env,jobId,body,mediaType,fileId){
+async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
  const DB=env.DB;
  try{
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='sending' WHERE id=?").bind(jobId).run();
@@ -29,15 +39,27 @@ async function runBroadcast(env,jobId,body,mediaType,fileId){
    FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid
    WHERE u.status='active' ORDER BY ti.telegram_user_id`).all();
   const recipients=users.results||[];
-  await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(recipients.length,jobId).run();
+  const ids=channelIds.map(Number).filter(Number.isSafeInteger);
+  let channels=[];
+  if(ids.length){
+   const marks=ids.map(()=>"?").join(",");
+   const selected=await DB.prepare(`SELECT id,title,chat_id FROM oxide_broadcast_channels WHERE enabled=1 AND id IN (${marks})`).bind(...ids).all();
+   channels=selected.results||[];
+  }
+  const total=recipients.length+channels.length;
+  await DB.prepare("UPDATE oxide_broadcast_jobs SET total=? WHERE id=?").bind(total,jobId).run();
   let sent=0,failed=0;
   for(const user of recipients){
    try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);sent++;}
    catch{failed++;}
-   if((sent+failed)%10===0){
-    await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
-   }
+   if((sent+failed)%10===0)await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
    await new Promise(resolve=>setTimeout(resolve,45));
+  }
+  for(const channel of channels){
+   try{await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);sent++;}
+   catch{failed++;}
+   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=? WHERE id=?").bind(sent,failed,jobId).run();
+   await new Promise(resolve=>setTimeout(resolve,80));
   }
   await DB.prepare("UPDATE oxide_broadcast_jobs SET sent=?,failed=?,status='completed',finished_at=? WHERE id=?")
    .bind(sent,failed,Math.floor(Date.now()/1000),jobId).run();
@@ -50,12 +72,41 @@ export async function onRequestPost({request,env,context}){
  try{
   if(!env.DB||!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_ADMIN_ID)return json({success:false,error:"SERVER_CONFIGURATION_MISSING"},500);
   const contentType=request.headers.get("Content-Type")||"";
-  let initData="",body="",mediaType=null,file=null;
+  let initData="",body="",mediaType=null,file=null,channelIds=[];
+  if(contentType.includes("application/json")){
+   const data=await request.json().catch(()=>({}));
+   initData=String(data.initData||"");
+   const auth=await authorizeAdmin(initData,env,"security");
+   if(!auth.ok)return adminAuthResponse(auth);
+   if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+   await ensure(env.DB);
+   const action=String(data.action||"");
+   if(action==="channel_list")return json({success:true,channels:await channelList(env.DB)});
+   if(action==="channel_save"){
+    const title=String(data.title||"").trim().slice(0,100);
+    const chatId=String(data.chat_id||"").trim().slice(0,100);
+    if(!title||!/^(@[A-Za-z0-9_]{5,}|-100[0-9]{5,})$/.test(chatId))return json({success:false,error:"INVALID_CHANNEL_DATA"},400);
+    const now=Math.floor(Date.now()/1000);
+    await env.DB.prepare("INSERT INTO oxide_broadcast_channels(title,chat_id,enabled,created_at) VALUES(?,?,1,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title,enabled=1").bind(title,chatId,now).run();
+    return json({success:true,channels:await channelList(env.DB)});
+   }
+   if(action==="channel_toggle"){
+    await env.DB.prepare("UPDATE oxide_broadcast_channels SET enabled=? WHERE id=?").bind(Number(data.enabled)?1:0,Number(data.id)).run();
+    return json({success:true,channels:await channelList(env.DB)});
+   }
+   if(action==="channel_delete"){
+    await env.DB.prepare("DELETE FROM oxide_broadcast_channels WHERE id=?").bind(Number(data.id)).run();
+    return json({success:true,channels:await channelList(env.DB)});
+   }
+   return json({success:false,error:"INVALID_ACTION"},400);
+  }
   if(contentType.includes("multipart/form-data")){
    const form=await request.formData();
    initData=String(form.get("initData")||"");
    body=String(form.get("message")||"").trim();
    file=form.get("media");
+   try{channelIds=JSON.parse(String(form.get("channelIds")||"[]"));}catch{channelIds=[];}
+   if(!Array.isArray(channelIds))channelIds=[];
   }else{
    const data=await request.json().catch(()=>({}));
    initData=String(data.initData||"");body=String(data.message||"").trim();
@@ -83,12 +134,13 @@ export async function onRequestPost({request,env,context}){
    await telegram(env.TELEGRAM_BOT_TOKEN,"deleteMessage",{chat_id:env.TELEGRAM_ADMIN_ID,message_id:sent.message_id}).catch(()=>{});
   }
   await ensure(env.DB);
+  const safeChannelIds=channelIds.map(Number).filter(n=>Number.isSafeInteger(n)&&n>0);
   const now=Math.floor(Date.now()/1000);
-  const created=await env.DB.prepare("INSERT INTO oxide_broadcast_jobs(body,media_type,media_file_id,status,created_at) VALUES(?,?,?,'queued',?)")
-   .bind(body,mediaType,fileId,now).run();
+  const created=await env.DB.prepare("INSERT INTO oxide_broadcast_jobs(body,media_type,media_file_id,channel_ids,status,created_at) VALUES(?,?,?,?,'queued',?)")
+   .bind(body,mediaType,fileId,JSON.stringify(safeChannelIds),now).run();
   const jobId=Number(created.meta?.last_row_id||0);
   if(!jobId)return json({success:false,error:"BROADCAST_JOB_CREATE_FAILED"},500);
-  const task=runBroadcast(env,jobId,body,mediaType,fileId);
+  const task=runBroadcast(env,jobId,body,mediaType,fileId,safeChannelIds);
   if(typeof context?.waitUntil==="function")context.waitUntil(task);
   else await task;
   const total=await env.DB.prepare("SELECT COUNT(DISTINCT ti.telegram_user_id) AS total FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid WHERE u.status='active'").first();
