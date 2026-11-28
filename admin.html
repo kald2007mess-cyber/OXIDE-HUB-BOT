@@ -851,7 +851,7 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <p class="note">Все активные каналы обязательны для подписки. Вы можете отключить условие, изменить его или удалить.</p>
 <div id="downloadConditionsList" class="download-conditions-list">Загрузка условий...</div><div id="downloadConditionsStatus" class="platform-status" role="status"></div>
 </div></div>
-<div id="broadcastPage" class="hidden"><div class="card"><button class="back" onclick="closeBroadcastPage()">⬅ Назад в панель управления</button><h3>📢 Новая рассылка</h3><p class="note">Напишите сообщение и при необходимости прикрепите изображение или видео. После публикации бот отправит рассылку всем зарегистрированным и активным пользователям.</p><div class="field"><label>Текст сообщения</label><textarea id="broadcastMessage" maxlength="4000" rows="6" placeholder="Введите сообщение для пользователей..."></textarea></div><div class="field"><label>Прикрепить изображение или видео (необязательно)</label><input id="broadcastMedia" type="file" accept="image/*,video/*"></div><div class="platform-status" id="broadcastMediaInfo">Можно отправить только текст или прикрепить изображение/видео. Максимальный размер файла — 50 МБ.</div><button id="broadcastPublishButton" onclick="publishBroadcast()">📢 Отправить всем пользователям</button><div class="platform-status" id="broadcastStatus">Отправка начнётся только после вашего подтверждения.</div><button class="secondary" id="broadcastRefreshButton" onclick="refreshBroadcastStatus()" style="margin-top:10px">Обновить статус рассылки</button></div></div>
+<div id="broadcastPage" class="hidden"><div class="card"><button class="back" onclick="closeBroadcastPage()">⬅ Назад в панель управления</button><h3>📢 Новая рассылка</h3><p class="note">Напишите сообщение и при необходимости прикрепите изображение или видео. После публикации бот отправит рассылку всем зарегистрированным и активным пользователям.</p><section class="card" style="margin:12px 0;padding:14px"><h3>📡 قنوات النشر</h3><p class="note">اختر القنوات التي تريد إرسال المنشور إليها. يجب إضافة البوت كمشرف مع صلاحية نشر الرسائل في كل قناة.</p><div class="field"><label>اسم القناة</label><input id="broadcastChannelTitle" maxlength="100" placeholder="مثال: OXIDE HUB News"></div><div class="field"><label>معرّف القناة (@username أو -100...)</label><input id="broadcastChannelChatId" maxlength="100" placeholder="@YourChannel"></div><button type="button" class="secondary" onclick="saveBroadcastChannel()">＋ إضافة قناة</button><div id="broadcastChannelsList" class="platform-status" style="margin-top:10px">تحميل القنوات...</div><div id="broadcastChannelsStatus" class="platform-status"></div></section><div class="field"><label>Текст сообщения</label><textarea id="broadcastMessage" maxlength="4000" rows="6" placeholder="Введите сообщение для пользователей..."></textarea></div><div class="field"><label>Прикрепить изображение или видео (необязательно)</label><input id="broadcastMedia" type="file" accept="image/*,video/*"></div><div class="platform-status" id="broadcastMediaInfo">Можно отправить только текст или прикрепить изображение/видео. Максимальный размер файла — 50 МБ.</div><button id="broadcastPublishButton" onclick="publishBroadcast()">📢 Отправить всем пользователям</button><div class="platform-status" id="broadcastStatus">Отправка начнётся только после вашего подтверждения.</div><button class="secondary" id="broadcastRefreshButton" onclick="refreshBroadcastStatus()" style="margin-top:10px">Обновить статус рассылки</button></div></div>
 <div id="adsEarningsPage" class="hidden"><div class="card earnings-dashboard">
 <button class="back" onclick="closeAdsEarningsPage()">⬅ Назад в панель управления</button>
 <div class="earnings-hero"><div><span class="platform-eyebrow">OXIDE HUB • REVENUE CENTER</span><h2>💲 Доходы и реклама</h2><p>Панель мониторинга эффективности рекламы и расчётного дохода</p></div><div class="earnings-hero-icon">↗</div></div>
@@ -2002,10 +2002,40 @@ function openBroadcastPage(){
  document.getElementById("mainMenu").classList.add("hidden");
  document.getElementById("broadcastPage").classList.remove("hidden");
  document.getElementById("broadcastStatus").textContent="Отправка начнётся только после вашего подтверждения.";
+ loadBroadcastChannels();
 }
 function closeBroadcastPage(){
  document.getElementById("broadcastPage").classList.add("hidden");
  document.getElementById("mainMenu").classList.remove("hidden");
+}
+let broadcastChannels=[];
+async function broadcastChannelRequest(payload){
+ const response=await fetch("/api/admin/broadcast",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({...payload,initData:tg.initData})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success)throw new Error(data.detail||data.error||"CHANNEL_ACTION_FAILED");
+ return data;
+}
+async function loadBroadcastChannels(){
+ const box=document.getElementById("broadcastChannelsList");if(!box)return;
+ try{
+  const data=await broadcastChannelRequest({action:"channel_list"});broadcastChannels=data.channels||[];
+  box.replaceChildren();
+  if(!broadcastChannels.length){box.textContent="لم تتم إضافة قنوات بعد.";return;}
+  for(const channel of broadcastChannels){
+   const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)";
+   const check=document.createElement("input");check.type="checkbox";check.className="broadcast-channel-check";check.value=String(channel.id);check.checked=Number(channel.enabled)===1;check.disabled=Number(channel.enabled)!==1;check.style.width="20px";
+   const label=document.createElement("span");label.style.flex="1";label.textContent=channel.title+" • "+channel.chat_id+(Number(channel.enabled)===1?"":" (معطلة)");
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=Number(channel.enabled)===1?"تعطيل":"تفعيل";toggle.style.width="auto";toggle.onclick=async()=>{await broadcastChannelRequest({action:"channel_toggle",id:channel.id,enabled:Number(channel.enabled)===1?0:1});await loadBroadcastChannels();};
+   const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="حذف";del.style.width="auto";del.onclick=async()=>{if(!confirm("حذف هذه القناة من قائمة النشر؟"))return;await broadcastChannelRequest({action:"channel_delete",id:channel.id});await loadBroadcastChannels();};
+   row.append(check,label,toggle,del);box.append(row);
+  }
+ }catch(error){box.textContent="تعذر تحميل القنوات: "+error.message;}
+}
+async function saveBroadcastChannel(){
+ const title=document.getElementById("broadcastChannelTitle").value.trim(),chat_id=document.getElementById("broadcastChannelChatId").value.trim(),status=document.getElementById("broadcastChannelsStatus");
+ if(!title||!chat_id){status.textContent="أدخل اسم القناة ومعرّفها.";return;}
+ try{await broadcastChannelRequest({action:"channel_save",title,chat_id});document.getElementById("broadcastChannelTitle").value="";document.getElementById("broadcastChannelChatId").value="";status.textContent="تمت إضافة القناة.";await loadBroadcastChannels();}
+ catch(error){status.textContent="تعذرت إضافة القناة: "+error.message;}
 }
 async function publishBroadcast(){
  if(!adminOwner)return;
@@ -2018,7 +2048,7 @@ async function publishBroadcast(){
  if(!confirm("Эта рассылка будет отправлена всем активным пользователям через бота. Продолжить?"))return;
  button.disabled=true;status.textContent="Подготовка рассылки и отправка боту...";
  try{
-  const form=new FormData();form.append("initData",tg.initData);form.append("message",message);if(file)form.append("media",file,file.name);
+  const form=new FormData();form.append("initData",tg.initData);form.append("message",message);if(file)form.append("media",file,file.name);form.append("channelIds",JSON.stringify([...document.querySelectorAll(".broadcast-channel-check:checked")].map(x=>Number(x.value))));
   const response=await fetch("/api/admin/broadcast",{method:"POST",body:form,credentials:"same-origin",cache:"no-store"});
   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.detail||result.error||"BROADCAST_FAILED");
   status.textContent="Рассылка принята к отправке. Количество получателей: "+Number(result.total||0)+". Отправка продолжится в фоновом режиме.";
