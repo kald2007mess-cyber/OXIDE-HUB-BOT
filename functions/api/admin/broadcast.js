@@ -79,7 +79,7 @@ async function notifyBlockedUser(env,user,errorText){
  ];
  const recipient=env.OXIDE_OWNER_TELEGRAM_ID||env.TELEGRAM_ADMIN_ID;
  if(recipient&&env.TELEGRAM_BOT_TOKEN){
-  await telegram(env.TELEGRAM_BOT_TOKEN,"sendMessage",{chat_id:String(recipient),text:lines.join("\\n")}).catch(e=>console.error("[OXIDE_BLOCK_NOTICE]",e?.message||e));
+  await telegram(env.TELEGRAM_BOT_TOKEN,"sendMessage",{chat_id:String(recipient),text:lines.join("\n")}).catch(e=>console.error("[OXIDE_BLOCK_NOTICE]",e?.message||e));
  }
 }
 async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
