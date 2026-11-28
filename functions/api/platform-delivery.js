@@ -67,7 +67,7 @@ async function authorizedUser(request,env,offer){
  const progress=await env.DB.prepare("SELECT "+OFFERS[offer]+" AS completed,cycle_started_at FROM platform_ad_progress WHERE user_id=?").bind(user).first();
  const now=Math.floor(Date.now()/1000);
  if(!progress||now-Number(progress.cycle_started_at||now)>=18000||Number(progress.completed||0)<10)return{error:out({success:false,error:"OFFER_NOT_COMPLETE"},403)};
- return{user};
+ return{user,telegramUserId:String(identity.telegram_user_id)};
 }
 export async function onRequestGet({request,env}){
  try{
@@ -103,4 +103,49 @@ export async function onRequestGet({request,env}){
   const publicMedia=files.map((f,index)=>({file:f,index})).filter(({file})=>mediaTypes.test(String(file.contentType||mimeFromName(file.name)))).map(({file,index})=>({index,name:file.name,contentType:file.contentType||mimeFromName(file.name)}));
   return out({success:true,offer,message:String(row?.message||""),files:publicFiles,media:publicMedia});
  }catch(error){console.error("Platform delivery fetch failed",error);return out({success:false,error:String(error?.message||"DELIVERY_FAILED").slice(0,180)},500);}
+}
+
+export async function onRequestPost({request,env}){
+ try{
+  if(!env.DB||!env.PLATFORM_MEDIA||!env.SESSION_SECRET||!env.TELEGRAM_BOT_TOKEN)return out({success:false,error:"SERVER_CONFIGURATION_MISSING"},500);
+  const url=new URL(request.url),body=await request.json().catch(()=>({}));
+  const offer=String(body.offer||url.searchParams.get("offer")||"").toLowerCase();
+  const fileIndex=Number(body.fileIndex);
+  if(!OFFERS[offer]||!Number.isInteger(fileIndex)||fileIndex<0)return out({success:false,error:"INVALID_FILE_REQUEST"},400);
+  await ensure(env.DB);
+  const auth=await authorizedUser(request,env,offer);if(auth.error)return auth.error;
+  const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
+  if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
+  let files=[];try{files=JSON.parse(row.files_json||"[]");}catch{}
+  const file=files[fileIndex];
+  if(!file||!file.key||!String(file.key).startsWith("platform-delivery/"+offer+"/"))return out({success:false,error:"R2_FILE_NOT_AVAILABLE"},404);
+  const object=await env.PLATFORM_MEDIA.head(file.key);
+  if(!object)return out({success:false,error:"FILE_NOT_FOUND"},404);
+  const tokenBytes=new Uint8Array(32);crypto.getRandomValues(tokenBytes);
+  const token=Array.from(tokenBytes,b=>b.toString(16).padStart(2,"0")).join("");
+  const now=Math.floor(Date.now()/1000),expiresAt=now+7*86400;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS platform_download_links (token TEXT PRIMARY KEY,telegram_user_id TEXT NOT NULL,offer TEXT NOT NULL,r2_key TEXT NOT NULL,file_name TEXT NOT NULL,file_size INTEGER NOT NULL,content_type TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL)").run();
+  await env.DB.prepare("DELETE FROM platform_download_links WHERE expires_at<?").bind(now).run();
+  await env.DB.prepare("INSERT INTO platform_download_links(token,telegram_user_id,offer,r2_key,file_name,file_size,content_type,created_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?)")
+   .bind(token,String(auth.telegramUserId||""),offer,String(file.key),String(file.name||"download"),Number(object.size||file.size||0),String(file.contentType||mimeFromName(file.name)),now,expiresAt).run();
+  const downloadUrl=new URL("/api/platform-download?token="+token,url.origin).toString();
+  const bytes=Number(object.size||file.size||0);
+  const sizeLabel=bytes>=1073741824?(bytes/1073741824).toFixed(2)+" GB":bytes>=1048576?(bytes/1048576).toFixed(2)+" MB":(bytes/1024).toFixed(1)+" KB";
+  const textMessage="📦 ملفك جاهز للتحميل من OXIDE HUB\\n\\n📄 "+String(file.name||"ملف")+"\\n📦 الحجم: "+sizeLabel+"\\n\\nاضغط الزر أدناه لتنزيل الملف مباشرة.";
+  try{
+   const tg=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({chat_id:String(auth.telegramUserId||""),text:textMessage,reply_markup:{inline_keyboard:[[{text:"⬇️ تحميل الملف",url:downloadUrl}]]},disable_web_page_preview:true})
+   });
+   const result=await tg.json().catch(()=>null);
+   if(!tg.ok||!result?.ok)throw new Error("TELEGRAM_SEND_FAILED");
+  }catch(error){
+   await env.DB.prepare("DELETE FROM platform_download_links WHERE token=?").bind(token).run();
+   throw error;
+  }
+  return out({success:true,messageSent:true,fileName:String(file.name||"download"),size:bytes});
+ }catch(error){
+  console.error("Platform delivery Telegram link failed",error);
+  return out({success:false,error:String(error?.message||"TELEGRAM_SEND_FAILED").slice(0,180)},500);
+ }
 }
