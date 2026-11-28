@@ -144,9 +144,15 @@ export async function onRequestPost({request,env,context}){
    const action=String(data.action||"");
    if(action==="channel_list")return json({success:true,channels:await channelList(env.DB)});
    if(action==="channel_save"){
-    let input=String(data.chat_id||"").trim().replace(/\\/$/,"");
-    const publicLink=input.match(/^(?:https?:\\/\\/)?(?:www\\.)?t\\.me\\/([A-Za-z0-9_]{5,})$/i);
-    if(publicLink)input="@"+publicLink[1];
+    let input=String(data.chat_id||"").trim();
+    try{
+     const candidate=input.startsWith("t.me/")?"https://"+input:input;
+     const parsed=new URL(candidate);
+     if(["t.me","www.t.me"].includes(parsed.hostname.toLowerCase())){
+      const segment=parsed.pathname.split("/").filter(Boolean)[0]||"";
+      if(/^[A-Za-z0-9_]{5,}$/.test(segment))input="@"+segment;
+     }
+    }catch{}
     if(/^@[A-Za-z0-9_]{5,}$/i.test(input)){} 
     else if(!/^-100[0-9]{5,}$/.test(input))return json({success:false,error:"INVALID_CHANNEL_LINK"},400);
     let chat;
