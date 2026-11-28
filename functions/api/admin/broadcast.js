@@ -17,13 +17,14 @@ async function ensure(DB){
  )`).run();
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_broadcast_channels(
   id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,chat_id TEXT NOT NULL UNIQUE,
-  enabled INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL
+  enabled INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,photo_file_id TEXT
  )`).run();
+ try{await DB.prepare("ALTER TABLE oxide_broadcast_channels ADD COLUMN photo_file_id TEXT").run();}catch{}
  try{await DB.prepare("ALTER TABLE oxide_broadcast_jobs ADD COLUMN channel_ids TEXT NOT NULL DEFAULT '[]'").run();}catch{}
  try{await DB.prepare("ALTER TABLE oxide_broadcast_jobs ADD COLUMN error_details TEXT NOT NULL DEFAULT ''").run();}catch{}
 }
 async function channelList(DB){
- const r=await DB.prepare("SELECT id,title,chat_id,enabled,created_at FROM oxide_broadcast_channels ORDER BY id DESC").all();
+ const r=await DB.prepare("SELECT id,title,chat_id,enabled,created_at,photo_file_id FROM oxide_broadcast_channels ORDER BY id DESC").all();
  return r.results||[];
 }
 async function sendToUser(token,chatId,body,mediaType,fileId){
@@ -143,11 +144,20 @@ export async function onRequestPost({request,env,context}){
    const action=String(data.action||"");
    if(action==="channel_list")return json({success:true,channels:await channelList(env.DB)});
    if(action==="channel_save"){
-    const title=String(data.title||"").trim().slice(0,100);
-    const chatId=String(data.chat_id||"").trim().slice(0,100);
-    if(!title||!/^(@[A-Za-z0-9_]{5,}|-100[0-9]{5,})$/.test(chatId))return json({success:false,error:"INVALID_CHANNEL_DATA"},400);
+    let input=String(data.chat_id||"").trim().replace(/\\/$/,"");
+    const publicLink=input.match(/^(?:https?:\\/\\/)?(?:www\\.)?t\\.me\\/([A-Za-z0-9_]{5,})$/i);
+    if(publicLink)input="@"+publicLink[1];
+    if(/^@[A-Za-z0-9_]{5,}$/i.test(input)){} 
+    else if(!/^-100[0-9]{5,}$/.test(input))return json({success:false,error:"INVALID_CHANNEL_LINK"},400);
+    let chat;
+    try{chat=await telegram(env.TELEGRAM_BOT_TOKEN,"getChat",{chat_id:input});}
+    catch(error){return json({success:false,error:"CHANNEL_LOOKUP_FAILED",detail:String(error.message||"").slice(0,180)},400);}
+    if(!["channel","supergroup","group"].includes(chat.type))return json({success:false,error:"NOT_A_CHANNEL_OR_GROUP"},400);
+    const chatId=String(chat.id);
+    const title=String(chat.title||data.title||"Telegram channel").slice(0,100);
+    const photoFileId=chat.photo?.big_file_id||chat.photo?.small_file_id||null;
     const now=Math.floor(Date.now()/1000);
-    await env.DB.prepare("INSERT INTO oxide_broadcast_channels(title,chat_id,enabled,created_at) VALUES(?,?,1,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title,enabled=1").bind(title,chatId,now).run();
+    await env.DB.prepare("INSERT INTO oxide_broadcast_channels(title,chat_id,enabled,created_at,photo_file_id) VALUES(?,?,1,?,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title,enabled=1,photo_file_id=excluded.photo_file_id").bind(title,chatId,now,photoFileId).run();
     return json({success:true,channels:await channelList(env.DB)});
    }
    if(action==="channel_toggle"){
@@ -216,6 +226,15 @@ export async function onRequestGet({request,env}){
   if(!auth.ok)return adminAuthResponse(auth);
   if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
   await ensure(env.DB);
+  if(url.searchParams.get("action")==="channel_photo"){
+   const channelId=Number(url.searchParams.get("id"));
+   const channel=await env.DB.prepare("SELECT photo_file_id FROM oxide_broadcast_channels WHERE id=?").bind(channelId).first();
+   if(!channel?.photo_file_id)return new Response("Photo unavailable",{status:404});
+   const file=await telegram(env.TELEGRAM_BOT_TOKEN,"getFile",{file_id:channel.photo_file_id});
+   const imageResponse=await fetch("https://api.telegram.org/file/bot"+env.TELEGRAM_BOT_TOKEN+"/"+file.file_path);
+   if(!imageResponse.ok)return new Response("Photo unavailable",{status:404});
+   return new Response(imageResponse.body,{headers:{"Content-Type":imageResponse.headers.get("Content-Type")||"image/jpeg","Cache-Control":"private, max-age=3600"}});
+  }
   const job=await env.DB.prepare("SELECT id,status,total,sent,failed,created_at,finished_at,error_details FROM oxide_broadcast_jobs ORDER BY id DESC LIMIT 1").first();
   return json({success:true,job:job||null});
  }catch{return json({success:false,error:"BROADCAST_STATUS_FAILED"},500);}
