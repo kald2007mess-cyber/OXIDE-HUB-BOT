@@ -750,6 +750,8 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
  <div class="admin-dashboard-head"><div><span class="admin-kicker">LIVE OVERVIEW</span><h3>Обзор</h3></div><button class="admin-refresh" onclick="loadAdminDashboard()">⟳ Обновить</button></div>
  <div class="admin-metric-grid">
   <article class="admin-metric"><span class="admin-metric-icon">♙</span><small>Всего пользователей</small><strong id="dashUsers">—</strong><em>Зарегистрированные пользователи</em></article>
+  <article class="admin-metric"><span class="admin-metric-icon">🟢</span><small>مستخدمون لم يحظروا البوت</small><strong id="dashReachableUsers">—</strong><em>تم التأكد من وصول رسالة لهم</em></article>
+  <article class="admin-metric"><span class="admin-metric-icon">🚫</span><small>مستخدمون حظروا البوت</small><strong id="dashBlockedUsers">—</strong><em>تم اكتشاف الحظر من رد Telegram</em></article>
   <article class="admin-metric"><span class="admin-metric-icon">✓</span><small>Текущие задания</small><strong id="dashTasks">—</strong><em>Активные задания</em></article>
   <article class="admin-metric"><span class="admin-metric-icon">▤</span><small>Заявки по заданиям</small><strong id="dashMissionReviews">—</strong><em>Заявки ожидают проверки</em></article>
   <article class="admin-metric"><span class="admin-metric-icon">◇</span><small>Заявки на обмен</small><strong id="dashRedemptionReviews">—</strong><em>Заявки ожидают проверки</em></article>
@@ -2095,8 +2097,20 @@ async function loadAdminDashboard(){
   return data;
  };
  const jobs=[];
- if(hasAdminPermission("users"))jobs.push(read("/api/admin/users",{page:1,limit:1}).then(x=>{document.getElementById("dashUsers").textContent=Number(x.total||0).toLocaleString("en-US");}).catch(()=>{document.getElementById("dashUsers").textContent="—";}));
- else document.getElementById("dashUsers").textContent="—";
+ if(hasAdminPermission("users")){
+  jobs.push(read("/api/admin/users",{page:1,limit:1}).then(x=>{document.getElementById("dashUsers").textContent=Number(x.total||0).toLocaleString("en-US");}).catch(()=>{document.getElementById("dashUsers").textContent="—";}));
+  jobs.push(read("/api/admin/telegram-delivery-stats",{}).then(x=>{
+   document.getElementById("dashReachableUsers").textContent=Number(x.reachable||0).toLocaleString("en-US");
+   document.getElementById("dashBlockedUsers").textContent=Number(x.blocked||0).toLocaleString("en-US");
+  }).catch(()=>{
+   document.getElementById("dashReachableUsers").textContent="—";
+   document.getElementById("dashBlockedUsers").textContent="—";
+  }));
+ }else{
+  document.getElementById("dashUsers").textContent="—";
+  document.getElementById("dashReachableUsers").textContent="—";
+  document.getElementById("dashBlockedUsers").textContent="—";
+ }
  if(hasAdminPermission("tasks")){
   jobs.push(read("/api/admin/tasks",{action:"list"}).then(x=>{const rows=Array.isArray(x.tasks)?x.tasks:[];document.getElementById("dashTasks").textContent=rows.filter(t=>Number(t.enabled)===1).length.toLocaleString("en-US");}).catch(()=>{document.getElementById("dashTasks").textContent="—";}));
   for(const [type,id] of [["missions","dashMissionReviews"],["redemptions","dashRedemptionReviews"]]){
