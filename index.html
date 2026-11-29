@@ -1810,22 +1810,20 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
       <div style="font-size:12px;color:#b8c9dd" id="islandRewardText">كل إعلان مكتمل = +20 <img class="oxide-coin-inline" src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="" aria-hidden="true"></div>
       <button class="island-watch-button" id="islandWatchButton" type="button">▶ مشاهدة إعلان</button>
     </div>
-    <section class="oxide-daily-streak" aria-label="Daily Streak">
+    <section class="oxide-daily-streak" id="oxideDailyStreak" aria-label="Daily Streak">
       <div class="oxide-streak-head">
         <div class="oxide-streak-calendar">✓</div>
-        <div class="oxide-streak-copy"><strong>Daily Streak</strong><span>Complete tasks daily and keep your streak to earn extra rewards!</span></div>
+        <div class="oxide-streak-copy"><strong>Daily Streak</strong><span>Complete at least one mission or a rewarded ad each day to unlock your daily coin.</span></div>
         <div class="oxide-streak-days"><b id="oxideStreakCount">0 Days</b><span>🔥</span></div>
       </div>
-      <div class="oxide-streak-days-grid">
-        <div class="oxide-streak-day current"><b>Day 1</b><span>✦</span><strong>+5</strong></div>
-        <div class="oxide-streak-day"><b>Day 2</b><span>✦</span><strong>+10</strong></div>
-        <div class="oxide-streak-day"><b>Day 3</b><span>🔒</span><strong>+15</strong></div>
-        <div class="oxide-streak-day"><b>Day 4</b><span>🔒</span><strong>+20</strong></div>
-        <div class="oxide-streak-day"><b>Day 5</b><span>🔒</span><strong>+25</strong></div>
-        <div class="oxide-streak-day"><b>Day 6</b><span>🔒</span><strong>+30</strong></div>
-        <div class="oxide-streak-day final"><b>Day 7</b><span>🔒</span><strong>+75</strong></div>
+      <div class="oxide-streak-days-grid" id="oxideStreakDaysGrid" aria-live="polite">
+        <div class="oxide-streak-day"><b>Loading...</b></div>
       </div>
-      <div class="oxide-streak-track"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="oxide-streak-track" id="oxideStreakTrack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="oxide-streak-action">
+        <span id="oxideStreakMessage" role="status">Checking your daily progress...</span>
+        <button id="oxideStreakClaim" type="button" disabled>Claim daily reward</button>
+      </div>
     </section>
     <h2>Earn Coin <img class="oxide-coin-inline" src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="" aria-hidden="true"></h2>
     <p class="oxide-task-countline"><strong id="missionsAvailableCount">0</strong> available · <strong id="missionsCompletedCount">0</strong> completed</p>
@@ -5453,6 +5451,115 @@ input,select,textarea{font-size:16px}
   .container img,.container video{height:auto;max-width:100%}
 }
 </style>
+
+<script id="oxide-daily-streak-client">
+(function(){
+  "use strict";
+  const coinSrc="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4a9dee3fb2e7d63f6d639e1048bdfdfbdbdf9505/file_00000000233481f4bc72d013007183a5.png";
+  const rewards=[5,10,15,20,25,30,75];
+  let streakBusy=false;
+  function streakText(ar,en){return currentLanguage==="ar"?ar:en;}
+  function renderStreak(data){
+    const grid=document.getElementById("oxideStreakDaysGrid");
+    const count=document.getElementById("oxideStreakCount");
+    const message=document.getElementById("oxideStreakMessage");
+    const button=document.getElementById("oxideStreakClaim");
+    const track=document.getElementById("oxideStreakTrack");
+    if(!grid||!count||!message||!button)return;
+    const streak=Math.max(0,Number(data.streakCount)||0);
+    const claimed=Boolean(data.claimedToday);
+    const eligible=Boolean(data.eligible);
+    const nextDay=Math.max(1,Math.min(7,Number(data.dayIndex)||1));
+    count.textContent=streak+" "+streakText("أيام متتالية","Days");
+    grid.replaceChildren();
+    rewards.forEach((reward,index)=>{
+      const day=index+1;
+      const done=claimed?day<=nextDay:day<nextDay;
+      const active=!claimed&&day===nextDay;
+      const card=document.createElement("div");
+      card.className="oxide-streak-day"+(done?" claimed":"")+(active?" current":"")+(day===7?" final":"");
+      const label=document.createElement("b");label.textContent="Day "+day;
+      const icon=document.createElement("span");icon.className="oxide-streak-reward-icon";
+      const coin=document.createElement("img");coin.src=coinSrc;coin.alt="";coin.loading="lazy";
+      const lock=document.createElement("i");lock.textContent=done?"✓":"🔒";
+      icon.append(coin,lock);
+      const amount=document.createElement("strong");amount.textContent="+"+reward;
+      card.append(label,icon,amount);grid.appendChild(card);
+    });
+    if(track){[...track.children].forEach((node,index)=>node.classList.toggle("done",claimed?index<nextDay:index<nextDay-1));}
+    button.disabled=streakBusy||claimed||!eligible;
+    button.textContent=claimed?streakText("تم الاستلام اليوم ✓","Claimed today ✓"):streakText("استلام المكافأة","Claim reward");
+    if(claimed){
+      message.textContent=streakText("مكافأة اليوم استُلِمت بالفعل. عُد غدًا للحفاظ على السلسلة.","Today's reward has already been claimed. Come back tomorrow to keep your streak.");
+    }else if(eligible){
+      message.textContent=streakText("أحسنت! مكافأتك جاهزة: +"+Number(data.reward||rewards[nextDay-1])+" عملة.","Great! Your reward is ready: +"+Number(data.reward||rewards[nextDay-1])+" coins.");
+    }else{
+      message.textContent=streakText("أكمل مهمة واحدة أو إعلانًا مكافأً اليوم لفتح العملة.","Complete one mission or a rewarded ad today to unlock your coin.");
+    }
+    button.dataset.reward=String(Number(data.reward||rewards[nextDay-1]));
+  }
+  async function loadOxideDailyStreak(){
+    const root=document.getElementById("oxideDailyStreak");
+    if(!root)return;
+    try{
+      const response=await fetch("/api/daily-streak",{method:"GET",cache:"no-store",credentials:"same-origin"});
+      const data=await response.json();
+      if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");
+      renderStreak(data);
+    }catch(error){
+      const message=document.getElementById("oxideStreakMessage");
+      if(message)message.textContent=streakText("تعذر تحميل سلسلة الأيام. حاول تحديث الصفحة.","Could not load your streak. Please refresh the page.");
+      const button=document.getElementById("oxideStreakClaim");if(button)button.disabled=true;
+      console.warn("OXIDE daily streak:",error);
+    }
+  }
+  async function claimOxideDailyStreak(){
+    if(streakBusy)return;
+    const button=document.getElementById("oxideStreakClaim");
+    const message=document.getElementById("oxideStreakMessage");
+    if(!button)return;
+    streakBusy=true;button.disabled=true;button.textContent=streakText("جارٍ الاستلام...","Claiming...");
+    try{
+      const response=await fetch("/api/daily-streak",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:"{}"});
+      const data=await response.json();
+      if(!response.ok||!data.success){
+        if(data.error==="COMPLETE_A_TASK_FIRST")throw new Error("COMPLETE_A_TASK_FIRST");
+        if(data.error==="ALREADY_CLAIMED")throw new Error("ALREADY_CLAIMED");
+        throw new Error(data.error||"CLAIM_FAILED");
+      }
+      const balance=document.getElementById("missionsBalance");
+      if(balance)balance.textContent=Number(data.points||0).toLocaleString();
+      const top=document.getElementById("missionTopBalance");
+      if(top)top.textContent=Number(data.points||0).toLocaleString();
+      const rewardsBalance=document.getElementById("rewardsBalance");
+      if(rewardsBalance)rewardsBalance.textContent=Number(data.points||0).toLocaleString();
+      if(message)message.textContent=streakText("تمت إضافة +"+data.reward+" عملة إلى رصيدك!","+"+data.reward+" coins added to your balance!");
+      await loadOxideDailyStreak();
+    }catch(error){
+      if(message){
+        message.textContent=error.message==="COMPLETE_A_TASK_FIRST"
+          ?streakText("أكمل مهمة أولًا ثم استلم المكافأة.","Complete a task first, then claim your reward.")
+          :error.message==="ALREADY_CLAIMED"
+          ?streakText("استلمت مكافأة اليوم بالفعل.","You have already claimed today's reward.")
+          :streakText("تعذر استلام المكافأة. حاول مجددًا.","Could not claim the reward. Please try again.");
+      }
+      await loadOxideDailyStreak();
+    }finally{
+      streakBusy=false;
+      await loadOxideDailyStreak();
+    }
+  }
+  document.addEventListener("click",function(event){
+    if(event.target&&event.target.closest("#oxideStreakClaim"))claimOxideDailyStreak();
+  });
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)loadOxideDailyStreak();});
+  window.addEventListener("focus",loadOxideDailyStreak);
+  window.loadOxideDailyStreak=loadOxideDailyStreak;
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",loadOxideDailyStreak,{once:true});
+  else loadOxideDailyStreak();
+})();
+</script>
+
 </body>
 </html>
 
@@ -5785,4 +5892,23 @@ body.oxide-leaderboard-open-state .top-bar #oxideVipTopButton{
 #oxideLeaderboardPage .oxide-leaderboard-main-frame .oxide-leaderboard-content{
   background:transparent!important;
 }
+</style>
+
+
+<style id="oxide-daily-streak-functional-style">
+.oxide-daily-streak{overflow:hidden!important}
+.oxide-streak-days-grid{gap:5px!important}
+.oxide-streak-day{min-height:88px!important;justify-content:space-between!important;gap:5px!important}
+.oxide-streak-reward-icon{position:relative!important;width:31px!important;height:29px!important;display:grid!important;place-items:center!important;isolation:isolate!important}
+.oxide-streak-reward-icon img{width:27px!important;height:27px!important;object-fit:contain!important;filter:drop-shadow(0 0 6px rgba(255,193,70,.55))!important}
+.oxide-streak-reward-icon i{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;font-size:19px!important;font-style:normal!important;font-weight:900!important;color:#eaf4ff!important;text-shadow:0 1px 4px #08132b,0 0 7px #09152c!important}
+.oxide-streak-day.claimed .oxide-streak-reward-icon i{color:#69f0b0!important;font-size:18px!important}
+.oxide-streak-day.claimed{border-color:rgba(77,235,174,.7)!important;box-shadow:inset 0 0 12px rgba(54,220,157,.12),0 0 8px rgba(54,220,157,.15)!important}
+.oxide-streak-day.current{border-color:#b9a0ff!important;box-shadow:0 0 13px rgba(156,89,255,.45),inset 0 0 12px rgba(126,73,255,.2)!important}
+.oxide-streak-action{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-top:12px!important;position:relative!important}
+#oxideStreakMessage{font-size:11px!important;line-height:1.45!important;color:#dce8ff!important;flex:1!important}
+#oxideStreakClaim{border:1px solid rgba(170,145,255,.8)!important;border-radius:12px!important;padding:10px 13px!important;min-height:40px!important;background:linear-gradient(110deg,#087fea,#405ceb 52%,#9638e8)!important;color:#fff!important;font-weight:800!important;font-size:11px!important;box-shadow:0 0 14px rgba(83,111,255,.28)!important;white-space:nowrap!important}
+#oxideStreakClaim:disabled{opacity:.48!important;filter:saturate(.55)!important;box-shadow:none!important}
+.oxide-streak-track i.done{background:linear-gradient(90deg,#30d8ff,#a56cff)!important;border-color:rgba(183,157,255,.8)!important;box-shadow:0 0 8px rgba(112,134,255,.35)!important}
+@media(max-width:370px){.oxide-streak-action{align-items:stretch!important;flex-direction:column!important}#oxideStreakClaim{width:100%!important}}
 </style>
