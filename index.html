@@ -1622,6 +1622,19 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 .oxide-streak-reward-icon .oxide-streak-check{position:absolute!important;inset:0!important;z-index:2!important;display:grid!important;place-items:center!important;font-size:23px!important;font-style:normal!important;font-weight:900!important;color:#69f0b0!important;text-shadow:0 1px 4px #08132b,0 0 9px #20d99b!important}
 @media(max-width:390px){.oxide-streak-day{min-height:100px!important}.oxide-streak-reward-icon{width:56px!important;height:54px!important}.oxide-streak-reward-icon img{width:50px!important;height:50px!important}.oxide-streak-reward-icon .oxide-streak-lock svg{width:32px!important;height:36px!important}}
 </style>
+<style id="oxide-daily-streak-claim-glow">
+#oxideDailyStreak #oxideStreakClaim{
+  position:relative!important;border:1px solid rgba(157,190,255,.82)!important;color:#fff!important;
+  background:linear-gradient(105deg,#087FEA 0%,#405CEB 48%,#9638E8 100%)!important;
+  box-shadow:0 0 10px rgba(8,127,234,.62),0 0 20px rgba(88,75,245,.48),0 0 32px rgba(150,56,232,.3),inset 0 1px 2px rgba(255,255,255,.3)!important;
+  animation:oxideStreakClaimPulse 1.8s ease-in-out infinite!important;opacity:1!important;
+}
+#oxideDailyStreak #oxideStreakClaim:disabled{opacity:.62!important;filter:saturate(.65)!important;animation:none!important}
+@keyframes oxideStreakClaimPulse{
+  0%,100%{box-shadow:0 0 8px rgba(8,127,234,.52),0 0 17px rgba(88,75,245,.38),0 0 26px rgba(150,56,232,.24),inset 0 1px 2px rgba(255,255,255,.25);filter:brightness(1)}
+  50%{box-shadow:0 0 14px rgba(8,127,234,.82),0 0 27px rgba(88,75,245,.66),0 0 40px rgba(150,56,232,.4),inset 0 1px 3px rgba(255,255,255,.4);filter:brightness(1.13)}
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -5525,14 +5538,14 @@ input,select,textarea{font-size:16px}
       card.append(label,icon,amount);grid.appendChild(card);
     });
     if(track){[...track.children].forEach((node,index)=>node.classList.toggle("done",claimed?index<nextDay:index<nextDay-1));}
-    button.disabled=streakBusy||claimed||!eligible;
+    button.disabled=streakBusy||claimed;
     button.textContent=claimed?streakText("تم الاستلام اليوم ✓","Claimed today ✓"):streakText("استلام المكافأة","Claim reward");
     if(claimed){
       message.textContent=streakText("مكافأة اليوم استُلِمت بالفعل. عُد غدًا للحفاظ على السلسلة.","Today's reward has already been claimed. Come back tomorrow to keep your streak.");
     }else if(eligible){
-      message.textContent=streakText("أحسنت! مكافأتك جاهزة: +"+Number(data.reward||rewards[nextDay-1])+" عملة.","Great! Your reward is ready: +"+Number(data.reward||rewards[nextDay-1])+" coins.");
+      message.textContent=streakText("أحسنت! اضغط على استلام المكافأة وشاهد الإعلان لتأكيدها: +"+Number(data.reward||rewards[nextDay-1])+" عملة.","Great! Tap Claim and watch the ad to confirm your +"+Number(data.reward||rewards[nextDay-1])+" coin reward.");
     }else{
-      message.textContent=streakText("أكمل مهمة واحدة أو إعلانًا مكافأً اليوم لفتح العملة.","Complete one mission or a rewarded ad today to unlock your coin.");
+      message.textContent=streakText("اضغط على استلام المكافأة وشاهد إعلانًا كاملًا لفتح مكافأة اليوم.","Tap Claim and complete a rewarded ad to unlock today's reward.");
     }
     button.dataset.reward=String(Number(data.reward||rewards[nextDay-1]));
   }
@@ -5556,12 +5569,36 @@ input,select,textarea{font-size:16px}
     const button=document.getElementById("oxideStreakClaim");
     const message=document.getElementById("oxideStreakMessage");
     if(!button)return;
-    streakBusy=true;button.disabled=true;button.textContent=streakText("جارٍ الاستلام...","Claiming...");
+    streakBusy=true;
+    button.disabled=true;
+    button.textContent=streakText("جارٍ تحضير الإعلان...","Preparing ad...");
     try{
+      if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("AD_SYSTEM_UNAVAILABLE");
+      const beforeResponse=await fetch("/api/adsgram-reward",{method:"GET",cache:"no-store",credentials:"same-origin"});
+      const beforeData=await beforeResponse.json().catch(()=>({}));
+      if(!beforeResponse.ok||!beforeData.success)throw new Error("AD_PROGRESS_UNAVAILABLE");
+      const before=Number(beforeData.completedAds||0);
+      if(before>=10)throw new Error("AD_CYCLE_COMPLETE");
+      const startResponse=await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"island"})});
+      const startData=await startResponse.json().catch(()=>({}));
+      if(!startResponse.ok||!startData.success)throw new Error(startData.error||"AD_START_FAILED");
+      if(message)message.textContent=streakText("شاهد الإعلان كاملًا حتى يتم فتح المكافأة...","Watch the full ad to unlock your streak reward...");
+      if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
+      const result=await window.oxideAdsgramController.show();
+      if(!result||result.done!==true)throw new Error("AD_NOT_COMPLETED");
+      if(message)message.textContent=streakText("تمت مشاهدة الإعلان، جارٍ تأكيده...","Ad watched. Confirming...");
+      let confirmed=null;
+      for(let attempt=0;attempt<20;attempt++){
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        const response=await fetch("/api/adsgram-reward",{method:"GET",cache:"no-store",credentials:"same-origin"});
+        const data=await response.json().catch(()=>({}));
+        if(response.ok&&data.success&&Number(data.completedAds||0)>before){confirmed=data;break;}
+      }
+      if(!confirmed)throw new Error("AD_CONFIRMATION_TIMEOUT");
+      if(message)message.textContent=streakText("تم تأكيد الإعلان. جارٍ إضافة مكافأة السلسلة...","Ad confirmed. Adding your streak reward...");
       const response=await fetch("/api/daily-streak",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:"{}"});
       const data=await response.json();
       if(!response.ok||!data.success){
-        if(data.error==="COMPLETE_A_TASK_FIRST")throw new Error("COMPLETE_A_TASK_FIRST");
         if(data.error==="ALREADY_CLAIMED")throw new Error("ALREADY_CLAIMED");
         throw new Error(data.error||"CLAIM_FAILED");
       }
@@ -5571,16 +5608,21 @@ input,select,textarea{font-size:16px}
       if(top)top.textContent=Number(data.points||0).toLocaleString();
       const rewardsBalance=document.getElementById("rewardsBalance");
       if(rewardsBalance)rewardsBalance.textContent=Number(data.points||0).toLocaleString();
-      if(message)message.textContent=streakText("تمت إضافة +"+data.reward+" عملة إلى رصيدك!","+"+data.reward+" coins added to your balance!");
+      if(message)message.textContent=streakText("تمت إضافة مكافأة السلسلة +"+data.reward+" عملة بنجاح!","Daily streak reward +"+data.reward+" coins added!");
       await loadOxideDailyStreak();
     }catch(error){
       if(message){
-        message.textContent=error.message==="COMPLETE_A_TASK_FIRST"
-          ?streakText("أكمل مهمة أولًا ثم استلم المكافأة.","Complete a task first, then claim your reward.")
-          :error.message==="ALREADY_CLAIMED"
-          ?streakText("استلمت مكافأة اليوم بالفعل.","You have already claimed today's reward.")
-          :streakText("تعذر استلام المكافأة. حاول مجددًا.","Could not claim the reward. Please try again.");
+        const errors={
+          AD_SYSTEM_UNAVAILABLE:streakText("نظام الإعلانات غير متاح حاليًا. حاول لاحقًا.","Ad system is unavailable. Try again later."),
+          AD_PROGRESS_UNAVAILABLE:streakText("تعذر التحقق من حالة الإعلان. حاول مجددًا.","Could not check ad status. Please try again."),
+          AD_CYCLE_COMPLETE:streakText("أكملت حد الإعلانات المتاح حاليًا.","You have reached the current ad limit."),
+          AD_NOT_COMPLETED:streakText("لم يكتمل الإعلان، ولم تُستلم مكافأة السلسلة.","Ad was not completed. No streak reward was claimed."),
+          AD_CONFIRMATION_TIMEOUT:streakText("لم يصل تأكيد الإعلان من الخادم. لم تُستلم مكافأة السلسلة.","Ad confirmation did not arrive. No streak reward was claimed."),
+          ALREADY_CLAIMED:streakText("استلمت مكافأة اليوم بالفعل.","Today's reward has already been claimed.")
+        };
+        message.textContent=errors[error.message]||streakText("تعذر إكمال العملية. حاول مجددًا.","Could not complete the process. Please try again.");
       }
+      console.warn("OXIDE daily streak ad/claim:",error);
       await loadOxideDailyStreak();
     }finally{
       streakBusy=false;
