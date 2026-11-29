@@ -3777,6 +3777,7 @@ async function loadMissionStatus(){
     const completed = missionData.filter(item => item.status === "approved").length;
     updateMissionProgress(completed, missionData.length + missionSubmissionHistory.filter(item => item.status === "pending").length);
     renderMissionCards();
+    if(window.loadOxideDailyStreak) await window.loadOxideDailyStreak();
 
   }catch(error){
     console.error("Mission status diagnostic:",error);
