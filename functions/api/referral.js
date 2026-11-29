@@ -178,7 +178,7 @@ export async function onRequestGet({ request, env }) {
               AND EXISTS (SELECT 1 FROM telegram_identities WHERE user_uuid = referred_id)
               AND (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = referrer_id LIMIT 1)
                   <> (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = referred_id LIMIT 1)
-          `).bind(referral.id, referral.referred_id, referral.referred_id, referral.referred_id, referral.referrer_id, referral.referred_id),
+          `).bind(referral.id, referral.referred_id, referral.referred_id, referral.referred_id, referral.referred_id, referral.referrer_id, referral.referred_id),
           env.DB.prepare(`
             UPDATE users SET points = points + 30, updated_at = ?
             WHERE user_uuid = ? AND status = 'active' AND changes() = 1
