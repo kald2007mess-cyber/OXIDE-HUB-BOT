@@ -327,6 +327,39 @@ export async function onRequestGet({ request, env }) {
       console.error("Referral statistics unavailable:", statsError);
     }
 
+    let referralHistory = { results: [] };
+    try {
+      referralHistory = await env.DB.prepare(`
+        SELECT r.referred_id, r.status AS referral_status, r.created_at,
+               COALESCE(u.public_id, p.public_id) AS ox_id,
+               p.username, p.photo_url,
+               CASE WHEN
+                 r.referrer_id <> r.referred_id
+                 AND COALESCE(r.risk_score, 0) < 70
+                 AND (
+                   EXISTS (SELECT 1 FROM mission_submissions ms WHERE ms.user_id = r.referred_id AND ms.status = 'approved')
+                   OR EXISTS (SELECT 1 FROM telegram_channel_claims tc WHERE tc.user_id = r.referred_id)
+                   OR EXISTS (SELECT 1 FROM point_ledger pl WHERE pl.user_uuid = r.referred_id AND pl.reason = 'mission_approved' AND pl.delta > 0)
+                   OR EXISTS (SELECT 1 FROM point_ledger ad WHERE ad.user_uuid = r.referred_id AND ad.reason = 'adsgram_ad_reward' AND ad.delta > 0)
+                 )
+                 AND EXISTS (SELECT 1 FROM users ur WHERE ur.user_uuid = r.referrer_id AND ur.status = 'active')
+                 AND EXISTS (SELECT 1 FROM users uu WHERE uu.user_uuid = r.referred_id AND uu.status = 'active')
+                 AND EXISTS (SELECT 1 FROM telegram_identities ti WHERE ti.user_uuid = r.referrer_id)
+                 AND EXISTS (SELECT 1 FROM telegram_identities ti WHERE ti.user_uuid = r.referred_id)
+                 AND (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = r.referrer_id LIMIT 1)
+                     <> (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = r.referred_id LIMIT 1)
+               THEN 1 ELSE 0 END AS eligible
+        FROM referrals r
+        LEFT JOIN users u ON u.user_uuid = r.referred_id
+        LEFT JOIN oxide_profiles p ON p.user_uuid = r.referred_id
+        WHERE r.referrer_id = ?
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT 200
+      `).bind(userId).all();
+    } catch (historyError) {
+      console.error("Referral history unavailable:", historyError);
+    }
+
     // Rankings are optional: a ranking-query issue must never hide a user's own invite link.
     let pointsRanking = { results: [] };
     let referralRanking = { results: [] };
@@ -424,6 +457,16 @@ export async function onRequestGet({ request, env }) {
           points: Number(item.points || 0)
         })
       ),
+
+      referralHistory: (referralHistory.results || []).map(item => ({
+        oxId: item.ox_id || shortId(item.referred_id),
+        name: item.username ? "@" + String(item.username).replace(/^@/, "") : (item.ox_id || shortId(item.referred_id)),
+        username: item.username || "",
+        photoUrl: item.photo_url || "",
+        eligible: Number(item.eligible || 0) === 1,
+        status: Number(item.eligible || 0) === 1 ? "qualified" : "pending",
+        createdAt: Number(item.created_at || 0)
+      })),
 
       referralRanking: (referralRanking.results || []).map(
         (item, index) => ({
