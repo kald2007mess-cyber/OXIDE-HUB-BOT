@@ -1667,6 +1667,83 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
   50%{box-shadow:0 0 14px rgba(8,127,234,.82),0 0 27px rgba(88,75,245,.66),0 0 40px rgba(150,56,232,.4),inset 0 1px 3px rgba(255,255,255,.4);filter:brightness(1.13)}
 }
 </style>
+
+<style id="oxide-daily-streak-promo-redesign">
+/* Daily Streak: upgraded to the blue-violet glass reward panel */
+#oxideDailyStreak.oxide-daily-streak{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin:20px 0 24px!important;padding:18px 13px 17px!important;
+  border:1.5px solid rgba(71,213,255,.9)!important;border-radius:27px!important;
+  background:linear-gradient(155deg,rgba(3,28,76,.96),rgba(5,17,57,.96) 55%,rgba(25,13,75,.97))!important;
+  box-shadow:0 0 12px rgba(27,181,255,.45),0 0 28px rgba(101,65,255,.3),inset 0 0 24px rgba(22,120,255,.17)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+}
+#oxideDailyStreak:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 4% 0%,rgba(0,198,255,.2),transparent 38%),radial-gradient(ellipse at 100% 100%,rgba(177,45,255,.23),transparent 42%);border-radius:inherit}
+#oxideDailyStreak:after{content:"";position:absolute;inset:6px;z-index:-1;border:1px solid rgba(121,161,255,.13);border-radius:21px;pointer-events:none}
+#oxideDailyStreak .oxide-streak-head{gap:11px;margin:0 1px 18px!important;align-items:center}
+#oxideDailyStreak .oxide-streak-calendar{width:58px!important;height:58px!important;flex:0 0 58px!important;border:1px solid rgba(78,211,255,.9)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(0,160,255,.3),rgba(95,54,235,.42))!important;color:#65eaff!important;box-shadow:0 0 15px rgba(0,174,255,.34),inset 0 0 13px rgba(83,135,255,.2)!important;text-shadow:none!important}
+#oxideDailyStreak .oxide-streak-calendar svg{width:39px;height:39px;filter:drop-shadow(0 0 6px rgba(61,205,255,.7))}
+#oxideDailyStreak .oxide-streak-copy{gap:5px}
+#oxideDailyStreak .oxide-streak-copy strong{font-size:22px!important;font-weight:950;letter-spacing:.1px;color:#fff!important;text-shadow:0 0 13px rgba(89,164,255,.75)!important}
+#oxideDailyStreak .oxide-streak-copy span{font-size:11px!important;line-height:1.5;color:#c5dcff!important}
+#oxideDailyStreak .oxide-streak-days{padding:8px 11px!important;gap:6px!important;border:1px solid rgba(157,126,255,.75)!important;border-radius:24px!important;background:linear-gradient(130deg,rgba(30,47,112,.9),rgba(48,20,111,.92))!important;box-shadow:0 0 13px rgba(110,91,255,.32),inset 0 1px rgba(255,255,255,.12)!important}
+#oxideDailyStreak .oxide-streak-days b{font-size:12px!important;color:#fff!important}
+#oxideDailyStreak .oxide-streak-days span{font-size:23px!important;filter:drop-shadow(0 0 6px rgba(255,160,45,.8))}
+#oxideDailyStreak .oxide-streak-days-grid{gap:6px!important;align-items:stretch}
+#oxideDailyStreak .oxide-streak-day{
+  position:relative!important;min-width:0!important;min-height:124px!important;
+  padding:9px 2px 8px!important;border:1px solid rgba(68,174,255,.85)!important;border-radius:15px!important;
+  background:linear-gradient(160deg,rgba(10,64,133,.78),rgba(13,27,91,.92))!important;
+  box-shadow:inset 0 0 13px rgba(66,159,255,.13),0 3px 10px rgba(0,0,0,.22)!important;
+  transition:border-color .2s,box-shadow .2s,transform .2s
+}
+#oxideDailyStreak .oxide-streak-day b{font-size:10px!important;color:#eff8ff!important;font-weight:850}
+#oxideDailyStreak .oxide-streak-day strong{font-size:14px!important;color:#f2f7ff!important;text-shadow:0 0 8px rgba(80,189,255,.55)!important}
+#oxideDailyStreak .oxide-streak-reward-icon{width:57px!important;height:57px!important}
+#oxideDailyStreak .oxide-streak-reward-icon img{width:51px!important;height:51px!important;filter:drop-shadow(0 0 8px rgba(160,91,255,.85))!important}
+#oxideDailyStreak .oxide-streak-reward-icon .oxide-streak-lock svg{width:31px!important;height:35px!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.8)) drop-shadow(0 0 7px rgba(75,167,255,.65))!important}
+#oxideDailyStreak .oxide-streak-day.current{border-color:#a58aff!important;box-shadow:0 0 13px rgba(140,89,255,.62),inset 0 0 14px rgba(126,73,255,.23)!important}
+#oxideDailyStreak .oxide-streak-day.claimed{border-color:rgba(68,255,172,.9)!important;background:linear-gradient(155deg,rgba(5,104,100,.72),rgba(8,54,82,.94))!important;box-shadow:0 0 12px rgba(30,255,169,.22),inset 0 0 12px rgba(56,255,183,.12)!important}
+#oxideDailyStreak .oxide-streak-day.final:not(.claimed){border-color:#a58aff!important;box-shadow:0 0 14px rgba(155,101,255,.45)!important}
+#oxideDailyStreak .oxide-streak-day.final strong{color:#fff!important}
+#oxideDailyStreak .oxide-streak-check{font-size:25px!important;color:#6dff9e!important;text-shadow:0 0 10px #19e98b,0 2px 4px #061b31!important}
+#oxideDailyStreak .oxide-streak-track{position:relative;height:36px!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:center!important;gap:5px!important;margin:13px 8px 9px!important}
+#oxideDailyStreak .oxide-streak-track:before{content:"";position:absolute;left:5%;right:5%;top:50%;height:4px;transform:translateY(-50%);border-radius:9px;background:linear-gradient(90deg,#18e99a,#176bdc 48%,#7648e8);box-shadow:0 0 9px rgba(43,140,255,.55)}
+#oxideDailyStreak .oxide-streak-track i{position:relative;z-index:1;width:29px;height:29px;justify-self:center;display:grid;place-items:center;border:2px solid #438fff!important;border-radius:50%!important;background:#102a70!important;color:#dff4ff!important;font-size:11px;font-style:normal;font-weight:900;box-shadow:0 0 8px rgba(53,139,255,.45)!important}
+#oxideDailyStreak .oxide-streak-track i:before{counter-increment:streakstep;content:counter(streakstep)}
+#oxideDailyStreak .oxide-streak-track{counter-reset:streakstep}
+#oxideDailyStreak .oxide-streak-track i.done{border-color:#42ffad!important;background:#087d65!important;color:#fff!important;box-shadow:0 0 12px rgba(35,255,167,.7)!important}
+#oxideDailyStreak .oxide-streak-action{display:flex;flex-direction:column;gap:10px;margin-top:5px!important}
+#oxideDailyStreak #oxideStreakMessage{min-height:17px;color:#c7dcff!important;font-size:10px!important;line-height:1.55;text-align:center}
+#oxideDailyStreak #oxideStreakClaim{
+  width:90%!important;min-height:58px!important;align-self:center!important;padding:12px 16px!important;
+  border:1px solid rgba(166,210,255,.95)!important;border-radius:18px!important;
+  background:linear-gradient(100deg,#078fe9 0%,#315eea 48%,#a329f0 100%)!important;
+  color:#fff!important;font-size:16px!important;font-weight:950!important;letter-spacing:.1px;
+  box-shadow:0 0 12px rgba(0,159,255,.65),0 0 24px rgba(112,67,255,.5),0 0 34px rgba(179,48,255,.28),inset 0 1px 3px rgba(255,255,255,.35)!important;
+  animation:oxideStreakClaimPulse 1.8s ease-in-out infinite!important
+}
+#oxideDailyStreak #oxideStreakClaim:disabled{opacity:.68!important;filter:saturate(.65)!important;animation:none!important}
+@media(max-width:390px){
+ #oxideDailyStreak.oxide-daily-streak{padding:14px 8px 14px!important;border-radius:22px!important}
+ #oxideDailyStreak .oxide-streak-head{gap:7px!important}
+ #oxideDailyStreak .oxide-streak-calendar{width:46px!important;height:46px!important;flex-basis:46px!important}
+ #oxideDailyStreak .oxide-streak-calendar svg{width:32px;height:32px}
+ #oxideDailyStreak .oxide-streak-copy strong{font-size:17px!important}
+ #oxideDailyStreak .oxide-streak-copy span{font-size:9px!important}
+ #oxideDailyStreak .oxide-streak-days{padding:6px 7px!important}
+ #oxideDailyStreak .oxide-streak-days b{font-size:9px!important}
+ #oxideDailyStreak .oxide-streak-days span{font-size:18px!important}
+ #oxideDailyStreak .oxide-streak-day{min-height:108px!important;padding:8px 1px 7px!important}
+ #oxideDailyStreak .oxide-streak-day b{font-size:8px!important}
+ #oxideDailyStreak .oxide-streak-reward-icon{width:48px!important;height:49px!important}
+ #oxideDailyStreak .oxide-streak-reward-icon img{width:44px!important;height:44px!important}
+ #oxideDailyStreak .oxide-streak-reward-icon .oxide-streak-lock svg{width:28px!important;height:32px!important}
+ #oxideDailyStreak .oxide-streak-day strong{font-size:11px!important}
+ #oxideDailyStreak #oxideStreakClaim{width:96%!important;min-height:52px!important;font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#oxideDailyStreak #oxideStreakClaim{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -1866,7 +1943,7 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
     </div>
     <section class="oxide-daily-streak" id="oxideDailyStreak" aria-label="Daily Streak">
       <div class="oxide-streak-head">
-        <div class="oxide-streak-calendar">✓</div>
+        <div class="oxide-streak-calendar" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="31" rx="6" stroke="currentColor" stroke-width="3"/><path d="M15 6v9M33 6v9M8 19h32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="m16 29 5 5 11-11" stroke="#72f5ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="oxide-streak-copy"><strong>Daily Streak</strong><span>Complete at least one mission or a rewarded ad each day to unlock your daily coin.</span></div>
         <div class="oxide-streak-days"><b id="oxideStreakCount">0 Days</b><span>🔥</span></div>
       </div>
