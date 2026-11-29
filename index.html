@@ -5996,6 +5996,77 @@ body.oxide-leaderboard-open-state .top-bar #oxideVipTopButton{
 #oxideStreakClaim:disabled{opacity:.48!important;filter:saturate(.55)!important;box-shadow:none!important}
 .oxide-streak-track i.done{background:linear-gradient(90deg,#30d8ff,#a56cff)!important;border-color:rgba(183,157,255,.8)!important;box-shadow:0 0 8px rgba(112,134,255,.35)!important}
 @media(max-width:370px){.oxide-streak-action{align-items:stretch!important;flex-direction:column!important}#oxideStreakClaim{width:100%!important}}
+
+/* Animated blue-violet flame treatment for every Daily Streak day */
+.oxide-streak-day{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border-color:rgba(116,151,255,.72)!important;
+  background:linear-gradient(155deg,rgba(16,82,166,.48),rgba(53,30,126,.58) 58%,rgba(13,48,108,.62))!important;
+  box-shadow:inset 0 0 12px rgba(75,157,255,.18),0 0 9px rgba(83,104,255,.2)!important;
+}
+.oxide-streak-day:before,.oxide-streak-day:after{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  bottom:-13px!important;
+  width:48%!important;
+  height:61%!important;
+  pointer-events:none!important;
+  opacity:.76!important;
+  transform-origin:50% 100%!important;
+  clip-path:polygon(50% 0%,62% 25%,86% 8%,78% 48%,100% 70%,82% 100%,17% 100%,0 68%,22% 45%,17% 18%,39% 35%)!important;
+  filter:blur(1.5px) drop-shadow(0 0 7px rgba(65,151,255,.72))!important;
+  background:linear-gradient(0deg,rgba(43,89,255,.06),#398dff 35%,#7d63ff 72%,rgba(191,120,255,.8))!important;
+  animation:oxideStreakFlame 1.18s ease-in-out infinite alternate!important;
+}
+.oxide-streak-day:before{left:3%!important}
+.oxide-streak-day:after{
+  right:3%!important;
+  height:48%!important;
+  width:39%!important;
+  opacity:.62!important;
+  background:linear-gradient(0deg,rgba(48,115,255,.04),#6264ff 40%,#bd72ff 88%)!important;
+  animation:oxideStreakFlame  .91s ease-in-out infinite alternate-reverse!important;
+}
+.oxide-streak-day:nth-child(2n):before{animation-delay:-.37s!important}
+.oxide-streak-day:nth-child(3n):after{animation-delay:-.58s!important}
+.oxide-streak-day>b,.oxide-streak-day>span,.oxide-streak-day>strong{
+  position:relative!important;
+  z-index:1!important;
+}
+.oxide-streak-day .oxide-streak-reward-icon{z-index:2!important}
+.oxide-streak-day .oxide-streak-reward-icon img{
+  filter:drop-shadow(0 0 5px rgba(107,139,255,.72))!important;
+}
+.oxide-streak-day .oxide-streak-reward-icon i{
+  text-shadow:0 0 7px rgba(67,151,255,.8),0 1px 4px #08132b!important;
+}
+.oxide-streak-day.claimed{
+  border-color:rgba(111,153,255,.9)!important;
+  box-shadow:inset 0 0 13px rgba(69,130,255,.2),0 0 10px rgba(112,91,255,.28)!important;
+}
+.oxide-streak-day.claimed .oxide-streak-reward-icon i{
+  color:#9ddcff!important;
+  text-shadow:0 0 8px #398dff!important;
+}
+.oxide-streak-day.current,.oxide-streak-day.final{
+  border-color:rgba(177,137,255,.98)!important;
+  box-shadow:0 0 15px rgba(76,137,255,.52),0 0 23px rgba(153,83,255,.34),inset 0 0 14px rgba(133,91,255,.27)!important;
+}
+.oxide-streak-day.final strong,.oxide-streak-day.current strong{
+  color:#d9c5ff!important;
+  text-shadow:0 0 8px rgba(104,157,255,.95),0 0 15px rgba(180,94,255,.8)!important;
+}
+@keyframes oxideStreakFlame{
+  0%{transform:scaleX(.88) scaleY(.91) skewX(-3deg);filter:blur(1.8px) drop-shadow(0 0 5px rgba(65,151,255,.58))}
+  45%{transform:scaleX(1.04) scaleY(1.08) skewX(3deg)}
+  100%{transform:scaleX(.94) scaleY(.98) skewX(-2deg);filter:blur(1px) drop-shadow(0 0 10px rgba(164,91,255,.82))}
+}
+@media(prefers-reduced-motion:reduce){
+  .oxide-streak-day:before,.oxide-streak-day:after{animation:none!important}
+}
 </style>
 
 
