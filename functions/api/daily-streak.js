@@ -63,7 +63,7 @@ async function readState(DB, userUuid, now) {
   return {
     day, last, streak, claimedToday, eligible: Boolean(activity),
     dayIndex, reward: REWARDS[dayIndex - 1], points: Number(user?.points || 0),
-    totalClaims: Number(state?.total_claims || 0)
+    userExists: Boolean(user), totalClaims: Number(state?.total_claims || 0)
   };
 }
 
@@ -74,7 +74,7 @@ export async function onRequestGet({ request, env }) {
     if (!userUuid) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
     await ensureTables(env.DB);
     const state = await readState(env.DB, userUuid, Math.floor(Date.now() / 1000));
-    if (!state.points && state.points !== 0) return json({ success: false, error: "USER_NOT_FOUND" }, 404);
+    if (!state.userExists) return json({ success: false, error: "USER_NOT_FOUND" }, 404);
     return json({
       success: true,
       streakCount: state.streak,
@@ -99,6 +99,7 @@ export async function onRequestPost({ request, env }) {
     await ensureTables(env.DB);
     const now = Math.floor(Date.now() / 1000);
     const state = await readState(env.DB, userUuid, now);
+    if (!state.userExists) return json({ success: false, error: "USER_NOT_FOUND" }, 404);
     if (state.claimedToday) return json({ success: false, error: "ALREADY_CLAIMED", ...state }, 409);
     if (!state.eligible) return json({ success: false, error: "COMPLETE_A_TASK_FIRST" }, 409);
 
