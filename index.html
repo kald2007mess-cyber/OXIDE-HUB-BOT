@@ -6399,3 +6399,71 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
   transform:none!important;
 }
 </style>
+<style id="oxide-six-premium-achievements">
+/* Six premium metallic achievement emblems */
+#accountPage .oxide-account-achievements{gap:11px!important}
+#accountPage .oxide-achievement{
+  --badge-a:#42caff;--badge-b:#526dff;--badge-glow:rgba(61,174,255,.48);
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  min-height:132px!important;padding:12px 5px 11px!important;border-radius:19px!important;
+  border:1px solid color-mix(in srgb,var(--badge-a) 58%,white 12%)!important;
+  background:linear-gradient(155deg,rgba(22,35,69,.98),rgba(9,13,31,.99) 72%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 18px rgba(0,0,0,.4),0 7px 18px rgba(0,0,0,.3)!important;
+}
+#accountPage .oxide-achievement:before{
+  content:"";position:absolute;inset:4px;border-radius:15px;z-index:-1;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--badge-a) 32%,transparent);
+  background:radial-gradient(ellipse at 50% 4%,color-mix(in srgb,var(--badge-a) 22%,transparent),transparent 68%);
+  opacity:.8!important;animation:none!important;
+}
+#accountPage .oxide-achievement .oxide-achievement-art{
+  width:76px!important;height:76px!important;filter:grayscale(1) saturate(.25)!important;
+  opacity:.48!important;transform:none!important;animation:none!important;
+}
+#accountPage .oxide-achievement b{font-size:10px!important;letter-spacing:.1px;color:#e9e5ff!important}
+#accountPage .oxide-achievement small{font-size:9px!important;color:#a8a9c9!important}
+#accountPage .oxide-achievement.unlocked{
+  border-color:var(--badge-a)!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--badge-b) 32%,#11152c),rgba(8,12,29,.99) 76%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 0 20px color-mix(in srgb,var(--badge-a) 18%,transparent),0 0 9px var(--badge-glow),0 0 24px var(--badge-glow)!important;
+  animation:oxideSixCardPulse 2.8s ease-in-out infinite!important;
+}
+#accountPage .oxide-achievement.unlocked:before{opacity:1!important}
+#accountPage .oxide-achievement.unlocked .oxide-achievement-art{
+  opacity:1!important;filter:drop-shadow(0 0 7px var(--badge-a)) drop-shadow(0 0 15px var(--badge-glow))!important;
+  animation:oxideSixGiftMotion 4.8s ease-in-out infinite!important;
+  transform-origin:50% 55%!important;will-change:transform,filter!important;
+}
+#accountPage .oxide-achievement.unlocked b{text-shadow:0 0 8px var(--badge-glow),0 0 14px var(--badge-glow)!important}
+#accountPage .oxide-achievement.unlocked small{color:var(--badge-a)!important;font-weight:900!important}
+/* Individual medal metals */
+#accountPage .oxide-achievement[data-achievement="beginner"]{--badge-a:#65dcff;--badge-b:#246dff;--badge-glow:rgba(53,161,255,.55)}
+#accountPage .oxide-achievement[data-achievement="active"]{--badge-a:#ff9a62;--badge-b:#e34d43;--badge-glow:rgba(255,92,75,.5)}
+#accountPage .oxide-achievement[data-achievement="legend"]{--badge-a:#ffe18a;--badge-b:#b87920;--badge-glow:rgba(255,190,65,.55)}
+#accountPage .oxide-achievement[data-achievement="streak7"]{--badge-a:#55dfff;--badge-b:#326cff;--badge-glow:rgba(57,174,255,.55)}
+#accountPage .oxide-achievement[data-achievement="referrals10"]{--badge-a:#c18aff;--badge-b:#713de0;--badge-glow:rgba(163,91,255,.58)}
+#accountPage .oxide-achievement[data-achievement="ads50"]{--badge-a:#ffd36b;--badge-b:#f08b25;--badge-glow:rgba(255,165,57,.58)}
+/* Every locked badge stays completely still and unlit */
+#accountPage .oxide-achievement:not(.unlocked),
+#accountPage .oxide-achievement:not(.unlocked):before,
+#accountPage .oxide-achievement:not(.unlocked):after{
+  animation:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 15px rgba(0,0,0,.25)!important;
+}
+#accountPage .oxide-achievement:not(.unlocked) .oxide-achievement-art{
+  animation:none!important;transform:none!important;filter:grayscale(1) saturate(.2)!important;opacity:.43!important;
+}
+@keyframes oxideSixCardPulse{
+  0%,100%{filter:brightness(1);transform:translateY(0)}
+  50%{filter:brightness(1.16);transform:translateY(-2px)}
+}
+@keyframes oxideSixGiftMotion{
+  0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
+  22%{transform:translateY(-8px) rotate(7deg) scale(1.13)}
+  46%{transform:translateY(0) rotate(0deg) scale(1.04)}
+  72%{transform:translateY(-5px) rotate(-7deg) scale(1.1)}
+}
+@media(prefers-reduced-motion:reduce){
+ #accountPage .oxide-achievement.unlocked,
+ #accountPage .oxide-achievement.unlocked .oxide-achievement-art{animation:none!important}
+}
+</style>
