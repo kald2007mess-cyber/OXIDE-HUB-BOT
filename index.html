@@ -5889,6 +5889,43 @@ input,select,textarea{font-size:16px}
 })();
 </script>
 
+
+<style id="oxide-achievement-final-motion-fix">
+/* Locked badges: clearly visible gentle float + pulsing colored glow */
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked) > svg.oxide-achievement-art,
+button.oxide-achievement[data-achievement="referrals10"]:not(.unlocked) > svg.oxide-achievement-art,
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) > svg.oxide-achievement-art{
+  opacity:1!important;filter:saturate(1.15)!important;
+  animation:oxideLockedBadgeFloat 2.2s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+}
+/* Give each locked badge its own glow color */
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked) > svg.oxide-achievement-art{filter:drop-shadow(0 0 5px #48cfff) drop-shadow(0 0 12px #286bff)!important}
+button.oxide-achievement[data-achievement="referrals10"]:not(.unlocked) > svg.oxide-achievement-art{filter:drop-shadow(0 0 5px #a77aff) drop-shadow(0 0 12px #4d9dff)!important}
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) > svg.oxide-achievement-art{filter:drop-shadow(0 0 5px #ffc45c) drop-shadow(0 0 12px #ff874d)!important}
+/* Unlocked badges: stronger bounce and a full spin around their own center */
+button.oxide-achievement.unlocked[data-achievement="streak7"] > svg.oxide-achievement-art,
+button.oxide-achievement.unlocked[data-achievement="referrals10"] > svg.oxide-achievement-art,
+button.oxide-achievement.unlocked[data-achievement="ads50"] > svg.oxide-achievement-art{
+  opacity:1!important;animation:oxideUnlockedBadgeSpin 2.7s ease-in-out infinite!important;
+  transform-origin:50% 50%!important;
+}
+@keyframes oxideLockedBadgeFloat{
+  0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}
+  50%{transform:translateY(-7px) rotate(5deg) scale(1.09)}
+}
+@keyframes oxideUnlockedBadgeSpin{
+  0%,100%{transform:translateY(0) rotate(0deg) scale(1)}
+  22%{transform:translateY(-10px) rotate(90deg) scale(1.14)}
+  50%{transform:translateY(0) rotate(200deg) scale(1.04)}
+  78%{transform:translateY(-8px) rotate(315deg) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  button.oxide-achievement[data-achievement="streak7"] > svg.oxide-achievement-art,
+  button.oxide-achievement[data-achievement="referrals10"] > svg.oxide-achievement-art,
+  button.oxide-achievement[data-achievement="ads50"] > svg.oxide-achievement-art{animation:none!important}
+}
+</style>
 </body>
 </html>
 
