@@ -75,6 +75,9 @@ export async function onRequestGet({request,env}){
   const url=new URL(request.url),offer=String(url.searchParams.get("offer")||"").toLowerCase();if(!OFFERS[offer])return out({success:false,error:"INVALID_OFFER"},400);
   await ensure(env.DB);
   const auth=await authorizedUser(request,env,offer);if(auth.error)return auth.error;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_yoto_unlocks (user_uuid TEXT NOT NULL,offer TEXT NOT NULL,completed_at INTEGER NOT NULL,task_ids_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(user_uuid,offer))").run();
+  const yotoUnlock=await env.DB.prepare("SELECT 1 AS allowed FROM oxide_yoto_unlocks WHERE user_uuid=? AND offer=?").bind(auth.user,offer).first();
+  if(!yotoUnlock)return out({success:true,yotoRequired:true,offer});
   const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
   if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
   let files=[];try{files=JSON.parse(row?.files_json||"[]");}catch{}
@@ -114,6 +117,9 @@ export async function onRequestPost({request,env}){
   if(!OFFERS[offer]||!Number.isInteger(fileIndex)||fileIndex<0)return out({success:false,error:"INVALID_FILE_REQUEST"},400);
   await ensure(env.DB);
   const auth=await authorizedUser(request,env,offer);if(auth.error)return auth.error;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_yoto_unlocks (user_uuid TEXT NOT NULL,offer TEXT NOT NULL,completed_at INTEGER NOT NULL,task_ids_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(user_uuid,offer))").run();
+  const yotoUnlock=await env.DB.prepare("SELECT 1 AS allowed FROM oxide_yoto_unlocks WHERE user_uuid=? AND offer=?").bind(auth.user,offer).first();
+  if(!yotoUnlock)return out({success:false,error:"YOTO_TASKS_REQUIRED"},403);
   const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
   if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
   let files=[];try{files=JSON.parse(row.files_json||"[]");}catch{}
