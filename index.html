@@ -2735,6 +2735,76 @@ async function verifyOxideChannelSubscription(){
  try{await claimPlatformDelivery(pendingChannelOffer,true);}
  finally{if(check&&!document.getElementById("channelSubscribeModal")?.hidden){check.disabled=false;check.textContent=currentLanguage==="ru"?"Я подписался":currentLanguage==="en"?"I've subscribed":"تحقّق من الاشتراك";}}
 }
+let yotoCurrentOffer=null;
+function closeYotoTasksModal(){const modal=document.getElementById("yotoTasksModal");if(modal)modal.hidden=true;}
+async function openYotoTasksModal(offer){
+ yotoCurrentOffer=offer;
+ const modal=document.getElementById("yotoTasksModal"),list=document.getElementById("yotoTasksList"),status=document.getElementById("yotoTasksStatus"),verify=document.getElementById("yotoVerifyButton"),continueButton=document.getElementById("yotoContinueButton"),captcha=document.getElementById("yotoCaptchaActions");
+ if(!modal||!list||!status||!verify)return;
+ modal.hidden=false;document.body.style.overflow="hidden";list.replaceChildren();status.textContent="جارٍ تحميل مهام Yoto Files...";
+ verify.hidden=true;continueButton.hidden=true;captcha.hidden=true;
+ try{
+  const response=await fetch("/api/yoto-tasks?offer="+encodeURIComponent(offer),{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success)throw new Error(data.error||"YOTO_API_UNAVAILABLE");
+  if(data.unlocked||data.allCompleted){
+   status.textContent="✓ تم التحقق من جميع المهام. يمكنك متابعة التحميل.";
+   continueButton.hidden=false;continueButton.onclick=()=>{closeYotoTasksModal();claimPlatformDelivery(offer);};
+   return;
+  }
+  if(data.captchaRequired){
+   status.textContent=data.message||"يجب إكمال تحقق Yoto أولاً.";
+   captcha.hidden=false;
+   const openCaptcha=()=>{const link=String(data.captchaLink||"");if(!link)return;if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(link);else window.open(link,"_blank","noopener");};
+   document.getElementById("yotoCaptchaButton").onclick=openCaptcha;
+   document.getElementById("yotoCaptchaRetry").onclick=()=>openYotoTasksModal(offer);
+   return;
+  }
+  const tasks=Array.isArray(data.tasks)?data.tasks:[];
+  tasks.forEach((task,index)=>{
+   const card=document.createElement("div");card.style.cssText="display:flex;flex-direction:column;gap:8px;padding:13px;margin:10px 0;border:1px solid rgba(111,128,255,.45);border-radius:13px;background:rgba(22,31,67,.72);text-align:start";
+   const heading=document.createElement("strong");heading.textContent=(index+1)+". "+String(task.title||"Yoto task");
+   const state=document.createElement("small");state.textContent=task.status==="completed"?"✓ مكتملة":"بانتظار الإكمال";state.style.color=task.status==="completed"?"#65e6b2":"#cbd8f5";
+   const link=document.createElement("a");link.href=String(task.link||"#");link.target="_blank";link.rel="noopener noreferrer";link.textContent=task.action==="join_request"?"فتح رابط طلب الانضمام":"فتح المهمة";link.style.cssText="display:block;text-align:center;padding:10px;border-radius:9px;background:linear-gradient(105deg,#087fea,#4d4be9 52%,#9638e8);color:#fff;text-decoration:none;font-weight:bold";
+   if(!task.link)link.hidden=true;
+   card.append(heading,state,link);list.appendChild(card);
+  });
+  if(!tasks.length)status.textContent="لا توجد مهام متاحة حاليًا. حاول التحديث بعد قليل.";
+  else status.textContent="أكمل المهام ثم اضغط CHECK TASKS للتحقق.";
+  verify.hidden=false;
+  verify.onclick=()=>verifyYotoTasks(offer);
+ }catch(error){status.textContent="تعذر تحميل مهام Yoto: "+(error.message||"YOTO_API_UNAVAILABLE");}
+}
+async function verifyYotoTasks(offer){
+ const status=document.getElementById("yotoTasksStatus"),verify=document.getElementById("yotoVerifyButton"),captcha=document.getElementById("yotoCaptchaActions"),continueButton=document.getElementById("yotoContinueButton");
+ if(verify){verify.disabled=true;verify.textContent="جارٍ التحقق...";}
+ if(status)status.textContent="يتم الآن التحقق من إنجاز المهام عبر Yoto Files...";
+ if(captcha)captcha.hidden=true;
+ try{
+  const response=await fetch("/api/yoto-tasks",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({offer})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success)throw new Error(data.error||"YOTO_CHECK_UNAVAILABLE");
+  if(data.captchaRequired){
+   if(status)status.textContent=data.message||"أكمل تحقق Yoto ثم ارجع واضغط إعادة التحقق.";
+   if(captcha)captcha.hidden=false;
+   const openCaptcha=()=>{const link=String(data.captchaLink||"");if(!link)return;if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(link);else window.open(link,"_blank","noopener");};
+   document.getElementById("yotoCaptchaButton").onclick=openCaptcha;
+   document.getElementById("yotoCaptchaRetry").onclick=()=>openYotoTasksModal(offer);
+   return;
+  }
+  if(data.allCompleted){
+   if(status)status.textContent="✓ اكتملت جميع مهام Yoto وتم تأكيدها بنجاح.";
+   if(verify)verify.hidden=true;
+   if(continueButton){continueButton.hidden=false;continueButton.onclick=()=>{closeYotoTasksModal();claimPlatformDelivery(offer);};}
+  }else{
+   const results=Array.isArray(data.results)?data.results:[];
+   const completed=results.filter(item=>item.state==="completed"||item.completed===true).length;
+   if(status)status.textContent="تم إكمال "+completed+" من "+results.length+" مهام. أكمل الباقي ثم أعد التحقق.";
+   if(verify){verify.disabled=false;verify.textContent="إعادة التحقق";}
+  }
+ }catch(error){if(status)status.textContent="لم يكتمل التحقق: "+(error.message||"YOTO_CHECK_UNAVAILABLE");if(verify){verify.disabled=false;verify.textContent="إعادة المحاولة";}}
+ finally{if(verify&&!verify.hidden&&verify.disabled){verify.disabled=false;verify.textContent="CHECK TASKS";}}
+}
 async function claimPlatformDelivery(offer,subscriptionRetry=false){
  if(platformDeliveryBusy||!["beta","android","ios","beta_pc"].includes(offer))return;
  platformDeliveryBusy=true;
@@ -2749,6 +2819,12 @@ async function claimPlatformDelivery(offer,subscriptionRetry=false){
    const requiredChannels=Array.isArray(result.channels)&&result.channels.length?result.channels:(Array.isArray(result.missingChannels)?result.missingChannels:[]);openChannelSubscribeModal(offer,requiredChannels);
    const status=document.getElementById("channelSubscribeStatus");
    if(status)status.textContent=currentLanguage==="ru"?"Сначала подпишитесь на канал.":currentLanguage==="en"?"Please join the channel first.":"❌ يجب الاشتراك في القناة أولاً.";
+   if(pageStatus)pageStatus.textContent="";
+   return;
+  }
+  if(result.yotoRequired){
+   closeChannelSubscribeModal();pendingChannelOffer=null;
+   await openYotoTasksModal(offer);
    if(pageStatus)pageStatus.textContent="";
    return;
   }
@@ -5020,6 +5096,20 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeRedeemC
   <button type="button" class="channel-subscribe-check" id="channelSubscribeCheck" onclick="verifyOxideChannelSubscription()" hidden>تحقّق من الاشتراك</button>
   <button type="button" class="channel-subscribe-close" onclick="closeChannelSubscribeModal()">إغلاق</button>
   <div id="channelSubscribeStatus" role="status" aria-live="polite"></div>
+ </div>
+</div>
+<div id="yotoTasksModal" hidden style="position:fixed;inset:0;z-index:100000;background:rgba(3,7,20,.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:12px">
+ <div style="width:min(100%,620px);max-height:92vh;overflow:auto;padding:22px;border:1px solid rgba(112,111,255,.75);border-radius:20px;background:linear-gradient(145deg,#101a35,#0b1023);color:#fff;box-shadow:0 20px 60px #000b,0 0 24px rgba(80,100,255,.2)">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 id="yotoTasksTitle" style="margin:0;color:#d9d8ff">YOTO FILES</h2><button type="button" onclick="closeYotoTasksModal()" style="border:1px solid #777cff;border-radius:9px;background:#20244b;color:#fff;padding:8px 12px">✕</button></div>
+  <p id="yotoTasksDescription" style="color:#cbd8f5;line-height:1.7">Complete the tasks below to continue to your download.</p>
+  <div id="yotoTasksList"></div>
+  <div id="yotoTasksStatus" style="min-height:22px;color:#ffd36a;font-size:13px;line-height:1.6;margin:10px 0"></div>
+  <div id="yotoCaptchaActions" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button id="yotoCaptchaButton" type="button" style="flex:1;min-width:130px;border:1px solid #8b8aff;border-radius:10px;padding:12px;background:linear-gradient(105deg,#087fea,#4d4be9 52%,#9638e8);color:white;font-weight:bold">Complete verification</button>
+   <button id="yotoCaptchaRetry" type="button" style="flex:1;min-width:130px;border:1px solid #777cff;border-radius:10px;padding:12px;background:#20244b;color:white">I’m done — check again</button>
+  </div>
+  <button id="yotoVerifyButton" type="button" style="width:100%;margin-top:12px;border:1px solid #8b8aff;border-radius:11px;padding:14px;background:linear-gradient(105deg,#087fea,#4d4be9 52%,#9638e8);color:#fff;font-weight:900">CHECK TASKS</button>
+  <button id="yotoContinueButton" type="button" hidden style="width:100%;margin-top:10px;border:1px solid #8b8aff;border-radius:11px;padding:14px;background:linear-gradient(105deg,#087fea,#4d4be9 52%,#9638e8);color:#fff;font-weight:900">CONTINUE TO DOWNLOAD</button>
  </div>
 </div>
 <div id="platformDeliveryModal" hidden>
