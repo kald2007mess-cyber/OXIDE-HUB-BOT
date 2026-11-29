@@ -6555,22 +6555,16 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 
 
 <style id="oxide-achievements-double-size">
-/* Double the six achievement badge artworks while keeping the account grid balanced. */
+/* Three badges per row; unlocked achievements are placed before locked ones. */
 #accountPage .oxide-account-achievements{
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:12px!important;
-}
-#accountPage .oxide-achievement{
-  min-height:174px!important;
-  padding:14px 8px 12px!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:9px!important;
 }
+#accountPage .oxide-achievement{order:1!important;min-height:150px!important;padding:10px 4px 9px!important;gap:7px!important}
+#accountPage .oxide-achievement.unlocked{order:0!important}
 #accountPage .oxide-achievement .oxide-achievement-art{
-  width:128px!important;
-  height:128px!important;
-  max-width:100%!important;
-  object-fit:contain!important;
+  width:128px!important;height:128px!important;max-width:100%!important;object-fit:contain!important;
 }
-#accountPage .oxide-achievement b{font-size:11px!important}
-#accountPage .oxide-achievement small{font-size:10px!important}
+#accountPage .oxide-achievement b{font-size:10px!important}
+#accountPage .oxide-achievement small{font-size:9px!important}
 </style>
