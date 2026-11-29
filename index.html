@@ -5819,6 +5819,7 @@ input,select,textarea{font-size:16px}
       const rewardsBalance=document.getElementById("rewardsBalance");
       if(rewardsBalance)rewardsBalance.textContent=Number(data.points||0).toLocaleString();
       if(message)message.textContent=streakText("تمت إضافة مكافأة السلسلة +"+data.reward+" عملة بنجاح!","Daily streak reward +"+data.reward+" coins added!");
+      window.__oxideCompletedAdCount=(Number(window.__oxideCompletedAdCount)||0)+1;try{localStorage.setItem(window.__oxideAchievementAdStorageKey||"oxide-completed-ads",String(window.__oxideCompletedAdCount));}catch(_){}if(window.refreshOxideAchievementCards)refreshOxideAchievementCards();
       await loadOxideDailyStreak();
     }catch(error){
       if(message){
