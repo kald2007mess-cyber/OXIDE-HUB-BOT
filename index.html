@@ -1686,51 +1686,42 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
   #accountPage .oxide-account-coin-icon img,#accountPage .oxide-account-animated-icon,#accountPage .oxide-account-animated-icon svg{animation:none!important}
 }
 
-/* Always animate the three new badge artworks, including locked achievements */
+/* Visible 2D motion for the three new achievement SVG badges (mobile WebView safe) */
 .oxide-achievement[data-achievement="streak7"] .oxide-achievement-art{
-  animation:oxideStreakMedal 3.8s ease-in-out infinite!important;
-  opacity:1!important;filter:grayscale(.12) saturate(1.2) drop-shadow(0 0 6px rgba(94,218,255,.72))!important;
+  animation:oxideStreakBounce 1.9s ease-in-out infinite!important;
+  transform-box:fill-box!important;transform-origin:center!important;
+  opacity:1!important;filter:grayscale(.08) saturate(1.25) drop-shadow(0 0 7px rgba(94,218,255,.82))!important;
 }
 .oxide-achievement[data-achievement="referrals10"] .oxide-achievement-art{
-  animation:oxideCommunityOrbit 4.4s ease-in-out infinite!important;
-  opacity:1!important;filter:grayscale(.12) saturate(1.2) drop-shadow(0 0 7px rgba(155,125,255,.78))!important;
+  animation:oxideCommunityBounce 2.3s ease-in-out infinite!important;
+  transform-box:fill-box!important;transform-origin:center!important;
+  opacity:1!important;filter:grayscale(.08) saturate(1.25) drop-shadow(0 0 8px rgba(155,125,255,.88))!important;
 }
 .oxide-achievement[data-achievement="ads50"] .oxide-achievement-art{
-  animation:oxideAdTreasure 3.2s ease-in-out infinite!important;
-  opacity:1!important;filter:grayscale(.12) saturate(1.2) drop-shadow(0 0 7px rgba(255,190,95,.82))!important;
+  animation:oxideAdBounce 1.7s ease-in-out infinite!important;
+  transform-box:fill-box!important;transform-origin:center!important;
+  opacity:1!important;filter:grayscale(.08) saturate(1.25) drop-shadow(0 0 8px rgba(255,190,95,.9))!important;
 }
-/* Extra brilliance once an achievement is unlocked */
-.oxide-achievement.unlocked[data-achievement="streak7"] .oxide-achievement-art{
-  filter:drop-shadow(0 0 9px rgba(94,218,255,.98)) drop-shadow(0 0 20px rgba(69,126,255,.9))!important;
+.oxide-achievement.unlocked[data-achievement="streak7"] .oxide-achievement-art{filter:drop-shadow(0 0 10px rgba(94,218,255,1)) drop-shadow(0 0 20px rgba(69,126,255,.95))!important}
+.oxide-achievement.unlocked[data-achievement="referrals10"] .oxide-achievement-art{filter:drop-shadow(0 0 10px rgba(155,125,255,1)) drop-shadow(0 0 20px rgba(72,218,255,.95))!important}
+.oxide-achievement.unlocked[data-achievement="ads50"] .oxide-achievement-art{filter:drop-shadow(0 0 11px rgba(255,205,105,1)) drop-shadow(0 0 22px rgba(255,139,76,1))!important}
+@keyframes oxideStreakBounce{
+  0%,100%{transform:translate3d(0,0,0) rotate(-7deg) scale(1)}
+  25%{transform:translate3d(0,-9px,0) rotate(7deg) scale(1.16)}
+  50%{transform:translate3d(0,0,0) rotate(-5deg) scale(1.04)}
+  75%{transform:translate3d(0,-6px,0) rotate(5deg) scale(1.12)}
 }
-.oxide-achievement.unlocked[data-achievement="referrals10"] .oxide-achievement-art{
-  filter:drop-shadow(0 0 10px rgba(155,125,255,1)) drop-shadow(0 0 20px rgba(72,218,255,.9))!important;
+@keyframes oxideCommunityBounce{
+  0%,100%{transform:translate3d(0,0,0) rotate(7deg) scale(1)}
+  25%{transform:translate3d(0,-7px,0) rotate(-8deg) scale(1.14)}
+  50%{transform:translate3d(0,1px,0) rotate(5deg) scale(1.03)}
+  75%{transform:translate3d(0,-10px,0) rotate(-5deg) scale(1.17)}
 }
-.oxide-achievement.unlocked[data-achievement="ads50"] .oxide-achievement-art{
-  filter:drop-shadow(0 0 10px rgba(255,205,105,1)) drop-shadow(0 0 21px rgba(255,139,76,.95))!important;
-}
-@keyframes oxideStreakMedal{
-  0%,100%{transform:perspective(420px) translateY(0) rotateY(-16deg) rotateZ(-3deg) scale(1)}
-  28%{transform:perspective(420px) translateY(-8px) rotateY(12deg) rotateZ(2deg) scale(1.15)}
-  55%{transform:perspective(420px) translateY(-3px) rotateY(190deg) rotateZ(-2deg) scale(1.07)}
-  78%{transform:perspective(420px) translateY(-7px) rotateY(325deg) rotateZ(3deg) scale(1.13)}
-}
-@keyframes oxideCommunityOrbit{
-  0%,100%{transform:perspective(420px) translateY(0) rotateY(-24deg) rotateZ(-5deg) scale(1)}
-  25%{transform:perspective(420px) translateY(-8px) rotateY(70deg) rotateZ(5deg) scale(1.14)}
-  50%{transform:perspective(420px) translateY(-2px) rotateY(190deg) rotateZ(-4deg) scale(1.06)}
-  75%{transform:perspective(420px) translateY(-9px) rotateY(300deg) rotateZ(4deg) scale(1.16)}
-}
-@keyframes oxideAdTreasure{
-  0%,100%{transform:perspective(420px) translateY(0) rotateY(-18deg) rotateZ(-4deg) scale(1)}
-  22%{transform:perspective(420px) translateY(-9px) rotateY(55deg) rotateZ(5deg) scale(1.16)}
-  48%{transform:perspective(420px) translateY(-2px) rotateY(180deg) rotateZ(-3deg) scale(1.07)}
-  72%{transform:perspective(420px) translateY(-9px) rotateY(300deg) rotateZ(4deg) scale(1.15)}
-}
-@media(prefers-reduced-motion:reduce){
-  .oxide-achievement[data-achievement="streak7"] .oxide-achievement-art,
-  .oxide-achievement[data-achievement="referrals10"] .oxide-achievement-art,
-  .oxide-achievement[data-achievement="ads50"] .oxide-achievement-art{animation:none!important}
+@keyframes oxideAdBounce{
+  0%,100%{transform:translate3d(0,0,0) rotate(-5deg) scale(1)}
+  20%{transform:translate3d(0,-10px,0) rotate(8deg) scale(1.18)}
+  45%{transform:translate3d(0,1px,0) rotate(-6deg) scale(1.04)}
+  70%{transform:translate3d(0,-8px,0) rotate(6deg) scale(1.15)}
 }
 </style>
 <style id="oxide-streak-large-coin-svg-lock">
