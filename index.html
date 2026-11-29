@@ -5519,15 +5519,16 @@ input,select,textarea{font-size:16px}
     const streak=Math.max(0,Number(data.streakCount)||0);
     const claimed=Boolean(data.claimedToday);
     const eligible=Boolean(data.eligible);
-    const nextDay=Math.max(1,Math.min(7,Number(data.dayIndex)||1));
+    const claimedDay=Math.max(1,Math.min(7,Number(data.dayIndex)||1));
+    const nextDay=claimed?(claimedDay%7)+1:claimedDay;
     count.textContent=streak+" "+streakText("أيام متتالية","Days");
     grid.replaceChildren();
     rewards.forEach((reward,index)=>{
       const day=index+1;
-      const done=claimed?day<=nextDay:day<nextDay;
+      const done=claimed?day<=claimedDay:day<nextDay;
       const active=!claimed&&day===nextDay;
       const card=document.createElement("div");
-      card.className="oxide-streak-day"+(done?" claimed":"")+(active?" current":"")+(day===7?" final":"");
+      card.className="oxide-streak-day"+(done?" claimed":"")+(active?" current":"")+(day===nextDay?" final":"");
       const label=document.createElement("b");label.textContent="Day "+day;
       const icon=document.createElement("span");icon.className="oxide-streak-reward-icon";
       const coin=document.createElement("img");coin.src=coinSrc;coin.alt="";coin.loading="lazy";
