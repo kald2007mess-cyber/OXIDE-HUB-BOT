@@ -6551,3 +6551,38 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
  #accountPage .oxide-achievement.unlocked .oxide-achievement-art{animation:none!important}
 }
 </style>
+
+
+<style id="oxide-achievement-transparent-cards-motion-fix">
+/* Remove the tile backgrounds; keep each medal artwork clean and visible. */
+#accountPage .oxide-achievement,
+#accountPage .oxide-achievement.unlocked{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+/* Only unlocked achievements animate; locked achievements remain completely still. */
+#accountPage .oxide-achievement:not(.unlocked),
+#accountPage .oxide-achievement:not(.unlocked):before,
+#accountPage .oxide-achievement:not(.unlocked):after,
+#accountPage .oxide-achievement:not(.unlocked) .oxide-achievement-art{
+  animation:none!important;
+  transform:none!important;
+}
+#accountPage .oxide-achievement.unlocked{
+  animation:oxideSixCardPulse 2.8s ease-in-out infinite!important;
+}
+#accountPage .oxide-achievement.unlocked:before{
+  opacity:0!important;
+  animation:none!important;
+}
+#accountPage .oxide-achievement.unlocked:after{
+  opacity:1!important;
+  animation:oxideRefAchievementShine 4.2s ease-in-out infinite!important;
+}
+#accountPage .oxide-achievement.unlocked .oxide-achievement-art{
+  animation:oxideSixGiftMotion 4.8s ease-in-out infinite!important;
+  transform-origin:50% 55%!important;
+  will-change:transform,filter!important;
+}
+</style>
