@@ -945,16 +945,24 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-achievement{position:relative;isolation:isolate;overflow:hidden;perspective:700px;transform-style:preserve-3d}
 .oxide-achievement:before{content:"";position:absolute;inset:-55%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 26%,rgba(110,224,255,.2) 34%,transparent 43%,rgba(195,120,255,.2) 58%,transparent 68%);opacity:0;transition:opacity .35s}
 .oxide-achievement.unlocked:before{opacity:1;animation:oxideGiftHalo 8s linear infinite}
-.oxide-achievement.unlocked .oxide-achievement-art{animation:oxideGiftFloat 3.2s ease-in-out infinite,oxideGiftTilt 7s ease-in-out infinite;transform-origin:50% 55%}
-.oxide-achievement.unlocked:nth-child(2) .oxide-achievement-art{animation-delay:-.8s,-1.4s}
-.oxide-achievement.unlocked:nth-child(3) .oxide-achievement-art{animation-delay:-1.5s,-2.2s}
+/* The badge artwork itself performs a continuous premium 3D turn */
+.oxide-achievement.unlocked .oxide-achievement-art{animation:oxideAchievementSpin 5.8s ease-in-out infinite;transform-origin:50% 50%;transform-style:preserve-3d;backface-visibility:visible;will-change:transform,filter}
+.oxide-achievement.unlocked:nth-child(2) .oxide-achievement-art{animation-duration:5.1s;animation-delay:-1.2s}
+.oxide-achievement.unlocked:nth-child(3) .oxide-achievement-art{animation-duration:6.4s;animation-delay:-2.1s}
 .oxide-achievement.unlocked{box-shadow:0 0 12px rgba(76,210,255,.38),0 0 30px rgba(157,91,255,.32),inset 0 0 24px rgba(115,183,255,.16),inset 0 1px rgba(255,255,255,.3)}
 .oxide-achievement.unlocked:after{content:"";position:absolute;inset:-60% -35%;pointer-events:none;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.0) 46%,rgba(255,255,255,.62) 50%,rgba(170,225,255,.16) 53%,transparent 58%);transform:translateX(-85%) rotate(8deg);animation:oxideGiftShine 4.6s ease-in-out infinite}
 .oxide-achievement.unlocked b{text-shadow:0 0 9px rgba(143,220,255,.7),0 0 16px rgba(188,125,255,.45)}
 .oxide-achievement-art{filter:drop-shadow(0 5px 4px rgba(0,0,0,.55))}
 .oxide-achievement.unlocked .oxide-achievement-art{filter:drop-shadow(0 0 8px rgba(95,221,255,.95)) drop-shadow(0 0 18px rgba(178,105,255,.85)) drop-shadow(0 8px 7px rgba(0,0,0,.5))}
-.oxide-achievement-dialog .art{animation:oxideGiftFloat 3s ease-in-out infinite,oxideGiftTilt 8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(81,199,255,.8)) drop-shadow(0 0 26px rgba(173,105,255,.6))}
+.oxide-achievement-dialog .art{animation:oxideAchievementSpin 5.8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(81,199,255,.8)) drop-shadow(0 0 26px rgba(173,105,255,.6))}
 .oxide-achievement-date{margin:13px auto 0;padding:9px 12px;border:1px solid rgba(120,192,255,.28);border-radius:12px;background:linear-gradient(110deg,rgba(30,105,155,.2),rgba(109,65,165,.2));color:#c9eaff;font-size:11px;line-height:1.7}
+@keyframes oxideAchievementSpin{
+  0%{transform:perspective(420px) translateY(0) rotateY(-22deg) rotateZ(-3deg) scale(1)}
+  25%{transform:perspective(420px) translateY(-7px) rotateY(0deg) rotateZ(2deg) scale(1.07)}
+  50%{transform:perspective(420px) translateY(-2px) rotateY(180deg) rotateZ(-2deg) scale(1.03)}
+  75%{transform:perspective(420px) translateY(-7px) rotateY(300deg) rotateZ(2deg) scale(1.07)}
+  100%{transform:perspective(420px) translateY(0) rotateY(338deg) rotateZ(-3deg) scale(1)}
+}
 @keyframes oxideGiftFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @keyframes oxideGiftTilt{0%,100%{rotate:0deg}25%{rotate:2deg}75%{rotate:-2deg}}
 @keyframes oxideGiftHalo{to{transform:rotate(360deg)}}
