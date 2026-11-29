@@ -6552,3 +6552,25 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 }
 </style>
 
+
+
+<style id="oxide-achievements-double-size">
+/* Double the six achievement badge artworks while keeping the account grid balanced. */
+#accountPage .oxide-account-achievements{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+#accountPage .oxide-achievement{
+  min-height:174px!important;
+  padding:14px 8px 12px!important;
+  gap:9px!important;
+}
+#accountPage .oxide-achievement .oxide-achievement-art{
+  width:128px!important;
+  height:128px!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+}
+#accountPage .oxide-achievement b{font-size:11px!important}
+#accountPage .oxide-achievement small{font-size:10px!important}
+</style>
