@@ -3167,13 +3167,6 @@ function renderReferralHistory(items){
  host.replaceChildren();host.classList.add("oxide-referral-history-list");
  if(!rows.length){const empty=document.createElement("div");empty.className="oxide-referral-history-empty";empty.textContent=allRows.length===0?(currentLanguage==="ar"?"لا توجد إحالات مسجلة حتى الآن.":currentLanguage==="ru"?"Пока нет приглашённых друзей.":"No referrals yet."):(currentLanguage==="ar"?"لا توجد إحالات في هذا القسم.":currentLanguage==="ru"?"В этом разделе нет приглашений.":"No referrals in this section.");host.appendChild(empty);return}
  rows.forEach(item=>{
- const host=document.getElementById("oxideReferralHistoryList"),count=document.getElementById("oxideReferralHistoryCount");
- if(!host)return;
- const rows=Array.isArray(items)?items:[];
- if(count)count.textContent=String(rows.length);
- host.replaceChildren();host.classList.add("oxide-referral-history-list");
- if(!rows.length){const empty=document.createElement("div");empty.className="oxide-referral-history-empty";empty.textContent=currentLanguage==="ar"?"لا توجد إحالات مسجلة حتى الآن.":currentLanguage==="ru"?"Пока нет приглашённых друзей.":"No referrals yet.";host.appendChild(empty);return}
- rows.forEach(item=>{
   const card=document.createElement("article");card.className="oxide-referral-history-item";
   const avatar=document.createElement("img");avatar.className="oxide-referral-history-avatar";avatar.alt="";avatar.loading="lazy";avatar.referrerPolicy="no-referrer";
   if(item.photoUrl)avatar.src=item.photoUrl;else avatar.src="/api/avatar?ox="+encodeURIComponent(item.oxId||"");
