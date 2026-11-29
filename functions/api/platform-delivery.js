@@ -1,6 +1,8 @@
 import { getVisitor } from "./_lib/session.js";
 
 const OFFERS={beta:"beta_ads",android:"android_ads",ios:"ios_ads",beta_pc:"beta_pc_ads"};
+// Temporary switch: keep the Yoto integration in the repository, but bypass its gate.
+const YOTO_GATE_ENABLED = false;
 function out(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS platform_delivery_config (offer TEXT PRIMARY KEY, message TEXT NOT NULL DEFAULT '', files_json TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)").run();
@@ -77,7 +79,7 @@ export async function onRequestGet({request,env}){
   const auth=await authorizedUser(request,env,offer);if(auth.error)return auth.error;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_yoto_unlocks (user_uuid TEXT NOT NULL,offer TEXT NOT NULL,completed_at INTEGER NOT NULL,task_ids_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(user_uuid,offer))").run();
   const yotoUnlock=await env.DB.prepare("SELECT 1 AS allowed FROM oxide_yoto_unlocks WHERE user_uuid=? AND offer=?").bind(auth.user,offer).first();
-  if(!yotoUnlock)return out({success:true,yotoRequired:true,offer});
+  if(YOTO_GATE_ENABLED&&!yotoUnlock)return out({success:true,yotoRequired:true,offer});
   const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
   if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
   let files=[];try{files=JSON.parse(row?.files_json||"[]");}catch{}
@@ -119,7 +121,7 @@ export async function onRequestPost({request,env}){
   const auth=await authorizedUser(request,env,offer);if(auth.error)return auth.error;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_yoto_unlocks (user_uuid TEXT NOT NULL,offer TEXT NOT NULL,completed_at INTEGER NOT NULL,task_ids_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(user_uuid,offer))").run();
   const yotoUnlock=await env.DB.prepare("SELECT 1 AS allowed FROM oxide_yoto_unlocks WHERE user_uuid=? AND offer=?").bind(auth.user,offer).first();
-  if(!yotoUnlock)return out({success:false,error:"YOTO_TASKS_REQUIRED"},403);
+  if(YOTO_GATE_ENABLED&&!yotoUnlock)return out({success:false,error:"YOTO_TASKS_REQUIRED"},403);
   const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
   if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
   let files=[];try{files=JSON.parse(row.files_json||"[]");}catch{}
