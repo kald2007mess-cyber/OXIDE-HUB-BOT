@@ -2736,7 +2736,7 @@ async function verifyOxideChannelSubscription(){
  finally{if(check&&!document.getElementById("channelSubscribeModal")?.hidden){check.disabled=false;check.textContent=currentLanguage==="ru"?"Я подписался":currentLanguage==="en"?"I've subscribed":"تحقّق من الاشتراك";}}
 }
 let yotoCurrentOffer=null;
-function closeYotoTasksModal(){const modal=document.getElementById("yotoTasksModal");if(modal)modal.hidden=true;}
+function closeYotoTasksModal(){const modal=document.getElementById("yotoTasksModal");if(modal)modal.hidden=true;document.body.style.overflow="";}
 async function openYotoTasksModal(offer){
  yotoCurrentOffer=offer;
  const modal=document.getElementById("yotoTasksModal"),list=document.getElementById("yotoTasksList"),status=document.getElementById("yotoTasksStatus"),verify=document.getElementById("yotoVerifyButton"),continueButton=document.getElementById("yotoContinueButton"),captcha=document.getElementById("yotoCaptchaActions");
