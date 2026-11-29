@@ -6570,39 +6570,4 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 </style>
 
 
-<style id="oxide-achievements-sticker-only">
-/* Remove each achievement tile/card surface so only the medal sticker remains. */
-#accountPage .oxide-achievement,
-#accountPage .oxide-achievement.unlocked{
-  background:transparent!important;
-  border:0!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  border-radius:0!important;
-  animation:none!important;
-  overflow:visible!important;
-}
-#accountPage .oxide-achievement:before,
-#accountPage .oxide-achievement:after,
-#accountPage .oxide-achievement.unlocked:before,
-#accountPage .oxide-achievement.unlocked:after{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  animation:none!important;
-  opacity:0!important;
-}
-#accountPage .oxide-achievement.unlocked .oxide-achievement-art{
-  animation:oxideSixGiftMotion 4.8s ease-in-out infinite!important;
-  filter:drop-shadow(0 0 7px var(--badge-a)) drop-shadow(0 0 15px var(--badge-glow))!important;
-  opacity:1!important;
-}
-#accountPage .oxide-achievement:not(.unlocked) .oxide-achievement-art{
-  animation:none!important;
-  transform:none!important;
-  filter:grayscale(1) saturate(.2)!important;
-  opacity:.43!important;
-}
-</style>
+
