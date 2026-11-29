@@ -941,6 +941,26 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-achievement.unlocked{border-color:rgba(66,221,255,.9);background:linear-gradient(150deg,rgba(27,65,91,.96),rgba(39,25,78,.98));box-shadow:0 0 8px rgba(62,201,255,.32),0 0 22px rgba(155,88,255,.28),inset 0 0 18px rgba(78,177,255,.12);animation:oxideAchievementGlow 2.8s ease-in-out infinite}
 .oxide-achievement.unlocked .oxide-achievement-art{filter:drop-shadow(0 0 7px rgba(78,211,255,.8)) drop-shadow(0 0 13px rgba(166,102,255,.65));opacity:1;transform:translateY(-2px)}
 .oxide-achievement.unlocked small{color:#63e8ff;font-weight:900}
+/* Premium Telegram-gift inspired achievement motion */
+.oxide-achievement{position:relative;isolation:isolate;overflow:hidden;perspective:700px;transform-style:preserve-3d}
+.oxide-achievement:before{content:"";position:absolute;inset:-55%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 26%,rgba(110,224,255,.2) 34%,transparent 43%,rgba(195,120,255,.2) 58%,transparent 68%);opacity:0;transition:opacity .35s}
+.oxide-achievement.unlocked:before{opacity:1;animation:oxideGiftHalo 8s linear infinite}
+.oxide-achievement.unlocked .oxide-achievement-art{animation:oxideGiftFloat 3.2s ease-in-out infinite,oxideGiftTilt 7s ease-in-out infinite;transform-origin:50% 55%}
+.oxide-achievement.unlocked:nth-child(2) .oxide-achievement-art{animation-delay:-.8s,-1.4s}
+.oxide-achievement.unlocked:nth-child(3) .oxide-achievement-art{animation-delay:-1.5s,-2.2s}
+.oxide-achievement.unlocked{box-shadow:0 0 12px rgba(76,210,255,.38),0 0 30px rgba(157,91,255,.32),inset 0 0 24px rgba(115,183,255,.16),inset 0 1px rgba(255,255,255,.3)}
+.oxide-achievement.unlocked:after{content:"";position:absolute;inset:-60% -35%;pointer-events:none;background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.0) 46%,rgba(255,255,255,.62) 50%,rgba(170,225,255,.16) 53%,transparent 58%);transform:translateX(-85%) rotate(8deg);animation:oxideGiftShine 4.6s ease-in-out infinite}
+.oxide-achievement.unlocked b{text-shadow:0 0 9px rgba(143,220,255,.7),0 0 16px rgba(188,125,255,.45)}
+.oxide-achievement-art{filter:drop-shadow(0 5px 4px rgba(0,0,0,.55))}
+.oxide-achievement.unlocked .oxide-achievement-art{filter:drop-shadow(0 0 8px rgba(95,221,255,.95)) drop-shadow(0 0 18px rgba(178,105,255,.85)) drop-shadow(0 8px 7px rgba(0,0,0,.5))}
+.oxide-achievement-dialog .art{animation:oxideGiftFloat 3s ease-in-out infinite,oxideGiftTilt 8s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(81,199,255,.8)) drop-shadow(0 0 26px rgba(173,105,255,.6))}
+.oxide-achievement-date{margin:13px auto 0;padding:9px 12px;border:1px solid rgba(120,192,255,.28);border-radius:12px;background:linear-gradient(110deg,rgba(30,105,155,.2),rgba(109,65,165,.2));color:#c9eaff;font-size:11px;line-height:1.7}
+@keyframes oxideGiftFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes oxideGiftTilt{0%,100%{rotate:0deg}25%{rotate:2deg}75%{rotate:-2deg}}
+@keyframes oxideGiftHalo{to{transform:rotate(360deg)}}
+@keyframes oxideGiftShine{0%,35%{transform:translateX(-85%) rotate(8deg)}72%,100%{transform:translateX(85%) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.oxide-achievement.unlocked:before,.oxide-achievement.unlocked:after,.oxide-achievement.unlocked .oxide-achievement-art,.oxide-achievement-dialog .art{animation:none!important}}
+
 @keyframes oxideAchievementGlow{0%,100%{box-shadow:0 0 8px rgba(62,201,255,.25),0 0 17px rgba(155,88,255,.2),inset 0 0 14px rgba(78,177,255,.08)}50%{box-shadow:0 0 13px rgba(62,201,255,.48),0 0 27px rgba(155,88,255,.4),inset 0 0 20px rgba(78,177,255,.16)}}
 .oxide-achievement-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,7,20,.78);backdrop-filter:blur(12px)}
 .oxide-achievement-modal.show{display:flex}
@@ -2737,6 +2757,9 @@ function showOxideAchievement(key){
  document.getElementById("oxideAchievementTitle").textContent=info.title;
  document.getElementById("oxideAchievementDescription").textContent=info.description;
  const count=Math.max(0,Number(window.__oxideCompletedMissionCount)||0),unlocked=count>=info.need;
+ const dateBox=document.getElementById("oxideAchievementDate");
+ const stamp=window.__oxideAchievementDates?.[key]||null;
+ if(dateBox){dateBox.hidden=!unlocked;dateBox.textContent=unlocked?(stamp?"🏆 تاريخ الحصول: "+new Date(stamp).toLocaleString("ar-DZ",{dateStyle:"long",timeStyle:"short"}):"🏆 تم الحصول عليه قبل تفعيل سجل التواريخ"):"";}
  document.getElementById("oxideAchievementRequirement").textContent=unlocked?"تم فتح هذا الإنجاز بنجاح ✓":info.requirement+" • تقدمك: "+count+"/"+info.need;
  modal.classList.add("show");
 }
@@ -2760,12 +2783,30 @@ function renderAccountProfile(){
  const missionCount=Math.max(0,Number(profile.stats?.completedMissions)||0);window.__oxideCompletedMissionCount=missionCount;
  const achievementRules={beginner:1,active:3,legend:10};
  const achievementLabels=currentLanguage==="en"?{done:"Unlocked"}:currentLanguage==="ru"?{done:"Получено"}:{done:"مكتمل"};
+ const achievementUserId=String(tgUser?.id||profile.id||profile.userId||"guest");
+ const achievementStorageKey="oxide-achievement-dates:"+achievementUserId;
+ let achievementDates={};
+ try{achievementDates=JSON.parse(localStorage.getItem(achievementStorageKey)||"{}")||{};}catch(_){achievementDates={};}
+ for(const [key,required] of Object.entries(achievementRules)){
+  if(missionCount>=required&&!Object.prototype.hasOwnProperty.call(achievementDates,key)){
+   achievementDates[key]=null;
+  }
+ }
+ try{localStorage.setItem(achievementStorageKey,JSON.stringify(achievementDates));}catch(_){}
+ window.__oxideAchievementDates=achievementDates;
  document.querySelectorAll("[data-achievement]").forEach(item=>{
   const key=item.dataset.achievement,required=achievementRules[key]||0,unlocked=missionCount>=required;
+  if(unlocked&&!achievementDates[key]){
+   /* Existing unlocked badges are marked as historical; future unlocks receive an exact timestamp. */
+   const previouslySeen=window.__oxideAchievementLastCount!==undefined&&window.__oxideAchievementLastCount<required;
+   if(previouslySeen){achievementDates[key]=new Date().toISOString();try{localStorage.setItem(achievementStorageKey,JSON.stringify(achievementDates));}catch(_){}}
+  }
   item.classList.toggle("unlocked",unlocked);
   const small=item.querySelector("small");
   if(small)small.textContent=unlocked?achievementLabels.done:missionCount+"/"+required;
  });
+ window.__oxideAchievementLastCount=missionCount;
+ window.__oxideAchievementDates=achievementDates;
 }
 
 /* OXIDE HUB: smooth swipe navigation between the five main tabs */
