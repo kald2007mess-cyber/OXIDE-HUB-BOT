@@ -1685,6 +1685,43 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 @media(prefers-reduced-motion:reduce){
   #accountPage .oxide-account-coin-icon img,#accountPage .oxide-account-animated-icon,#accountPage .oxide-account-animated-icon svg{animation:none!important}
 }
+
+/* Distinct motion on the badge artwork itself for the three rare achievements */
+.oxide-achievement.unlocked[data-achievement="streak7"] .oxide-achievement-art{
+  animation:oxideStreakMedal 3.8s ease-in-out infinite!important;
+  filter:drop-shadow(0 0 7px rgba(94,218,255,.95)) drop-shadow(0 0 17px rgba(69,126,255,.8))!important;
+}
+.oxide-achievement.unlocked[data-achievement="referrals10"] .oxide-achievement-art{
+  animation:oxideCommunityOrbit 4.4s ease-in-out infinite!important;
+  filter:drop-shadow(0 0 8px rgba(155,125,255,.95)) drop-shadow(0 0 18px rgba(72,218,255,.8))!important;
+}
+.oxide-achievement.unlocked[data-achievement="ads50"] .oxide-achievement-art{
+  animation:oxideAdTreasure 3.2s ease-in-out infinite!important;
+  filter:drop-shadow(0 0 8px rgba(255,205,105,.98)) drop-shadow(0 0 18px rgba(255,139,76,.82))!important;
+}
+@keyframes oxideStreakMedal{
+  0%,100%{transform:perspective(420px) translateY(0) rotateY(-16deg) rotateZ(-3deg) scale(1)}
+  28%{transform:perspective(420px) translateY(-8px) rotateY(12deg) rotateZ(2deg) scale(1.12)}
+  55%{transform:perspective(420px) translateY(-3px) rotateY(190deg) rotateZ(-2deg) scale(1.06)}
+  78%{transform:perspective(420px) translateY(-7px) rotateY(325deg) rotateZ(3deg) scale(1.1)}
+}
+@keyframes oxideCommunityOrbit{
+  0%,100%{transform:perspective(420px) translateY(0) rotateY(-24deg) rotateZ(-5deg) scale(1)}
+  25%{transform:perspective(420px) translateY(-7px) rotateY(70deg) rotateZ(5deg) scale(1.1)}
+  50%{transform:perspective(420px) translateY(-2px) rotateY(190deg) rotateZ(-4deg) scale(1.04)}
+  75%{transform:perspective(420px) translateY(-8px) rotateY(300deg) rotateZ(4deg) scale(1.12)}
+}
+@keyframes oxideAdTreasure{
+  0%,100%{transform:perspective(420px) translateY(0) rotateY(-18deg) rotateZ(-4deg) scale(1)}
+  22%{transform:perspective(420px) translateY(-9px) rotateY(55deg) rotateZ(5deg) scale(1.13)}
+  48%{transform:perspective(420px) translateY(-2px) rotateY(180deg) rotateZ(-3deg) scale(1.06)}
+  72%{transform:perspective(420px) translateY(-8px) rotateY(300deg) rotateZ(4deg) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  .oxide-achievement.unlocked[data-achievement="streak7"] .oxide-achievement-art,
+  .oxide-achievement.unlocked[data-achievement="referrals10"] .oxide-achievement-art,
+  .oxide-achievement.unlocked[data-achievement="ads50"] .oxide-achievement-art{animation:none!important}
+}
 </style>
 <style id="oxide-streak-large-coin-svg-lock">
 .oxide-streak-day{min-height:104px!important}
