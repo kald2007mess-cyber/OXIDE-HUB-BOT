@@ -6381,3 +6381,21 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
   animation:none!important;transform:none!important;
 }
 </style>
+
+<style id="oxide-achievement-streak-ads-no-glow">
+/* Locked streak and ad badges: no glow and no motion. */
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked),
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked){
+  opacity:1!important;
+  border-color:rgba(112,139,255,.27)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 18px rgba(0,0,0,.2)!important;
+  animation:none!important;
+}
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked) .oxide-achievement-art,
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achievement-art{
+  opacity:.62!important;
+  filter:grayscale(.72) saturate(.55)!important;
+  animation:none!important;
+  transform:none!important;
+}
+</style>
