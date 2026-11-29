@@ -39,6 +39,58 @@ async function ensureTables(DB) {
   `).run();
 }
 
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+async function notifyAdminDailyStreak(env, userUuid, dayIndex, reward, now) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_ADMIN_ID) return;
+  try {
+    const profile = await env.DB.prepare(`
+      SELECT i.telegram_user_id, p.public_id, p.username, p.first_name, p.last_name
+      FROM telegram_identities i
+      LEFT JOIN oxide_profiles p ON p.user_uuid = i.user_uuid
+      WHERE i.user_uuid = ?
+      LIMIT 1
+    `).bind(userUuid).first();
+    if (!profile?.telegram_user_id) return;
+
+    const name = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "بدون اسم";
+    const username = profile.username ? "@" + escapeHtml(profile.username) : "غير متوفر";
+    const date = new Intl.DateTimeFormat("ar-DZ", {
+      timeZone: TIME_ZONE, dateStyle: "full"
+    }).format(new Date(now * 1000));
+    const time = new Intl.DateTimeFormat("ar-DZ", {
+      timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false
+    }).format(new Date(now * 1000));
+    const message = [
+      "🔥 <b>تسجيل يومي جديد في OXIDE HUB</b>",
+      "",
+      "👤 الاسم: " + escapeHtml(name),
+      "🔗 المستخدم: " + username,
+      "🆔 OX ID: " + escapeHtml(profile.public_id || "غير متوفر"),
+      "📅 اليوم: <b>" + dayIndex + " من 7</b>",
+      "💎 المكافأة: +" + reward + " Coins",
+      "🗓 التاريخ: " + escapeHtml(date),
+      "🕒 الوقت: " + escapeHtml(time)
+    ].join("\\n");
+    await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: env.TELEGRAM_ADMIN_ID,
+        text: message,
+        parse_mode: "HTML",
+        disable_web_page_preview: true
+      })
+    });
+  } catch (error) {
+    console.error("Daily streak admin notification failed:", error);
+  }
+}
+
 async function readState(DB, userUuid, now) {
   const day = localDay(now);
   await DB.prepare("INSERT OR IGNORE INTO oxide_daily_streak(user_uuid,last_claim_date,current_streak,total_claims,updated_at) VALUES(?,'',0,0,?)")
@@ -142,6 +194,7 @@ export async function onRequestPost({ request, env }) {
       const latest = await readState(env.DB, userUuid, now);
       return json({ success: false, error: latest.claimedToday ? "ALREADY_CLAIMED" : "REWARD_NOT_APPLIED" }, 409);
     }
+    await notifyAdminDailyStreak(env, userUuid, dayIndex, reward, now);
     const updated = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userUuid).first();
     return json({
       success: true,
