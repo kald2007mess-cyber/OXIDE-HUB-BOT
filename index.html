@@ -5651,7 +5651,7 @@ input,select,textarea{font-size:16px}
       const amount=document.createElement("strong");amount.textContent="+"+reward;
       card.append(label,icon,amount);grid.appendChild(card);
     });
-    if(track){[...track.children].forEach((node,index)=>node.classList.toggle("done",claimed?index<nextDay:index<nextDay-1));}
+    if(track){[...track.children].forEach((node,index)=>node.classList.toggle("done",index<=(claimed?claimedDay-1:nextDay-2)));}
     button.disabled=streakBusy||claimed;
     button.textContent=claimed?streakText("تم الاستلام اليوم ✓","Claimed today ✓"):streakText("استلام المكافأة","Claim reward");
     if(claimed){
