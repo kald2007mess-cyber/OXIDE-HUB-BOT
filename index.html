@@ -6004,6 +6004,21 @@ button.oxide-achievement.unlocked[data-achievement="legend"] > svg.oxide-achieve
 }
 </style>
 
+
+<style id="oxide-achievement-inner-background-only">
+/* Remove the card fill behind each achievement image, while keeping both metallic frame borders. */
+#accountPage .oxide-achievement,
+#accountPage .oxide-achievement.unlocked{
+  background:transparent!important;
+}
+#accountPage .oxide-achievement:before{
+  background:transparent!important;
+  border:1px solid color-mix(in srgb,var(--badge-a) 32%,transparent)!important;
+  opacity:.8!important;
+}
+#accountPage .oxide-achievement.unlocked:before{opacity:1!important}
+</style>
+
 </body>
 </html>
 
