@@ -1921,13 +1921,6 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
     <div class="oxide-referral-history-head"><h3 id="oxideReferralHistoryTitle">سجل الإحالات</h3><span id="oxideReferralHistoryCount">0</span></div>
     <div id="oxideReferralHistoryList"><div class="oxide-referral-history-empty">جاري تحميل سجل الإحالات...</div></div>
   </section>
-  <div class="oxide-how-card">
-    <h3>كيف تعمل الإحالة؟</h3>
-    <div class="oxide-how-step"><span class="oxide-step-number">1</span><span>شارك رابط الدعوة مع أصدقائك</span></div>
-    <div class="oxide-how-step"><span class="oxide-step-number">2</span><span>يسجّل أصدقاؤك وينضمون عبر رابطك</span></div>
-    <div class="oxide-how-step"><span class="oxide-step-number">3</span><span>يُكمل صديقك مهمة واحدة على الأقل، ثم تتم الموافقة عليها من الإدارة.</span></div>
-    <div class="oxide-how-note">🎁 صاحب رابط الدعوة يحصل على 30 عملة، والصديق المدعو يحصل على 50 عملة إضافية بعد إكمال مهمة وموافقة الإدارة.</div>
-  </div>
 </section>
 <section id="oxideLeaderboardPage" class="oxide-leaderboard-page" aria-label="ترتيب المستخدمين" style="display:none">
   <header class="oxide-leaderboard-header">
@@ -4765,7 +4758,10 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeRedeemC
 #referralPage .oxide-referral-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #referralPage .oxide-referral-history-head h3{margin:0;color:#fff;font-size:16px}
 #referralPage .oxide-referral-history-head>span{min-width:28px;padding:4px 8px;border-radius:20px;background:rgba(117,104,255,.25);color:#fff;font-size:12px;font-weight:800}
-#referralPage .oxide-referral-history-list{display:flex;flex-direction:column;gap:9px}
+#referralPage .oxide-referral-history-list{display:flex;flex-direction:column;gap:9px;max-height:456px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px 2px;scrollbar-width:thin;scrollbar-color:rgba(143,157,255,.75) rgba(12,22,48,.35)}
+#referralPage .oxide-referral-history-list::-webkit-scrollbar{width:5px}
+#referralPage .oxide-referral-history-list::-webkit-scrollbar-track{background:rgba(12,22,48,.35);border-radius:8px}
+#referralPage .oxide-referral-history-list::-webkit-scrollbar-thumb{background:rgba(143,157,255,.75);border-radius:8px}
 #referralPage .oxide-referral-history-item{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid rgba(156,166,255,.22);border-radius:12px;background:rgba(4,12,32,.58);text-align:start}
 #referralPage .oxide-referral-history-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;object-fit:cover;border:1px solid rgba(166,174,255,.65);background:#18274a}
 #referralPage .oxide-referral-history-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
