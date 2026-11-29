@@ -1826,7 +1826,23 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
       </div>
     </section>
     <h2>Earn Coin <img class="oxide-coin-inline" src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="" aria-hidden="true"></h2>
-    <p class="oxide-task-countline"><strong id="missionsAvailableCount">0</strong> available · <strong id="missionsCompletedCount">0</strong> completed</p>
+    <div class="oxide-task-tools-row">
+    <p class="oxide-task-countline"><strong id="missionsAvailableCount">0</strong> متاحة · <strong id="missionsCompletedCount">0</strong> مكتملة</p>
+    <nav class="oxide-mission-icon-tabs" id="oxideMissionIconTabs" aria-label="تصنيفات المهمات">
+      <button type="button" class="oxide-mission-icon-tab active" data-category="channels" aria-label="Telegram" title="Telegram" onclick="filterOxideTasks('channels',this)">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><defs><linearGradient id="oxideTabTelegram" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32d5ff"/><stop offset="1" stop-color="#7565ff"/></linearGradient></defs><path d="M21 4 3.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.5-2.4 5.1 3.8c.9.5 1.5.2 1.7-.8L23 5.5C23.3 4.2 22.5 3.5 21 4Z" fill="none" stroke="url(#oxideTabTelegram)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.2 13.4 10-6.2-7.8 8.2-.3 3.5" fill="none" stroke="url(#oxideTabTelegram)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="oxide-mission-icon-tab" data-category="tiktok" aria-label="TikTok" title="TikTok" onclick="filterOxideTasks('tiktok',this)">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><defs><linearGradient id="oxideTabTikTok" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32d5ff"/><stop offset="1" stop-color="#a66bff"/></linearGradient></defs><path d="M14 3v11.2a4.1 4.1 0 1 1-3.2-4" fill="none" stroke="url(#oxideTabTikTok)" stroke-width="2" stroke-linecap="round"/><path d="M14 3c.5 3.1 2.3 4.8 5 5.2" fill="none" stroke="url(#oxideTabTikTok)" stroke-width="2" stroke-linecap="round"/><path d="M14 3v3.1c1.2 1.2 2.7 2 5 2.1" fill="none" stroke="url(#oxideTabTikTok)" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+      </button>
+      <button type="button" class="oxide-mission-icon-tab" data-category="bots" aria-label="Bots" title="Bots" onclick="filterOxideTasks('bots',this)">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><defs><linearGradient id="oxideTabBot" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32d5ff"/><stop offset="1" stop-color="#a66bff"/></linearGradient></defs><rect x="4" y="8" width="16" height="12" rx="4" fill="none" stroke="url(#oxideTabBot)" stroke-width="1.7"/><path d="M12 4v4M9 4h6M8 13h.1M16 13h.1M9 17h6" fill="none" stroke="url(#oxideTabBot)" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12H2m20 0h-2" stroke="url(#oxideTabBot)" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="oxide-mission-icon-tab" data-category="referrals" aria-label="Community" title="Community" onclick="filterOxideTasks('referrals',this)">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><defs><linearGradient id="oxideTabPeople" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32d5ff"/><stop offset="1" stop-color="#a66bff"/></linearGradient></defs><circle cx="9" cy="8" r="3" fill="none" stroke="url(#oxideTabPeople)" stroke-width="1.7"/><path d="M3 20v-1.2A5.8 5.8 0 0 1 14.6 18M16 5.5a3 3 0 0 1 0 5.8M16 14a5 5 0 0 1 5 5v1" fill="none" stroke="url(#oxideTabPeople)" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </div>
   </div>
   <div class="oxide-mission-categories" hidden aria-hidden="true"></div>
   <div id="missionList" class="mission-list oxide-new-task-list" aria-live="polite"><div class="mission-item"><div class="mission-description">جارٍ تحميل المهمات...</div></div></div><div id="referralMilestoneList" class="mission-list oxide-new-task-list" style="display:none" aria-live="polite"></div>
@@ -2535,7 +2551,14 @@ async function claimNotification(id,button){
 }
 
 
-function filterOxideTasks(category,button){document.querySelectorAll(".oxide-filter-chip").forEach(item=>item.classList.toggle("active",item===button));document.querySelectorAll(".oxide-new-task-card,#referralMilestoneList [data-task-filter]").forEach(card=>{const categories=(card.dataset.taskCategory||card.dataset.taskFilter||"").split(/\\s+/);card.style.display=category==="all"||categories.includes(category)?"":"none";});}
+function filterOxideTasks(category,button){
+ document.querySelectorAll("#oxideMissionIconTabs .oxide-mission-icon-tab").forEach(item=>item.classList.toggle("active",item===button));
+ document.querySelectorAll(".oxide-filter-chip").forEach(item=>item.classList.toggle("active",item===button));
+ document.querySelectorAll("#missionList [data-task-filter],#referralMilestoneList [data-task-filter],.oxide-new-task-card").forEach(card=>{
+  const categories=(card.dataset.taskCategory||card.dataset.taskFilter||"").split(/\\s+/);
+  card.style.display=category==="all"||categories.includes(category)?"":"none";
+ });
+}
 
 
 function updateAccountLevel(points){
@@ -5912,4 +5935,20 @@ body.oxide-leaderboard-open-state .top-bar #oxideVipTopButton{
 #oxideStreakClaim:disabled{opacity:.48!important;filter:saturate(.55)!important;box-shadow:none!important}
 .oxide-streak-track i.done{background:linear-gradient(90deg,#30d8ff,#a56cff)!important;border-color:rgba(183,157,255,.8)!important;box-shadow:0 0 8px rgba(112,134,255,.35)!important}
 @media(max-width:370px){.oxide-streak-action{align-items:stretch!important;flex-direction:column!important}#oxideStreakClaim{width:100%!important}}
+</style>
+
+
+<style id="oxide-mission-icon-tabs-style">
+.oxide-task-tools-row{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;margin-top:5px}
+.oxide-task-tools-row .oxide-task-countline{margin:0!important;white-space:nowrap;font-size:10px!important;flex:0 0 auto}
+.oxide-mission-icon-tabs{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.oxide-mission-icon-tab{position:relative;display:grid;place-items:center;width:37px;height:36px;padding:0;border:1px solid rgba(117,151,255,.28);border-radius:12px;background:linear-gradient(145deg,rgba(14,37,77,.58),rgba(47,26,89,.55));box-shadow:inset 0 1px rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.14);transition:transform .22s,border-color .22s,background .22s,box-shadow .22s;overflow:hidden}
+.oxide-mission-icon-tab:before{content:"";position:absolute;inset:-40% -70%;background:linear-gradient(110deg,transparent 40%,rgba(95,199,255,.2) 50%,rgba(175,120,255,.24) 56%,transparent 66%);transform:translateX(-65%);animation:oxideMissionTabShimmer 4.5s ease-in-out infinite;pointer-events:none}
+.oxide-mission-icon-tab svg{position:relative;width:22px;height:22px;filter:drop-shadow(0 0 5px rgba(82,155,255,.38));transition:transform .22s,filter .22s}
+.oxide-mission-icon-tab.active{border-color:rgba(133,161,255,.9);background:linear-gradient(145deg,rgba(12,135,211,.38),rgba(117,61,203,.46));box-shadow:0 0 13px rgba(76,131,255,.25),inset 0 1px rgba(255,255,255,.18)}
+.oxide-mission-icon-tab.active svg{transform:scale(1.1);filter:drop-shadow(0 0 7px rgba(107,167,255,.72))}
+.oxide-mission-icon-tab:active{transform:scale(.91)}
+@keyframes oxideMissionTabShimmer{0%,65%,100%{transform:translateX(-65%)}82%{transform:translateX(65%)}}
+@media(max-width:390px){.oxide-task-tools-row{gap:5px}.oxide-task-tools-row .oxide-task-countline{font-size:9px!important}.oxide-mission-icon-tabs{gap:4px}.oxide-mission-icon-tab{width:33px;height:34px;border-radius:10px}.oxide-mission-icon-tab svg{width:20px;height:20px}}
+@media(max-width:340px){.oxide-task-tools-row .oxide-task-countline{font-size:8px!important}.oxide-mission-icon-tab{width:30px;height:31px}}
 </style>
