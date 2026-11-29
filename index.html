@@ -6360,3 +6360,24 @@ body.oxide-leaderboard-open-state .top-bar #oxideVipTopButton{
 @media(max-width:390px){.oxide-mission-icon-tabs{gap:7px!important}.oxide-mission-icon-tab{height:50px!important;border-radius:13px!important}.oxide-mission-icon-tab svg{width:28px!important;height:28px!important}}
 @media(max-width:340px){.oxide-mission-icon-tabs{gap:5px!important}.oxide-mission-icon-tab{height:47px!important}}
 </style>
+
+<style id="oxide-achievement-streak-ads-glow-hotfix">
+/* Final override: keep the two affected locked badges visibly illuminated. */
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked),
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked){
+  opacity:1!important;
+  border:1px solid rgba(145,190,255,.95)!important;
+  box-shadow:0 0 8px rgba(255,255,255,.28),0 0 17px rgba(75,145,255,.78),0 0 30px rgba(155,95,255,.58),inset 0 0 15px rgba(85,145,255,.34)!important;
+  animation:none!important;
+}
+button.oxide-achievement[data-achievement="streak7"]:not(.unlocked) .oxide-achievement-art{
+  opacity:1!important;filter:grayscale(0)!important;saturate(1.5);
+  filter:saturate(1.5) drop-shadow(0 0 7px #69dcff) drop-shadow(0 0 16px #438cff) drop-shadow(0 0 25px #895cff)!important;
+  animation:none!important;transform:none!important;
+}
+button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achievement-art{
+  opacity:1!important;
+  filter:saturate(1.5) drop-shadow(0 0 7px #ffe08a) drop-shadow(0 0 16px #ffad4d) drop-shadow(0 0 25px #ff7a45)!important;
+  animation:none!important;transform:none!important;
+}
+</style>
