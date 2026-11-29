@@ -1925,7 +1925,15 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
     <div class="oxide-how-note">اربح 30 عملة عن كل إحالة مؤهلة، ويحصل صديقك على 50 عملة إضافية. تابع أرباحك وسجل أصدقائك بالأسفل.</div>
   </div>
   <section class="oxide-referral-history" aria-labelledby="oxideReferralHistoryTitle">
-    <div class="oxide-referral-history-head"><h3 id="oxideReferralHistoryTitle">سجل الإحالات</h3><span id="oxideReferralHistoryCount">0</span></div>
+    <div class="oxide-referral-history-head">
+      <h3 id="oxideReferralHistoryTitle">سجل الإحالات</h3>
+      <div class="oxide-referral-history-filters" role="group" aria-label="تصفية الإحالات">
+        <button type="button" class="oxide-referral-filter is-active" data-ref-filter="all" onclick="setReferralHistoryFilter('all')">الكل</button>
+        <button type="button" class="oxide-referral-filter" data-ref-filter="qualified" onclick="setReferralHistoryFilter('qualified')">المؤهلة <span id="oxideReferralQualifiedCount">0</span></button>
+        <button type="button" class="oxide-referral-filter" data-ref-filter="unqualified" onclick="setReferralHistoryFilter('unqualified')">غير المؤهلة <span id="oxideReferralUnqualifiedCount">0</span></button>
+        <span id="oxideReferralHistoryCount">0</span>
+      </div>
+    </div>
     <div id="oxideReferralHistoryList"><div class="oxide-referral-history-empty">جاري تحميل سجل الإحالات...</div></div>
   </section>
 </section>
@@ -3137,7 +3145,28 @@ async function claimReferralMilestone(id,button){
   alert(currentLanguage==="ru"?"Успешно получено монет: "+Number(data.reward||0):currentLanguage==="en"?"Successfully claimed "+Number(data.reward||0)+" coins!":"تم استلام "+Number(data.reward||0)+" عملة بنجاح!");
  }catch(error){console.error("Referral milestone claim failed:",error);button.disabled=false;button.textContent="إعادة المحاولة";alert(error.message==="MILESTONE_NOT_READY"?"لم تصل بعد إلى عدد الدعوات المؤهلة المطلوب.":"تعذر استلام المكافأة. حاول مرة أخرى.");}
 }
+let referralHistoryItems=[];
+let referralHistoryFilter="all";
+function setReferralHistoryFilter(filter){
+ referralHistoryFilter=["all","qualified","unqualified"].includes(filter)?filter:"all";
+ document.querySelectorAll("#referralPage .oxide-referral-filter").forEach(button=>button.classList.toggle("is-active",button.dataset.refFilter===referralHistoryFilter));
+ renderReferralHistory(referralHistoryItems);
+}
 function renderReferralHistory(items){
+ referralHistoryItems=Array.isArray(items)?items:[];
+ const allRows=referralHistoryItems;
+ const qualifiedCount=allRows.filter(item=>!!item.eligible).length;
+ const unqualifiedCount=allRows.length-qualifiedCount;
+ const qualifiedNode=document.getElementById("oxideReferralQualifiedCount"),unqualifiedNode=document.getElementById("oxideReferralUnqualifiedCount");
+ if(qualifiedNode)qualifiedNode.textContent=String(qualifiedCount);
+ if(unqualifiedNode)unqualifiedNode.textContent=String(unqualifiedCount);
+ const host=document.getElementById("oxideReferralHistoryList"),count=document.getElementById("oxideReferralHistoryCount");
+ if(!host)return;
+ const rows=referralHistoryFilter==="qualified"?allRows.filter(item=>!!item.eligible):referralHistoryFilter==="unqualified"?allRows.filter(item=>!item.eligible):allRows;
+ if(count)count.textContent=String(allRows.length);
+ host.replaceChildren();host.classList.add("oxide-referral-history-list");
+ if(!rows.length){const empty=document.createElement("div");empty.className="oxide-referral-history-empty";empty.textContent=allRows.length===0?(currentLanguage==="ar"?"لا توجد إحالات مسجلة حتى الآن.":currentLanguage==="ru"?"Пока нет приглашённых друзей.":"No referrals yet."):(currentLanguage==="ar"?"لا توجد إحالات في هذا القسم.":currentLanguage==="ru"?"В этом разделе нет приглашений.":"No referrals in this section.");host.appendChild(empty);return}
+ rows.forEach(item=>{
  const host=document.getElementById("oxideReferralHistoryList"),count=document.getElementById("oxideReferralHistoryCount");
  if(!host)return;
  const rows=Array.isArray(items)?items:[];
@@ -4763,6 +4792,12 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeRedeemC
 /* Referral friends history */
 #referralPage .oxide-referral-history{margin:16px 0 20px;padding:15px 12px;border:1px solid rgba(126,137,255,.62);border-radius:15px;background:linear-gradient(125deg,rgba(8,127,234,.18),rgba(64,92,235,.20),rgba(150,56,232,.22));box-shadow:0 0 18px rgba(76,91,255,.16)}
 #referralPage .oxide-referral-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#referralPage .oxide-referral-history-head{flex-wrap:wrap}
+#referralPage .oxide-referral-history-filters{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+#referralPage .oxide-referral-filter{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:5px 8px;border-radius:8px;border:1px solid rgba(155,169,255,.28);background:rgba(7,15,39,.55);color:#cbd5ff;font-size:10px;font-weight:800;white-space:nowrap}
+#referralPage .oxide-referral-filter.is-active{border-color:rgba(135,151,255,.85);background:linear-gradient(120deg,rgba(45,111,230,.42),rgba(127,69,222,.42));color:#fff;box-shadow:0 0 10px rgba(103,112,255,.18)}
+#referralPage .oxide-referral-filter span{opacity:.8;font-variant-numeric:tabular-nums}
+@media(max-width:390px){#referralPage .oxide-referral-history-head{align-items:flex-start}#referralPage .oxide-referral-history-filters{gap:4px}#referralPage .oxide-referral-filter{padding:5px 6px;font-size:9px}}
 #referralPage .oxide-referral-history-head h3{margin:0;color:#fff;font-size:16px}
 #referralPage .oxide-referral-history-head>span{min-width:28px;padding:4px 8px;border-radius:20px;background:rgba(117,104,255,.25);color:#fff;font-size:12px;font-weight:800}
 #referralPage .oxide-referral-history-list{display:flex;flex-direction:column;gap:9px;max-height:456px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px 2px;scrollbar-width:thin;scrollbar-color:rgba(143,157,255,.75) rgba(12,22,48,.35)}
