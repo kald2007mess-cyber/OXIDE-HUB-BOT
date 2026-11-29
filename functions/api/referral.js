@@ -142,6 +142,11 @@ export async function onRequestGet({ request, env }) {
               WHERE pl.user_uuid = r.referred_id
                 AND pl.reason = 'mission_approved' AND pl.delta > 0
             )
+            OR EXISTS (
+              SELECT 1 FROM point_ledger ad
+              WHERE ad.user_uuid = r.referred_id
+                AND ad.reason = 'adsgram_ad_reward' AND ad.delta > 0
+            )
           )
           AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referrer_id AND u.status = 'active')
           AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referred_id AND u.status = 'active')
@@ -164,6 +169,7 @@ export async function onRequestGet({ request, env }) {
                 EXISTS (SELECT 1 FROM mission_submissions WHERE user_id = ? AND status = 'approved')
                 OR EXISTS (SELECT 1 FROM telegram_channel_claims WHERE user_id = ?)
                 OR EXISTS (SELECT 1 FROM point_ledger WHERE user_uuid = ? AND reason = 'mission_approved' AND delta > 0)
+                OR EXISTS (SELECT 1 FROM point_ledger WHERE user_uuid = ? AND reason = 'adsgram_ad_reward' AND delta > 0)
               )
               AND EXISTS (SELECT 1 FROM users WHERE user_uuid = ? AND status = 'active')
               AND EXISTS (SELECT 1 FROM users WHERE user_uuid = ? AND status = 'active')
