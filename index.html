@@ -1613,6 +1613,15 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
   border-color:rgba(173,163,255,.78)!important;
 }
 </style>
+<style id="oxide-streak-large-coin-svg-lock">
+.oxide-streak-day{min-height:104px!important}
+.oxide-streak-reward-icon{position:relative!important;width:60px!important;height:58px!important;display:grid!important;place-items:center!important;isolation:isolate!important;overflow:visible!important}
+.oxide-streak-reward-icon img{position:relative!important;width:54px!important;height:54px!important;max-width:none!important;object-fit:contain!important;z-index:1!important;filter:drop-shadow(0 0 9px rgba(255,193,70,.68))!important}
+.oxide-streak-reward-icon .oxide-streak-lock{position:absolute!important;inset:0!important;z-index:2!important;display:grid!important;place-items:center!important;font-size:0!important;font-style:normal!important;background:none!important;text-shadow:none!important}
+.oxide-streak-reward-icon .oxide-streak-lock svg{width:34px!important;height:38px!important;overflow:visible!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65)) drop-shadow(0 0 5px rgba(117,163,255,.45))!important}
+.oxide-streak-reward-icon .oxide-streak-check{position:absolute!important;inset:0!important;z-index:2!important;display:grid!important;place-items:center!important;font-size:23px!important;font-style:normal!important;font-weight:900!important;color:#69f0b0!important;text-shadow:0 1px 4px #08132b,0 0 9px #20d99b!important}
+@media(max-width:390px){.oxide-streak-day{min-height:100px!important}.oxide-streak-reward-icon{width:56px!important;height:54px!important}.oxide-streak-reward-icon img{width:50px!important;height:50px!important}.oxide-streak-reward-icon .oxide-streak-lock svg{width:32px!important;height:36px!important}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -5505,7 +5514,12 @@ input,select,textarea{font-size:16px}
       const label=document.createElement("b");label.textContent="Day "+day;
       const icon=document.createElement("span");icon.className="oxide-streak-reward-icon";
       const coin=document.createElement("img");coin.src=coinSrc;coin.alt="";coin.loading="lazy";
-      const lock=document.createElement("i");lock.textContent=done?"✓":"🔒";
+      const lock=document.createElement("i");
+      if(done){lock.className="oxide-streak-check";lock.textContent="✓";}
+      else{
+        lock.className="oxide-streak-lock";
+        lock.innerHTML='<svg viewBox="0 0 40 44" role="img" aria-label="Locked" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="oxideLockMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".42" stop-color="#9ec8ff"/><stop offset="1" stop-color="#6b78e8"/></linearGradient></defs><path d="M11 19v-7a9 9 0 0 1 18 0v7" fill="none" stroke="url(#oxideLockMetal)" stroke-width="4.2" stroke-linecap="round"/><rect x="5" y="17" width="30" height="23" rx="6" fill="#172b59" fill-opacity=".94" stroke="url(#oxideLockMetal)" stroke-width="2.2"/><path d="M20 24a3.2 3.2 0 0 0-1.8 5.85V34h3.6v-4.15A3.2 3.2 0 0 0 20 24Z" fill="#eaf6ff"/><path d="M8 20h24" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/></svg>';
+      }
       icon.append(coin,lock);
       const amount=document.createElement("strong");amount.textContent="+"+reward;
       card.append(label,icon,amount);grid.appendChild(card);
@@ -5939,16 +5953,17 @@ body.oxide-leaderboard-open-state .top-bar #oxideVipTopButton{
 
 
 <style id="oxide-mission-icon-tabs-style">
-.oxide-task-tools-row{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;margin-top:5px}
-.oxide-task-tools-row .oxide-task-countline{margin:0!important;white-space:nowrap;font-size:10px!important;flex:0 0 auto}
-.oxide-mission-icon-tabs{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
-.oxide-mission-icon-tab{position:relative;display:grid;place-items:center;width:37px;height:36px;padding:0;border:1px solid rgba(117,151,255,.28);border-radius:12px;background:linear-gradient(145deg,rgba(14,37,77,.58),rgba(47,26,89,.55));box-shadow:inset 0 1px rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.14);transition:transform .22s,border-color .22s,background .22s,box-shadow .22s;overflow:hidden}
+/* Four large category controls centered across the full available row */
+.oxide-task-tools-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:10px!important;width:100%!important;margin-top:8px!important}
+.oxide-task-tools-row .oxide-task-countline{width:100%!important;margin:0!important;text-align:center!important;white-space:nowrap!important;font-size:11px!important;flex:0 0 auto!important}
+.oxide-mission-icon-tabs{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important}
+.oxide-mission-icon-tab{position:relative!important;display:grid!important;place-items:center!important;flex:1 1 0!important;min-width:0!important;height:54px!important;padding:0!important;border:1px solid rgba(117,151,255,.34)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(14,37,77,.66),rgba(47,26,89,.62))!important;box-shadow:inset 0 1px rgba(255,255,255,.1),0 5px 13px rgba(0,0,0,.18)!important;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s!important;overflow:hidden!important}
 .oxide-mission-icon-tab:before{content:"";position:absolute;inset:-40% -70%;background:linear-gradient(110deg,transparent 40%,rgba(95,199,255,.2) 50%,rgba(175,120,255,.24) 56%,transparent 66%);transform:translateX(-65%);animation:oxideMissionTabShimmer 4.5s ease-in-out infinite;pointer-events:none}
-.oxide-mission-icon-tab svg{position:relative;width:22px;height:22px;filter:drop-shadow(0 0 5px rgba(82,155,255,.38));transition:transform .22s,filter .22s}
-.oxide-mission-icon-tab.active{border-color:rgba(133,161,255,.9);background:linear-gradient(145deg,rgba(12,135,211,.38),rgba(117,61,203,.46));box-shadow:0 0 13px rgba(76,131,255,.25),inset 0 1px rgba(255,255,255,.18)}
-.oxide-mission-icon-tab.active svg{transform:scale(1.1);filter:drop-shadow(0 0 7px rgba(107,167,255,.72))}
-.oxide-mission-icon-tab:active{transform:scale(.91)}
+.oxide-mission-icon-tab svg{position:relative;width:30px!important;height:30px!important;filter:drop-shadow(0 0 6px rgba(82,155,255,.42));transition:transform .22s,filter .22s}
+.oxide-mission-icon-tab.active{border-color:rgba(133,161,255,.95)!important;background:linear-gradient(145deg,rgba(12,135,211,.42),rgba(117,61,203,.52))!important;box-shadow:0 0 16px rgba(76,131,255,.3),inset 0 1px rgba(255,255,255,.2)!important}
+.oxide-mission-icon-tab.active svg{transform:scale(1.12);filter:drop-shadow(0 0 8px rgba(107,167,255,.78))}
+.oxide-mission-icon-tab:active{transform:scale(.96)}
 @keyframes oxideMissionTabShimmer{0%,65%,100%{transform:translateX(-65%)}82%{transform:translateX(65%)}}
-@media(max-width:390px){.oxide-task-tools-row{gap:5px}.oxide-task-tools-row .oxide-task-countline{font-size:9px!important}.oxide-mission-icon-tabs{gap:4px}.oxide-mission-icon-tab{width:33px;height:34px;border-radius:10px}.oxide-mission-icon-tab svg{width:20px;height:20px}}
-@media(max-width:340px){.oxide-task-tools-row .oxide-task-countline{font-size:8px!important}.oxide-mission-icon-tab{width:30px;height:31px}}
+@media(max-width:390px){.oxide-mission-icon-tabs{gap:7px!important}.oxide-mission-icon-tab{height:50px!important;border-radius:13px!important}.oxide-mission-icon-tab svg{width:28px!important;height:28px!important}}
+@media(max-width:340px){.oxide-mission-icon-tabs{gap:5px!important}.oxide-mission-icon-tab{height:47px!important}}
 </style>
