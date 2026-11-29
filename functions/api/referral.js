@@ -266,6 +266,9 @@ export async function onRequestGet({ request, env }) {
               OR EXISTS (SELECT 1 FROM point_ledger pl
                          WHERE pl.user_uuid = r.referred_id
                            AND pl.reason = 'mission_approved' AND pl.delta > 0)
+               OR EXISTS (SELECT 1 FROM point_ledger ad
+                          WHERE ad.user_uuid = r.referred_id
+                            AND ad.reason = 'adsgram_ad_reward' AND ad.delta > 0)
             )
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referrer_id AND u.status = 'active')
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referred_id AND u.status = 'active')
@@ -285,6 +288,9 @@ export async function onRequestGet({ request, env }) {
               OR EXISTS (SELECT 1 FROM point_ledger pl
                          WHERE pl.user_uuid = r.referred_id
                            AND pl.reason = 'mission_approved' AND pl.delta > 0)
+               OR EXISTS (SELECT 1 FROM point_ledger ad
+                          WHERE ad.user_uuid = r.referred_id
+                            AND ad.reason = 'adsgram_ad_reward' AND ad.delta > 0)
             )
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referrer_id AND u.status = 'active')
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referred_id AND u.status = 'active')
@@ -303,6 +309,9 @@ export async function onRequestGet({ request, env }) {
               OR EXISTS (SELECT 1 FROM point_ledger pl
                          WHERE pl.user_uuid = r.referred_id
                            AND pl.reason = 'mission_approved' AND pl.delta > 0)
+               OR EXISTS (SELECT 1 FROM point_ledger ad
+                          WHERE ad.user_uuid = r.referred_id
+                            AND ad.reason = 'adsgram_ad_reward' AND ad.delta > 0)
             )
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referrer_id AND u.status = 'active')
             AND EXISTS (SELECT 1 FROM users u WHERE u.user_uuid = r.referred_id AND u.status = 'active')
