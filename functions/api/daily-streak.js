@@ -75,7 +75,7 @@ async function notifyAdminDailyStreak(env, userUuid, dayIndex, reward, now) {
       "💎 المكافأة: +" + reward + " Coins",
       "🗓 التاريخ: " + escapeHtml(date),
       "🕒 الوقت: " + escapeHtml(time)
-    ].join("\\n");
+    ].join("\n");
     await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
