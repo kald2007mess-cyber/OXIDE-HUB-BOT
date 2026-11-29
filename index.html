@@ -932,11 +932,25 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-account-stat-card strong{font-size:22px;color:#f1ddff;direction:ltr;text-align:right;max-width:100%;overflow-wrap:anywhere;text-shadow:0 0 13px rgba(185,111,255,.2)}
 .oxide-account-stat-card small{font-size:9px;color:#8f7aa2}
 .oxide-wallet-main{border-color:rgba(187,112,255,.48);background:linear-gradient(145deg,rgba(63,35,91,.97),rgba(23,15,43,.98))}
-.oxide-account-achievements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.oxide-achievement{padding:12px 5px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:14px;background:linear-gradient(145deg,rgba(37,26,55,.95),rgba(17,14,34,.95));border:1px solid rgba(157,111,197,.23)}
-.oxide-achievement>span{font-size:25px;filter:grayscale(.35)}
-.oxide-achievement b{font-size:10px;color:#dfc6f3}
-.oxide-achievement small{font-size:9px;color:#a58bb9}.oxide-achievement.unlocked{border-color:rgba(67,214,154,.65);background:linear-gradient(145deg,rgba(27,76,65,.96),rgba(17,34,34,.98));box-shadow:0 0 12px rgba(67,214,154,.12)}.oxide-achievement.unlocked>span{filter:none}.oxide-achievement.unlocked small{color:#43d69a;font-weight:800}
+.oxide-account-achievements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.oxide-achievement{min-width:0;padding:12px 5px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;border-radius:16px;background:linear-gradient(155deg,rgba(32,28,58,.98),rgba(12,15,34,.98));border:1px solid rgba(112,139,255,.27);box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 7px 18px rgba(0,0,0,.2);cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
+.oxide-achievement:active{transform:scale(.96)}
+.oxide-achievement-art{width:64px;height:64px;display:block;filter:grayscale(.72) saturate(.55);opacity:.62;transition:filter .3s,opacity .3s,transform .3s}
+.oxide-achievement b{font-size:10px;color:#dfc6f3;text-align:center}
+.oxide-achievement small{font-size:9px;color:#a58bb9;text-align:center}
+.oxide-achievement.unlocked{border-color:rgba(66,221,255,.9);background:linear-gradient(150deg,rgba(27,65,91,.96),rgba(39,25,78,.98));box-shadow:0 0 8px rgba(62,201,255,.32),0 0 22px rgba(155,88,255,.28),inset 0 0 18px rgba(78,177,255,.12);animation:oxideAchievementGlow 2.8s ease-in-out infinite}
+.oxide-achievement.unlocked .oxide-achievement-art{filter:drop-shadow(0 0 7px rgba(78,211,255,.8)) drop-shadow(0 0 13px rgba(166,102,255,.65));opacity:1;transform:translateY(-2px)}
+.oxide-achievement.unlocked small{color:#63e8ff;font-weight:900}
+@keyframes oxideAchievementGlow{0%,100%{box-shadow:0 0 8px rgba(62,201,255,.25),0 0 17px rgba(155,88,255,.2),inset 0 0 14px rgba(78,177,255,.08)}50%{box-shadow:0 0 13px rgba(62,201,255,.48),0 0 27px rgba(155,88,255,.4),inset 0 0 20px rgba(78,177,255,.16)}}
+.oxide-achievement-modal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,7,20,.78);backdrop-filter:blur(12px)}
+.oxide-achievement-modal.show{display:flex}
+.oxide-achievement-dialog{width:min(100%,330px);padding:24px 20px 20px;text-align:center;border:1px solid rgba(112,185,255,.48);border-radius:23px;background:radial-gradient(ellipse at 50% 0,rgba(106,71,190,.32),transparent 60%),linear-gradient(155deg,#171b3b,#100e25);box-shadow:0 0 35px rgba(92,112,255,.2),0 22px 65px rgba(0,0,0,.55);position:relative}
+.oxide-achievement-dialog .art{width:112px;height:112px;margin:0 auto 12px;filter:drop-shadow(0 0 13px rgba(81,199,255,.55))}
+.oxide-achievement-dialog h3{margin:4px 0 8px;color:#f0e5ff;font-size:19px}
+.oxide-achievement-dialog p{margin:0;color:#c5b8dc;font-size:12px;line-height:1.8}
+.oxide-achievement-dialog .requirement{margin:15px 0 18px;padding:10px;border-radius:12px;background:rgba(94,105,185,.13);color:#80dcff;font-size:11px}
+.oxide-achievement-dialog button{border:1px solid rgba(119,190,255,.45);border-radius:12px;padding:10px 25px;background:linear-gradient(100deg,#315bba,#7646b9);color:white;font-weight:800;font-family:inherit}
+
 .oxide-account-menu{overflow:hidden;padding:3px 12px}
 .oxide-account-menu-item,.oxide-account-language{width:100%;min-height:65px;display:flex;align-items:center;gap:11px;padding:10px 2px;border:0;border-bottom:1px solid rgba(174,130,205,.13);background:transparent;color:#fff;text-align:right;font-family:inherit}
 .oxide-account-menu-item:last-child{border-bottom:0}
@@ -1913,10 +1927,11 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
  </div>
  <div class="oxide-account-section-title"><span>إنجازاتي</span><small>شارات رحلتك</small></div>
  <div class="oxide-account-achievements">
-  <div class="oxide-achievement" data-achievement="beginner"><span>🚀</span><b>البداية</b><small>0/1</small></div>
-  <div class="oxide-achievement" data-achievement="active"><span>🔥</span><b>النشاط</b><small>0/3</small></div>
-  <div class="oxide-achievement" data-achievement="legend"><span>🏆</span><b>الأسطورة</b><small>0/10</small></div>
+  <button type="button" class="oxide-achievement" data-achievement="beginner" onclick="showOxideAchievement('beginner')"><svg class="oxide-achievement-art" viewBox="0 0 100 100" role="img" aria-label="Rookie badge"><defs><linearGradient id="ab1" x2="1" y2="1"><stop stop-color="#71eaff"/><stop offset=".5" stop-color="#5279ff"/><stop offset="1" stop-color="#b66bff"/></linearGradient></defs><path d="M50 5 61 13 75 12 81 25 93 34 88 49 93 63 80 74 75 88 60 87 50 97 38 87 24 88 19 74 7 64 12 49 7 35 20 25 25 12 39 13Z" fill="#202d60" stroke="url(#ab1)" stroke-width="3"/><circle cx="50" cy="49" r="29" fill="#101a3e" stroke="#8ceaff" stroke-width="2"/><path d="M50 23c-10 12-16 26-12 42l12 9 12-9c4-16-2-30-12-42Z" fill="url(#ab1)" stroke="#d9faff" stroke-width="2"/><path d="m39 54-9 17 16-5m15-12 9 17-16-5" fill="#8f73ff"/><circle cx="50" cy="49" r="5" fill="#fff"/></svg><b>البداية</b><small>0/1</small></button>
+  <button type="button" class="oxide-achievement" data-achievement="active" onclick="showOxideAchievement('active')"><svg class="oxide-achievement-art" viewBox="0 0 100 100" role="img" aria-label="Active streak badge"><defs><linearGradient id="ab2" x2="1" y2="1"><stop stop-color="#ffdb78"/><stop offset=".45" stop-color="#ff7b67"/><stop offset="1" stop-color="#b34dff"/></linearGradient></defs><path d="M50 5 61 13 75 12 81 25 93 34 88 49 93 63 80 74 75 88 60 87 50 97 38 87 24 88 19 74 7 64 12 49 7 35 20 25 25 12 39 13Z" fill="#42234f" stroke="url(#ab2)" stroke-width="3"/><circle cx="50" cy="49" r="29" fill="#251638" stroke="#ffb58b" stroke-width="2"/><path d="M55 18c3 16-10 18-4 29 4-3 8-8 8-13 13 13 17 25 8 37-8 12-29 10-36-2-8-14 3-26 13-39-1 11 2 14 5 17 8-11 3-19 6-29Z" fill="url(#ab2)" stroke="#ffe0a6" stroke-width="1.5"/><path d="M49 52c-8 10-7 19 1 23 8-4 9-13 1-23Z" fill="#fff0bc"/></svg><b>النشاط</b><small>0/3</small></button>
+  <button type="button" class="oxide-achievement" data-achievement="legend" onclick="showOxideAchievement('legend')"><svg class="oxide-achievement-art" viewBox="0 0 100 100" role="img" aria-label="Legend badge"><defs><linearGradient id="ab3" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffc04d"/><stop offset="1" stop-color="#9c5dff"/></linearGradient></defs><path d="M50 5 61 13 75 12 81 25 93 34 88 49 93 63 80 74 75 88 60 87 50 97 38 87 24 88 19 74 7 64 12 49 7 35 20 25 25 12 39 13Z" fill="#49345d" stroke="url(#ab3)" stroke-width="3"/><circle cx="50" cy="49" r="29" fill="#292044" stroke="#ffe18b" stroke-width="2"/><path d="m27 37 16 10 7-20 7 20 16-10-5 31H32Z" fill="url(#ab3)" stroke="#fff0b8" stroke-width="2" stroke-linejoin="round"/><path d="M34 73h32" stroke="#ffe9a7" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="18" r="3" fill="#fff4bd"/></svg><b>الأسطورة</b><small>0/10</small></button>
  </div>
+ <div class="oxide-achievement-modal" id="oxideAchievementModal" onclick="if(event.target===this)hideOxideAchievement()"><div class="oxide-achievement-dialog"><div id="oxideAchievementArt"></div><h3 id="oxideAchievementTitle"></h3><p id="oxideAchievementDescription"></p><div class="requirement" id="oxideAchievementRequirement"></div><button type="button" onclick="hideOxideAchievement()">إغلاق</button></div></div>
  <div class="oxide-account-section-title"><span>إعدادات الحساب</span><small>إدارة تجربتك</small></div>
  <div class="oxide-account-menu">
     <button type="button" class="oxide-account-menu-item" onclick="showPage('support')"><span class="oxide-menu-icon">☏</span><span><b>الدعم الفني</b><small>تواصل مع فريق المساعدة</small></span><span class="oxide-menu-arrow">‹</span></button>
@@ -2709,6 +2724,23 @@ function updateAccountLevel(points){
  if(percentText)percentText.textContent=percent+"%";
 }
 
+const OXIDE_ACHIEVEMENT_INFO={
+ beginner:{title:"البداية",description:"أكمل أول مهمة في OXIDE HUB لتحصل على شارة رائد الفضاء المبتدئ.",requirement:"الشرط: إكمال مهمة واحدة على الأقل",need:1},
+ active:{title:"النشاط",description:"أثبت نشاطك وأكمل ثلاث مهام لتحصل على شارة اللهب النشط.",requirement:"الشرط: إكمال 3 مهام",need:3},
+ legend:{title:"الأسطورة",description:"واصل رحلتك وأكمل عشر مهام لتفتح شارة الأسطورة الذهبية.",requirement:"الشرط: إكمال 10 مهام",need:10}
+};
+function showOxideAchievement(key){
+ const info=OXIDE_ACHIEVEMENT_INFO[key];if(!info)return;
+ const modal=document.getElementById("oxideAchievementModal");if(!modal)return;
+ const card=document.querySelector('[data-achievement="'+key+'"]');
+ document.getElementById("oxideAchievementArt").innerHTML=card?.querySelector(".oxide-achievement-art")?.outerHTML||"";
+ document.getElementById("oxideAchievementTitle").textContent=info.title;
+ document.getElementById("oxideAchievementDescription").textContent=info.description;
+ const count=Math.max(0,Number(window.__oxideCompletedMissionCount)||0),unlocked=count>=info.need;
+ document.getElementById("oxideAchievementRequirement").textContent=unlocked?"تم فتح هذا الإنجاز بنجاح ✓":info.requirement+" • تقدمك: "+count+"/"+info.need;
+ modal.classList.add("show");
+}
+function hideOxideAchievement(){document.getElementById("oxideAchievementModal")?.classList.remove("show");}
 function renderAccountProfile(){
  const tgUser=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;
  const profile=telegramProfileData||{};
@@ -2725,7 +2757,7 @@ function renderAccountProfile(){
  if(earned&&earnedSource)earned.textContent=earnedSource.textContent.trim()||"—";
  if(ads)ads.textContent=String(Number(islandCompleted)||0);
  if(refs&&refSource)refs.textContent=refSource.textContent.trim()||"—";
- const missionCount=Math.max(0,Number(profile.stats?.completedMissions)||0);
+ const missionCount=Math.max(0,Number(profile.stats?.completedMissions)||0);window.__oxideCompletedMissionCount=missionCount;
  const achievementRules={beginner:1,active:3,legend:10};
  const achievementLabels=currentLanguage==="en"?{done:"Unlocked"}:currentLanguage==="ru"?{done:"Получено"}:{done:"مكتمل"};
  document.querySelectorAll("[data-achievement]").forEach(item=>{
