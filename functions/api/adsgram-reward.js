@@ -28,6 +28,7 @@ async function ensureTables(DB) {
   `).run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frames (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frame_ad_progress (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,completed_ads INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS adsgram_pending_offer (
       user_id TEXT PRIMARY KEY,
@@ -302,17 +303,21 @@ export async function onRequestGet({ request, env }) {
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
-        const frame = await env.DB.prepare("SELECT id FROM oxide_profile_frames WHERE id=? AND active=1 AND unlock_method='ads'").bind(frameId).first();
+        const frame = await env.DB.prepare("SELECT id,ads_required FROM oxide_profile_frames WHERE id=? AND active=1 AND unlock_method='ads'").bind(frameId).first();
         if (!frame) return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
         const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         if (owned) { await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run(); return json({success:true,offer:pendingOffer,alreadyOwned:true}); }
-        const result = await env.DB.batch([
+        const results = await env.DB.batch([
           env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer=? AND created_at=?").bind(identity.user_uuid,pendingOffer,Number(pending.created_at)),
-          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT ?,?,? WHERE changes()=1").bind(identity.user_uuid,frameId,now),
-          env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) SELECT ?,?,'completion',? WHERE changes()=1").bind(identity.user_uuid,pendingOffer,now)
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frame_ad_progress(user_uuid,frame_id,completed_ads,updated_at) SELECT ?,?,0,? WHERE changes()=1").bind(identity.user_uuid,frameId,now),
+          env.DB.prepare("UPDATE oxide_user_frame_ad_progress SET completed_ads=completed_ads+1,updated_at=? WHERE user_uuid=? AND frame_id=? AND completed_ads<? AND changes()=1").bind(now,identity.user_uuid,frameId,Number(frame.ads_required)),
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT ?,?,? WHERE changes()=1 AND (SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?)>=?").bind(identity.user_uuid,frameId,now,identity.user_uuid,frameId,Number(frame.ads_required))
         ]);
-        if (Number(result?.[0]?.meta?.changes || 0)!==1 || Number(result?.[1]?.meta?.changes || 0)!==1) return json({success:false,error:"FRAME_AD_ALREADY_USED"},409);
-        return json({success:true,offer:pendingOffer,frameId,unlocked:true});
+        if (Number(results?.[0]?.meta?.changes || 0)!==1 || Number(results?.[2]?.meta?.changes || 0)!==1) return json({success:false,error:"FRAME_AD_ALREADY_USED"},409);
+        const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
+        const completedAds = Number(progress?.completed_ads || 0);
+        await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(identity.user_uuid,pendingOffer,"completion",now).run();
+        return json({success:true,offer:pendingOffer,frameId,completedAds,requiredAds:Number(frame.ads_required),unlocked:completedAds>=Number(frame.ads_required)});
       }
       const offer = PLATFORM_OFFERS.includes(pendingOffer) ? pendingOffer : "island";
       const result = await awardVerifiedAd(env.DB, identity.user_uuid, now, offer);
@@ -362,13 +367,15 @@ export async function onRequestPost({ request, env }) {
     const frameMatch = /^frame:([a-f0-9-]{20,40})$/i.exec(offer);
     if (frameMatch) {
       const frameId = frameMatch[1];
-      const frame = await env.DB.prepare("SELECT id,unlock_method FROM oxide_profile_frames WHERE id=? AND active=1").bind(frameId).first();
+      const frame = await env.DB.prepare("SELECT id,unlock_method,ads_required FROM oxide_profile_frames WHERE id=? AND active=1").bind(frameId).first();
       if (!frame || frame.unlock_method !== "ads") return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
       const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
       if (owned) return json({success:false,error:"FRAME_ALREADY_OWNED"},409);
+      const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
+      if (Number(progress?.completed_ads||0)>=Number(frame.ads_required)) return json({success:false,error:"FRAME_ADS_COMPLETE"},409);
       const now = Math.floor(Date.now()/1000);
       await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,offer,now).run();
-      return json({success:true,offer,frameId});
+      return json({success:true,offer,frameId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(frame.ads_required)});
     }
     if (offer !== "island" && !PLATFORM_OFFERS.includes(offer)) return json({ success: false, error: "INVALID_OFFER" }, 400);
     const now = Math.floor(Date.now() / 1000);
