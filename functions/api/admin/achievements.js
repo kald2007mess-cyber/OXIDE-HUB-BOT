@@ -44,8 +44,21 @@ export async function onRequestPost({request,env}){
   }
   if(action==="holders"){
    const id=String(body.id||"");if(!id)return json({success:false,error:"INVALID_ID"},400);
-   const r=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,a.granted_at AS grantedAt FROM oxide_user_achievements a JOIN users u ON u.user_uuid=a.user_uuid LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE a.achievement_id=? ORDER BY a.granted_at DESC LIMIT 200").bind(id).all();
-   return json({success:true,holders:r.results||[]});
+   const achievement=await env.DB.prepare("SELECT id,metric,target FROM oxide_achievements WHERE id=?").bind(id).first();
+   if(!achievement)return json({success:false,error:"ACHIEVEMENT_NOT_FOUND"},404);
+   const granted=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,a.granted_at AS grantedAt,'منح إداري' AS source FROM oxide_user_achievements a JOIN users u ON u.user_uuid=a.user_uuid LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE a.achievement_id=?").bind(id).all();
+   let automatic=[];
+   if(achievement.metric==="missions"){
+    const r=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,u.created_at AS grantedAt,'مكتمل تلقائيًا' AS source FROM users u LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE (SELECT COUNT(DISTINCT mission_id) FROM mission_submissions ms WHERE ms.user_id=u.user_uuid AND ms.status='approved')+(SELECT COUNT(*) FROM telegram_channel_claims tc WHERE tc.user_id=u.user_uuid)>=?").bind(Number(achievement.target)).all();automatic=r.results||[];
+   }else if(achievement.metric==="referrals"){
+    const r=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,u.created_at AS grantedAt,'مكتمل تلقائيًا' AS source FROM users u LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE (SELECT COUNT(*) FROM referrals rr WHERE rr.referrer_id=u.user_uuid AND rr.status='rewarded')>=?").bind(Number(achievement.target)).all();automatic=r.results||[];
+   }else if(achievement.metric==="points"){
+    const r=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,u.created_at AS grantedAt,'مكتمل تلقائيًا' AS source FROM users u LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE u.points>=?").bind(Number(achievement.target)).all();automatic=r.results||[];
+   }else if(achievement.metric==="level"){
+    const r=await env.DB.prepare("SELECT u.public_id AS id,u.user_uuid AS userUuid,p.username,p.first_name AS firstName,p.last_name AS lastName,p.photo_url AS photoUrl,p.telegram_url AS telegramUrl,u.created_at AS grantedAt,'مكتمل تلقائيًا' AS source FROM users u LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid WHERE u.points>=?").bind(Math.max(0,(Number(achievement.target)-1)*500)).all();automatic=r.results||[];
+   }
+   const byId=new Map();for(const u of automatic)byId.set(u.userUuid,u);for(const u of (granted.results||[])){const prior=byId.get(u.userUuid);byId.set(u.userUuid,prior?{...prior,source:"مكتمل تلقائيًا + منح إداري"}:u);}
+   return json({success:true,holders:[...byId.values()].sort((x,y)=>Number(y.grantedAt||0)-Number(x.grantedAt||0)).slice(0,300)});
   }
   if(action==="save"){
    const name=String(body.name||"").trim().slice(0,70),description=String(body.description||"").trim().slice(0,180),image=String(body.image_url||"").trim(),metric=String(body.metric||"ads"),target=Math.floor(Number(body.target)),sort=Math.floor(Number(body.sort_order)||0),id=String(body.id||"").trim()||("ach_"+crypto.randomUUID().replace(/-/g,"").slice(0,18)),now=Date.now();
