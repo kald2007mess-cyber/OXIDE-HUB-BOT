@@ -6549,6 +6549,7 @@ function openOxideFrameShop(){
   else{preview.removeAttribute("src");preview.style.display="none";fallback.style.background="radial-gradient(circle,#35446e,#12172f)";fallback.style.display="grid";fallback.style.placeItems="center";fallback.insertAdjacentHTML("beforeend",'<span id="oxideFrameFallbackIcon" style="font-size:38px">👤</span>');}
  }
  showPage("frames");
+ switchOxideFrameTab(1,document.querySelector("#framesPage .oxide-frame-tab"));
  window.scrollTo({top:0,behavior:"smooth"});
 }
 </script>
