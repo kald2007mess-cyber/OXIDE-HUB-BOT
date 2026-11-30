@@ -43,10 +43,12 @@ export async function onRequestGet({ request, env }) {
     if (!userId) return json({ success:false, error:"NO_VISITOR_SESSION" },401);
     await ensureTable(env.DB);
     const rows = await env.DB.prepare(`
-      SELECT id, type, title, body, reward_points, created_at, read_at, claimed_at, frame_id
-      FROM oxide_notifications
-      WHERE user_id = ?
-      ORDER BY created_at DESC, id DESC
+      SELECT n.id, n.type, n.title, n.body, n.reward_points, n.created_at, n.read_at, n.claimed_at, n.frame_id,
+             f.name AS frame_name, f.image_url AS frame_image_url, f.media_type AS frame_media_type
+      FROM oxide_notifications n
+      LEFT JOIN oxide_profile_frames f ON f.id = n.frame_id
+      WHERE n.user_id = ?
+      ORDER BY n.created_at DESC, n.id DESC
       LIMIT 50
     `).bind(userId).all();
     return json({ success:true, notifications:rows.results || [] });
