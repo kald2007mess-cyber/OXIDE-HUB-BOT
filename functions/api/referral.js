@@ -363,6 +363,7 @@ export async function onRequestGet({ request, env }) {
     // Rankings are optional: a ranking-query issue must never hide a user's own invite link.
     let pointsRanking = { results: [] };
     let referralRanking = { results: [] };
+    let adsRanking = { results: [] };
 
     try {
       pointsRanking = await env.DB.prepare(`
@@ -397,7 +398,27 @@ export async function onRequestGet({ request, env }) {
       console.error("Referral ranking unavailable:", rankingError);
     }
 
-    let currentRanks = { points: null, referrals: null };
+    try {
+      adsRanking = await env.DB.prepare(`
+        SELECT u.user_uuid AS user_id,
+               COALESCE(u.public_id, p.public_id) AS display_id,
+               COUNT(a.id) AS ads,
+               p.username, p.photo_url, p.telegram_url
+        FROM users u
+        LEFT JOIN adsgram_ad_analytics a
+          ON a.user_id = u.user_uuid AND a.event_type = 'completion'
+        LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
+        WHERE u.status = 'active'
+        GROUP BY u.user_uuid
+        HAVING ads > 0
+        ORDER BY ads DESC, u.created_at ASC, u.user_uuid ASC
+        LIMIT 10
+      `).all();
+    } catch (rankingError) {
+      console.error("Ads ranking unavailable:", rankingError);
+    }
+
+    let currentRanks = { points: null, referrals: null, ads: null };
     try {
       const pointsRank = await env.DB.prepare(`
         SELECT rank FROM (
@@ -419,15 +440,31 @@ export async function onRequestGet({ request, env }) {
         )
         WHERE referrer_id = ?
       `).bind(userId).first();
+      const adsRank = await env.DB.prepare(`
+        SELECT rank, ads AS value FROM (
+          SELECT u.user_uuid,
+                 COUNT(a.id) AS ads,
+                 ROW_NUMBER() OVER (ORDER BY COUNT(a.id) DESC, u.created_at ASC, u.user_uuid ASC) AS rank
+          FROM users u
+          LEFT JOIN adsgram_ad_analytics a
+            ON a.user_id = u.user_uuid AND a.event_type = 'completion'
+          WHERE u.status = 'active'
+          GROUP BY u.user_uuid
+          HAVING COUNT(a.id) > 0
+        )
+        WHERE user_uuid = ?
+      `).bind(userId).first();
       currentRanks = {
         points: { rank: Number(pointsRank?.rank || 0), value: Number(account.points || 0) },
-        referrals: { rank: Number(referralsRank?.rank || 0), value: Number(stats?.total || 0) }
+        referrals: { rank: Number(referralsRank?.rank || 0), value: Number(stats?.total || 0) },
+        ads: { rank: Number(adsRank?.rank || 0), value: Number(adsRank?.value || 0) }
       };
     } catch (currentRankError) {
       console.error("Current user ranking unavailable:", currentRankError);
       currentRanks = {
         points: { rank: 0, value: Number(account.points || 0) },
-        referrals: { rank: 0, value: Number(stats?.total || 0) }
+        referrals: { rank: 0, value: Number(stats?.total || 0) },
+        ads: { rank: 0, value: 0 }
       };
     }
 
@@ -455,6 +492,18 @@ export async function onRequestGet({ request, env }) {
           photoUrl: item.photo_url || "",
           telegramUrl: item.telegram_url || "",
           points: Number(item.points || 0)
+        })
+      ),
+
+      adsRanking: (adsRanking.results || []).map(
+        (item, index) => ({
+          rank: index + 1,
+          userId: item.display_id || shortId(item.user_id),
+          displayId: item.display_id || shortId(item.user_id),
+          username: item.username || "",
+          photoUrl: item.photo_url || "",
+          telegramUrl: item.telegram_url || "",
+          ads: Number(item.ads || 0)
         })
       ),
 
