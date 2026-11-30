@@ -98,7 +98,8 @@ export async function onRequestPost({ request, env }) {
         const token = crypto.randomUUID(), now = Math.floor(Date.now()/1000);
         const result = await env.DB.batch([
           env.DB.prepare("UPDATE oxide_notifications SET claimed_at=?,read_at=COALESCE(read_at,?),claim_token=? WHERE id=? AND user_id=? AND type='frame_gift' AND claimed_at IS NULL AND frame_id=?").bind(now,now,token,id,userId,gift.frame_id),
-          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT user_id,frame_id,? FROM oxide_notifications WHERE id=? AND user_id=? AND claim_token=? AND type='frame_gift'").bind(now,id,userId,token)
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT user_id,frame_id,? FROM oxide_notifications WHERE id=? AND user_id=? AND claim_token=? AND type='frame_gift'").bind(now,id,userId,token),
+          env.DB.prepare("DELETE FROM oxide_frame_revocations WHERE user_uuid=? AND frame_id=? AND EXISTS(SELECT 1 FROM oxide_notifications WHERE id=? AND user_id=? AND claim_token=? AND type='frame_gift' AND claimed_at IS NOT NULL)").bind(userId,gift.frame_id,id,userId,token)
         ]);
         if(Number(result?.[0]?.meta?.changes||0)!==1)return json({success:false,error:"ALREADY_CLAIMED_OR_NOT_FOUND"},409);
         return json({success:true,frameAwarded:true});
