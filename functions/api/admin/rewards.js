@@ -33,7 +33,7 @@ export async function onRequestPost({request,env}){
  try{
   if(!env.DB)return json({success:false,error:"DATABASE_NOT_CONFIGURED"},500);
   const body=await request.json();
-  const auth=await authorizeAdmin(String(body.initData||""),env,"security");
+  const auth=await authorizeAdmin(String(body.initData||""),env,"rewards");
   if(!auth.ok)return adminAuthResponse(auth);
   await ensureTable(env.DB);
   const points=Number(body.points);
