@@ -84,7 +84,14 @@ export async function onRequestPost({request,env}){
   }
   const body=await request.json().catch(()=>({})),offer=validOffer(body.offer);
   if(!offer)return out({success:false,error:"INVALID_OFFER"},400);
-  if(body.action==="save_link"){\n   const auth=await authorizeAdmin(String(body.initData||""),env,"platform_files");if(!auth.ok)return adminAuthResponse(auth);\n   const deliveryMode=String(body.deliveryMode||"file")==="link"?"link":"file",deliveryUrl=String(body.deliveryUrl||"").trim();\n   if(deliveryUrl.length>1000||(deliveryMode==="link"&&(!/^https?:\\/\\//i.test(deliveryUrl))))return out({success:false,error:"INVALID_DELIVERY_URL"},400);\n   await env.DB.prepare("UPDATE platform_delivery_config SET delivery_mode=?,delivery_url=?,updated_at=? WHERE offer=?").bind(deliveryMode,deliveryUrl,Math.floor(Date.now()/1000),offer).run();\n   return out({success:true,offer,deliveryMode,deliveryUrl});\n  }\n  if(body.action==="get"){
+  if(body.action==="save_link"){
+   const auth=await authorizeAdmin(String(body.initData||""),env,"platform_files");if(!auth.ok)return adminAuthResponse(auth);
+   const deliveryMode=String(body.deliveryMode||"file")==="link"?"link":"file",deliveryUrl=String(body.deliveryUrl||"").trim();
+   if(deliveryUrl.length>1000||(deliveryMode==="link"&&!/^https?:\/\//i.test(deliveryUrl)))return out({success:false,error:"INVALID_DELIVERY_URL"},400);
+   await env.DB.prepare("UPDATE platform_delivery_config SET delivery_mode=?,delivery_url=?,updated_at=? WHERE offer=?").bind(deliveryMode,deliveryUrl,Math.floor(Date.now()/1000),offer).run();
+   return out({success:true,offer,deliveryMode,deliveryUrl});
+  }
+  if(body.action==="get"){
    const auth=await authorizeAdmin(String(body.initData||""),env,"platform_files");if(!auth.ok)return adminAuthResponse(auth);
    return out({success:true,offer,...await config(env.DB,offer)});
   }
