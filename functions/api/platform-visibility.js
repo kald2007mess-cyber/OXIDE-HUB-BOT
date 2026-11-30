@@ -46,7 +46,11 @@ export async function onRequestPost({ request, env }) {
     if (!PLATFORMS.includes(platform)) {
       return json({ success: false, error: "INVALID_PLATFORM" }, 400);
     }
-    const auth = await authorizeAdmin(String(body.initData || ""), env, platform);
+    let auth = await authorizeAdmin(String(body.initData || ""), env, platform);
+    if (!auth.ok && auth.error === "PERMISSION_DENIED") {
+      const shared = await authorizeAdmin(String(body.initData || ""), env, "platform_files");
+      if (shared.ok || shared.status >= 500) auth = shared;
+    }
     if (!auth.ok) return adminAuthResponse(auth);
     await ensureTable(env);
     const now = Math.floor(Date.now() / 1000);
