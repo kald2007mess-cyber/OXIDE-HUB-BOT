@@ -7,6 +7,7 @@ async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_claims (id INTEGER PRIMARY KEY AUTOINCREMENT,code_id INTEGER NOT NULL,user_uuid TEXT NOT NULL,claimed_at INTEGER NOT NULL,UNIQUE(code_id,user_uuid))").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_notifications (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,type TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',reward_points INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,read_at INTEGER,claimed_at INTEGER,claim_token TEXT)").run();
  try{await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run();}catch(e){if(!/duplicate column/i.test(String(e?.message||"")))throw e;}
+ try{await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run();}catch(e){if(!/duplicate column/i.test(String(e?.message||"")))throw e;}
 }
 
 export async function onRequestPost({request,env}){
@@ -30,8 +31,8 @@ export async function onRequestPost({request,env}){
     WHERE code=? AND EXISTS(SELECT 1 FROM oxide_frame_gift_claims c JOIN oxide_frame_gift_codes g ON g.id=c.code_id WHERE g.code=? AND c.user_uuid=?)
    `).bind(code,code,user),
    env.DB.prepare(`INSERT INTO oxide_notifications(user_id,type,title,body,reward_points,created_at,frame_id)
-    SELECT c.user_uuid,'frame_gift','🎁 إطار جديد بانتظار الاستلام',
-      'استخدمت كود هدية بنجاح. اضغط زر استلام لإضافة الإطار إلى حسابك.',
+    SELECT c.user_uuid,'frame_gift','🎁 رسالة من فريق دعم OXIDE HUB — إطار هدية',
+      'مرحبًا بك! أرسل لك فريق دعم OXIDE HUB هذا الإطار كهدية. يمكنك استلامه لإضافته إلى مجموعتك، أو اختيار تجهيز لارتدائه مباشرة من حسابك.',
       0,?,g.frame_id
     FROM oxide_frame_gift_claims c JOIN oxide_frame_gift_codes g ON g.id=c.code_id
     WHERE g.code=? AND c.user_uuid=?
