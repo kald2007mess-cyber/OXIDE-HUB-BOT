@@ -786,6 +786,7 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <button class="menu-tile yellow" data-owner-only="true" onclick="openRedemptionOffersPage()"><div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div><span>Предложения обмена</span><small>Добавление, изменение и удаление предложений вывода</small></button>
 <button class="menu-tile blue" data-owner-only="true" onclick="openBroadcastPage()"><div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/><path d="M11 13 2 9"/></svg></div><span>Рассылка</span><small>Отправка сообщения всем пользователям</small></button>
 <button class="menu-tile purple" data-owner-only="true" onclick="openDownloadConditionsPage()"><div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M7 9h10M7 13h7M7 17h4"/></svg></div><span>Условия открытия загрузки</span><small>Добавление, изменение и удаление обязательных каналов</small></button>
+<button class="menu-tile purple" data-owner-only="true" onclick="openSvgFramesPage()"><div class="tile-icon">👕</div><span>SVG • إطارات الحساب</span><small>إضافة إطارات وصور متحركة للمستخدمين</small></button>
 <button class="menu-tile yellow" data-owner-only="true" onclick="action('security')"><div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><span>Безопасность и права доступа</span></button>
 <button class="menu-tile purple" data-owner-only="true" onclick="openIpGroups()"><div class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="17" r="3"/><path d="M8.5 9 10.5 14M15.5 9 13.5 14M9 7h6"/></svg></div><span>Совпадения IP</span><small>Группы пользователей с одной сетью</small></button>
 </div>
@@ -798,6 +799,24 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <div class="card" data-owner-only="true" style="margin-top:18px;border:1px solid rgba(255,105,105,.55);background:rgba(55,15,25,.62)!important"><h3 style="color:#ff9b9b">📺 Сброс счётчиков рекламы</h3><p class="note">Счётчики просмотров рекламы будут сброшены до 0/10 для всех пользователей BETA, ANDROID, iOS и BETA PC. Баллы и рефералы не изменятся.</p><button class="danger" id="resetAdsButton" onclick="resetAllAdsProgress()">Сбросить счётчики рекламы до 0/10</button><div class="platform-status" id="resetAdsStatus">Действие доступно только владельцу и требует подтверждения.</div></div><div class="card" id="maintenanceCard" data-admin-permission="maintenance" style="margin-top:18px"><h3>🛠️ Управление техническим обслуживанием сайта</h3><div id="maintenanceState" class="maintenance-state">Загрузка состояния обслуживания сайта...</div><button id="maintenanceButton" onclick="toggleMaintenance()" disabled>Состояние обслуживания</button><button id="messageButton" onclick="editMaintenanceMessage()" disabled>Сообщение об обслуживании</button><p class="note" id="maintenanceInfo">Настройки обслуживания сохраняются для всех посетителей сайта.</p></div>
 </div>
 
+<div id="svgFramesPage" class="hidden"><div class="card">
+<button class="back" type="button" onclick="closeSvgFramesPage()">⬅ العودة للوحة التحكم</button>
+<h3>👕 SVG • إدارة الإطارات</h3>
+<p class="note">أضف إطارًا عاديًا أو مميزًا، وحدد طريقة فتحه بالنقاط أو بمشاهدة الإعلانات.</p>
+<div class="task-form">
+<h3 id="svgFrameFormTitle">إضافة إطار جديد</h3>
+<input id="svgFrameId" type="hidden">
+<div class="field"><label>اسم الإطار</label><input id="svgFrameName" maxlength="70" placeholder="مثال: إطار المجرة"></div>
+<div class="field"><label>نوع الإطار</label><select id="svgFrameType"><option value="normal">إطار عادي</option><option value="featured">إطار مميز</option></select></div>
+<div class="field"><label>طريقة الفتح</label><select id="svgFrameMethod"><option value="points">بالنقاط</option><option value="ads">بمشاهدة الإعلانات</option></select></div>
+<div class="field" id="svgFramePointsField"><label>السعر بالنقاط</label><input id="svgFramePoints" type="number" min="0" max="100000000" value="0"></div>
+<div class="field" id="svgFrameAdsField"><label>عدد الإعلانات (0 إلى 30)</label><input id="svgFrameAds" type="number" min="0" max="30" value="0"></div>
+<div class="field"><label>صورة الإطار (PNG / GIF / SVG)</label><input id="svgFrameFile" type="file" accept="image/png,image/gif,image/svg+xml,image/webp"></div>
+<div id="svgFramePreview" class="platform-status">معاينة الصورة ستظهر هنا بعد اختيار الملف.</div>
+<button type="button" id="svgFramePublish" onclick="saveSvgFrameDraft()">نشر الإطار</button>
+<p class="note" id="svgFrameStatus">واجهة الإدارة أُضيفت. ربط الحفظ والرفع والمتجر للمستخدمين يجري في المرحلة التالية.</p>
+</div><div id="svgFramesList" class="platform-status">لا توجد إطارات محمّلة بعد.</div>
+</div></div>
 <div id="redemptionOffersPage" class="hidden"><div class="card"><button class="back" onclick="closeRedemptionOffersPage()">⬅ Назад в панель управления</button><h3>🎁 Управление предложениями обмена</h3><p class="note">Добавляйте предложения вывода, изменяйте их названия, стоимость и изображения или удаляйте их из интерфейса пользователей.</p><div class="task-form"><h3 id="redemptionOfferFormTitle">Добавить предложение</h3><input id="redemptionOfferId" type="hidden"><div class="field"><label>Название предложения</label><input id="redemptionOfferName" maxlength="80" placeholder="Например: 100 COINS"></div><div class="field"><label>Стоимость предложения в баллах</label><input id="redemptionOfferPoints" type="number" min="1" max="100000000" placeholder="1500"></div><div class="field"><label>Ссылка на изображение (необязательно)</label><input id="redemptionOfferImage" type="url" maxlength="1000" placeholder="https://..."></div><div class="field"><label>Порядок отображения</label><input id="redemptionOfferOrder" type="number" min="0" value="1"></div><button id="redemptionOfferSave" onclick="saveRedemptionOffer()">Сохранить предложение</button><button class="secondary" onclick="resetRedemptionOfferForm()">Отменить изменения</button></div><div class="platform-status" id="redemptionOffersStatus">Загрузка предложений...</div><div id="redemptionOffersList"></div></div></div>
 <div id="betaDeliveryPage" class="hidden">
  <div class="platform-manager-redesign">
@@ -2083,6 +2102,14 @@ async function refreshBroadcastStatus(){
   if(job.error_details){const details=document.createElement("pre");details.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffb7b7;background:rgba(100,20,25,.22);border:1px solid rgba(255,120,120,.3);border-radius:10px;padding:10px;margin-top:9px;font:12px/1.6 Arial";details.textContent="تفاصيل فشل القنوات:\\n"+job.error_details;status.appendChild(details);}
  }catch(error){status.textContent="Не удалось обновить статус рассылки: "+error.message;}
 }
+let svgFramePreviewUrl="";
+function openSvgFramesPage(){if(!adminOwner){alert("هذا القسم متاح للمالك فقط.");return;}document.getElementById("mainMenu").classList.add("hidden");document.getElementById("svgFramesPage").classList.remove("hidden");}
+function closeSvgFramesPage(){document.getElementById("svgFramesPage").classList.add("hidden");document.getElementById("mainMenu").classList.remove("hidden");}
+function updateSvgFrameFields(){const ads=document.getElementById("svgFrameMethod").value==="ads";document.getElementById("svgFrameAdsField").classList.toggle("hidden",!ads);document.getElementById("svgFramePointsField").classList.toggle("hidden",ads);}
+document.getElementById("svgFrameMethod")?.addEventListener("change",updateSvgFrameFields);
+document.getElementById("svgFrameFile")?.addEventListener("change",function(){const f=this.files&&this.files[0],box=document.getElementById("svgFramePreview");if(svgFramePreviewUrl)URL.revokeObjectURL(svgFramePreviewUrl);if(!f){box.textContent="معاينة الصورة ستظهر هنا بعد اختيار الملف.";return;}if(!/^image\\/(png|gif|svg\\+xml|webp)$/.test(f.type)){box.textContent="نوع الملف غير مدعوم.";this.value="";return;}svgFramePreviewUrl=URL.createObjectURL(f);box.replaceChildren();const img=document.createElement("img");img.src=svgFramePreviewUrl;img.alt="معاينة الإطار";img.style.cssText="max-width:180px;max-height:180px;object-fit:contain;display:block;margin:auto";box.append(img);});
+function saveSvgFrameDraft(){const name=document.getElementById("svgFrameName").value.trim(),method=document.getElementById("svgFrameMethod").value,ads=Number(document.getElementById("svgFrameAds").value),points=Number(document.getElementById("svgFramePoints").value),file=document.getElementById("svgFrameFile").files[0],status=document.getElementById("svgFrameStatus");if(!name){status.textContent="اكتب اسم الإطار أولاً.";return;}if(!file){status.textContent="اختر صورة الإطار أولاً.";return;}if(method==="ads"&&(!Number.isInteger(ads)||ads<0||ads>30)){status.textContent="عدد الإعلانات يجب أن يكون بين 0 و30.";return;}if(method==="points"&&(!Number.isInteger(points)||points<0)){status.textContent="أدخل سعرًا صحيحًا بالنقاط.";return;}status.textContent="تم التحقق من بيانات الإطار. ربط النشر الدائم والرفع إلى التخزين سيُستكمل في الخطوة التالية؛ لم يتم نشره للمستخدمين بعد.";}
+updateSvgFrameFields();
 /* Остальные разделы управления */
 
 let downloadConditionRows=[];
