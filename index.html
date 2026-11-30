@@ -3260,12 +3260,33 @@ const OXIDE_ACHIEVEMENT_INFO={
  referrals10:{title:"صانع المجتمع",description:"ادعُ 10 أصدقاء إلى OXIDE HUB عبر رابط الدعوة الخاص بك.",requirement:"الشرط: 10 أصدقاء مدعوين",need:10,source:"referrals"},
  ads50:{title:"صياد الإعلانات",description:"أكمل مشاهدة 50 إعلانًا بنجاح لتحصل على هذه الشارة النادرة.",requirement:"الشرط: مشاهدة 50 إعلانًا مكتملًا",need:50,source:"ads"}
 };
+function applyOxideAchievementCatalog(){
+ const catalog=Array.isArray(telegramProfileData?.achievementCatalog)?telegramProfileData.achievementCatalog:[];
+ if(!catalog.length)return;
+ const grid=document.querySelector("#accountPage .oxide-account-achievements");if(!grid)return;
+ const active=new Set();
+ for(const item of catalog){
+  const key=String(item.id||"");if(!key)continue;active.add(key);
+  const metric=String(item.metric||"manual");
+  const source=({missions:"missions",streak:"streak",referrals:"referrals",ads:"ads",points:"points",level:"level",manual:"manual"})[metric]||"manual";
+  OXIDE_ACHIEVEMENT_INFO[key]={title:item.name||"إنجاز",description:item.description||"",requirement:"الشرط: "+metric+" ≥ "+Number(item.target||1),need:Math.max(1,Number(item.target)||1),source};
+  let card=grid.querySelector('[data-achievement="'+CSS.escape(key)+'"]');
+  if(!card){card=document.createElement("button");card.type="button";card.className="oxide-achievement";card.dataset.achievement=key;card.onclick=()=>showOxideAchievement(key);const art=document.createElement("img");art.className="oxide-achievement-art";art.alt="";const title=document.createElement("b");const progress=document.createElement("small");card.append(art,title,progress);grid.append(card);}
+  const art=card.querySelector(".oxide-achievement-art"),title=card.querySelector("b");
+  if(art&&item.image_url)art.src=item.image_url;
+  if(title)title.textContent=item.name||"إنجاز";
+  card.hidden=false;
+ }
+ grid.querySelectorAll("[data-achievement]").forEach(card=>{if(!active.has(card.dataset.achievement))card.hidden=true;});
+}
 function getOxideAchievementProgress(key){
  const info=OXIDE_ACHIEVEMENT_INFO[key];if(!info)return 0;
  if(info.source==="missions")return Math.max(0,Number(window.__oxideCompletedMissionCount)||0);
  if(info.source==="streak")return Math.max(0,Number(window.__oxideStreakCount)||0);
  if(info.source==="referrals")return Math.max(0,Number(document.getElementById("referralCount")?.textContent)||0);
  if(info.source==="ads")return Math.max(0,Number(window.__oxideCompletedAdCount)||0);
+ if(info.source==="points")return Math.max(0,Number(telegramProfileData?.points)||0);
+ if(info.source==="level")return Math.floor(Math.max(0,Number(telegramProfileData?.points)||0)/500)+1;
  return 0;
 }
 function refreshOxideAchievementCards(){
@@ -3330,6 +3351,7 @@ function renderAccountProfile(){
  const serverAds=Math.max(0,Number(profile.stats?.completedAds)||0);
  window.__oxideCompletedAdCount=Math.max(savedAds,serverAds,Number(islandCompleted)||0);
  window.__oxideAchievementAdStorageKey=adKey;
+ applyOxideAchievementCatalog();
  refreshOxideAchievementCards();
  const referralNode=document.getElementById("referralCount");
  if(referralNode&&!window.__oxideReferralAchievementObserver){
