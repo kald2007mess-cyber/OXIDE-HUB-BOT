@@ -40,6 +40,8 @@ export async function onRequestGet({ request, env }) {
     const completedMissions = Number(approvedStats?.total || 0) +
       Number(channelStats?.total || 0);
     const successfulReferrals = Number(referralStats?.total || 0);
+    const grantedRows = await env.DB.prepare("SELECT achievement_id,granted_at FROM oxide_user_achievements WHERE user_uuid=?").bind(userUuid).all().catch(() => ({results:[]}));
+    const grantedAchievements = Object.fromEntries((grantedRows.results||[]).map(x => [x.achievement_id, Number(x.granted_at||0)]));
 
     return json({
       success: true,
@@ -56,7 +58,8 @@ export async function onRequestGet({ request, env }) {
         beginner: completedMissions >= 1,
         active: completedMissions >= 3,
         legend: completedMissions >= 10
-      }
+      },
+      grantedAchievements
     });
   } catch {
     return json({ success: false, error: "COULD_NOT_LOAD_USER_PROFILE" }, 500);
