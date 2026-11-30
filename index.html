@@ -917,7 +917,7 @@ html,body{overscroll-behavior-y:auto!important}
 /* OXIDE BLUE DRAGON PROFILE FRAME */
 .oxide-profile-avatar{position:relative;overflow:visible;z-index:1}
 .oxide-profile-avatar img{position:relative;z-index:1}
-.oxide-profile-avatar:after{content:"";position:absolute;inset:-28px;background-color:transparent!important;background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif");background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
+.oxide-profile-avatar:after{content:"";position:absolute;inset:-28px;background-color:transparent!important;background-image:var(--oxide-profile-frame-url,url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif"));background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
 .oxide-profile-identity strong{font-size:18px;color:#fff;max-width:100%;overflow-wrap:anywhere}
 .oxide-profile-identity>span{font-size:11px;color:#ad96c2}
 .oxide-profile-identity .oxide-account-status{color:#9ee5b8;font-size:10px;display:flex;align-items:center;gap:5px}
@@ -1763,6 +1763,12 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 .oxide-frame-profile-preview .oxide-frame-preview-avatar{position:relative;overflow:visible!important;}
 .oxide-frame-profile-preview .oxide-frame-preview-avatar img{position:absolute!important;left:-10%!important;top:-10%!important;width:120%!important;height:120%!important;max-width:none!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(41.67% at 50% 50%)!important;transform:none!important;}
 </style>
+/* OXIDE DRAGON FRAME SWITCHING */
+.oxide-frame-live-avatar.oxide-dragon-new{width:112px!important;height:112px!important;margin:0 auto 14px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:block!important}
+.oxide-frame-live-avatar.oxide-dragon-new img{position:absolute!important;inset:-19px!important;width:calc(100% + 38px)!important;height:calc(100% + 38px)!important;object-fit:contain!important;object-position:center!important;display:block!important}
+.oxide-frame-current.active{border-color:rgba(81,203,255,.65);box-shadow:0 0 18px rgba(62,153,255,.18)}
+.oxide-frame-profile-preview .oxide-frame-preview-avatar:after{content:"";position:absolute;inset:-27px;background-image:var(--oxide-preview-frame-url,none);background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none;z-index:3}
+.oxide-frame-profile-preview .oxide-frame-preview-avatar.oxide-no-frame:after{display:none}</style>
 <style id="oxide-streak-large-coin-svg-lock">
 .oxide-streak-day{min-height:104px!important}
 .oxide-streak-reward-icon{position:relative!important;width:60px!important;height:58px!important;display:grid!important;place-items:center!important;isolation:isolate!important;overflow:visible!important}
@@ -2230,7 +2236,7 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
   <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>إطار واحد متاح حالياً</span></div>
   <div class="oxide-frame-animated-grid">
    <article class="oxide-frame-item current"><div class="oxide-frame-live-avatar dragon"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif" alt=""></div><strong>التنين الأزرق</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" id="oxideDragonToggle" class="oxide-dragon-cancel" onclick="toggleOxideDragonFrame()">إلغاء التجهيز</button></div></article>
-   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientA)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
+   <article class="oxide-frame-item oxide-frame-current" data-oxide-frame="oxide"><div class="oxide-frame-live-avatar oxide-dragon-new"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif" alt="OXIDE DRAGON"></div><strong>OXIDE DRAGON</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" id="oxideDragonNewToggle" class="oxide-dragon-equip" onclick="selectOxideAnimatedFrame('oxide')">تجهيز</button></div></article>
    <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientB)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
    <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientC)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
   </div>
@@ -6307,29 +6313,26 @@ function switchOxideFrameTab(number,button){
 </script>
 
 <script>
-function setOxideDragonFrame(enabled){
- const card=document.querySelector("#oxideFramePanel2 .oxide-frame-item.current");
- const button=document.getElementById("oxideDragonToggle");
+const OXIDE_ANIMATED_FRAMES={dragon:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif",oxide:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif"};
+function setOxideAnimatedFrame(frame){
+ const selected=frame==="dragon"||frame==="oxide"?frame:"";
  const avatar=document.querySelector("#accountPage .oxide-profile-avatar");
- if(!card||!button)return;
- const isEquipped=!!enabled;
- card.classList.toggle("active",isEquipped);
- if(avatar)avatar.classList.toggle("oxide-dragon-disabled",!isEquipped);
- button.textContent=isEquipped?"إلغاء التجهيز":"تجهيز";
- button.classList.toggle("oxide-dragon-cancel",isEquipped);
- button.classList.toggle("oxide-dragon-equip",!isEquipped);
- try{localStorage.setItem("oxideDragonFrameEquipped",isEquipped?"true":"false");}catch(e){}
+ const preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");
+ const dragonCard=document.querySelector('#oxideFramePanel2 .oxide-frame-item.current');
+ const oxideCard=document.querySelector('#oxideFramePanel2 [data-oxide-frame="oxide"]');
+ const dragonButton=document.getElementById("oxideDragonToggle");
+ const oxideButton=document.getElementById("oxideDragonNewToggle");
+ [[dragonCard,dragonButton,"dragon"],[oxideCard,oxideButton,"oxide"]].forEach(([card,button,key])=>{
+  if(card)card.classList.toggle("active",selected===key);
+  if(button){const equipped=selected===key;button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.classList.toggle("oxide-dragon-cancel",equipped);button.classList.toggle("oxide-dragon-equip",!equipped);}
+ });
+ if(avatar){if(selected)avatar.style.setProperty("--oxide-profile-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else avatar.style.removeProperty("--oxide-profile-frame-url");avatar.classList.toggle("oxide-dragon-disabled",!selected);}
+ if(preview){if(selected)preview.style.setProperty("--oxide-preview-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else preview.style.removeProperty("--oxide-preview-frame-url");preview.classList.toggle("oxide-no-frame",!selected);}
+ try{localStorage.setItem("oxideEquippedAnimatedFrame",selected);localStorage.setItem("oxideDragonFrameEquipped",selected==="dragon"?"true":"false");}catch(e){}
 }
-function toggleOxideDragonFrame(){
- const button=document.getElementById("oxideDragonToggle");
- if(!button)return;
- setOxideDragonFrame(button.classList.contains("oxide-dragon-equip"));
-}
-(function initOxideDragonFrame(){
- let equipped=true;
- try{equipped=localStorage.getItem("oxideDragonFrameEquipped")!=="false";}catch(e){}
- setOxideDragonFrame(equipped);
-})();
+function selectOxideAnimatedFrame(frame){let current="";try{current=localStorage.getItem("oxideEquippedAnimatedFrame")||"";}catch(e){}setOxideAnimatedFrame(current===frame?"":frame);}
+function toggleOxideDragonFrame(){selectOxideAnimatedFrame("dragon");}
+(function initOxideAnimatedFrames(){let selected="";try{selected=localStorage.getItem("oxideEquippedAnimatedFrame");if(selected===null)selected=localStorage.getItem("oxideDragonFrameEquipped")==="false"?"":"dragon";}catch(e){selected="dragon";}setOxideAnimatedFrame(selected);})();
 </script>
 </body>
 </html>
