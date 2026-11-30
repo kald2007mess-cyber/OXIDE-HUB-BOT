@@ -34,9 +34,7 @@ export async function onRequestPost({request,env}){
       'استخدمت كود هدية بنجاح. اضغط زر استلام لإضافة الإطار إلى حسابك.',
       0,?,g.frame_id
     FROM oxide_frame_gift_claims c JOIN oxide_frame_gift_codes g ON g.id=c.code_id
-    WHERE g.code=? AND c.user_uuid=? AND NOT EXISTS(
-      SELECT 1 FROM oxide_notifications n WHERE n.user_id=c.user_uuid AND n.type='frame_gift' AND n.frame_id=g.frame_id AND n.claimed_at IS NULL
-    )
+    WHERE g.code=? AND c.user_uuid=?
    `).bind(now,code,user)
   ]);
   if(Number(result?.[0]?.meta?.changes||0)!==1){
