@@ -3262,7 +3262,7 @@ const OXIDE_ACHIEVEMENT_INFO={
 };
 function applyOxideAchievementCatalog(){
  const catalog=Array.isArray(telegramProfileData?.achievementCatalog)?telegramProfileData.achievementCatalog:[];
- if(!catalog.length)return;
+ if(!telegramProfileData?.achievementCatalogReady)return;
  const grid=document.querySelector("#accountPage .oxide-account-achievements");if(!grid)return;
  const active=new Set();
  for(const item of catalog){
@@ -3270,7 +3270,7 @@ function applyOxideAchievementCatalog(){
   const metric=String(item.metric||"manual");
   const source=({missions:"missions",streak:"streak",referrals:"referrals",ads:"ads",points:"points",level:"level",manual:"manual"})[metric]||"manual";
   OXIDE_ACHIEVEMENT_INFO[key]={title:item.name||"إنجاز",description:item.description||"",requirement:"الشرط: "+metric+" ≥ "+Number(item.target||1),need:Math.max(1,Number(item.target)||1),source};
-  let card=grid.querySelector('[data-achievement="'+CSS.escape(key)+'"]');
+  let card=Array.from(grid.querySelectorAll("[data-achievement]")).find(node=>node.dataset.achievement===key);
   if(!card){card=document.createElement("button");card.type="button";card.className="oxide-achievement";card.dataset.achievement=key;card.onclick=()=>showOxideAchievement(key);const art=document.createElement("img");art.className="oxide-achievement-art";art.alt="";const title=document.createElement("b");const progress=document.createElement("small");card.append(art,title,progress);grid.append(card);}
   const art=card.querySelector(".oxide-achievement-art"),title=card.querySelector("b");
   if(art&&item.image_url)art.src=item.image_url;
