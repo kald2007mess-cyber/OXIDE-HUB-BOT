@@ -16,6 +16,7 @@ async function ensureTable(DB) {
     )
   `).run();
   await DB.prepare(`CREATE INDEX IF NOT EXISTS idx_oxide_notifications_user ON oxide_notifications(user_id, created_at DESC)`).run();
+  try { await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run(); } catch (error) { if (!/duplicate column/i.test(String(error?.message || ""))) throw error; }
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS point_ledger (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +42,7 @@ export async function onRequestGet({ request, env }) {
     if (!userId) return json({ success:false, error:"NO_VISITOR_SESSION" },401);
     await ensureTable(env.DB);
     const rows = await env.DB.prepare(`
-      SELECT id, type, title, body, reward_points, created_at, read_at, claimed_at
+      SELECT id, type, title, body, reward_points, created_at, read_at, claimed_at, frame_id
       FROM oxide_notifications
       WHERE user_id = ?
       ORDER BY created_at DESC, id DESC
@@ -85,6 +86,21 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (body.action !== "claim") return json({ success:false, error:"INVALID_ACTION" },400);
+    if (body.action === "claim") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id) || id < 1) return json({ success:false, error:"INVALID_NOTIFICATION" },400);
+      const gift = await env.DB.prepare("SELECT frame_id FROM oxide_notifications WHERE id=? AND user_id=? AND type='frame_gift' AND claimed_at IS NULL").bind(id,userId).first();
+      if (gift) {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frames (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
+        const token = crypto.randomUUID(), now = Math.floor(Date.now()/1000);
+        const result = await env.DB.batch([
+          env.DB.prepare("UPDATE oxide_notifications SET claimed_at=?,read_at=COALESCE(read_at,?),claim_token=? WHERE id=? AND user_id=? AND type='frame_gift' AND claimed_at IS NULL AND frame_id=?").bind(now,now,token,id,userId,gift.frame_id),
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT user_id,frame_id,? FROM oxide_notifications WHERE id=? AND user_id=? AND claim_token=? AND type='frame_gift'").bind(now,id,userId,token)
+        ]);
+        if(Number(result?.[0]?.meta?.changes||0)!==1)return json({success:false,error:"ALREADY_CLAIMED_OR_NOT_FOUND"},409);
+        return json({success:true,frameAwarded:true});
+      }
+    }
     const token = crypto.randomUUID();
     const now = Math.floor(Date.now()/1000);
     const result = await env.DB.batch([
