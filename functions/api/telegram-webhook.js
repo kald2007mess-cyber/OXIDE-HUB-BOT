@@ -140,9 +140,7 @@ export async function onRequestPost({ request, env }) {
 
     // Private SKIMI workspace. Keep the existing OXIDE HUB menu button and flows unchanged.
     if (isOwnerPrivateChat && /^\/SKIMI(?:@\w+)?$/i.test(messageText)) {
-      // SKIMI alone opens the isolated development preview; all other bot links remain on production.
-      const skimiBaseUrl = String(env.SKIMI_WEBAPP_URL || "https://feature-skimi-private-worksp.oxide-hub-bot.pages.dev").trim().replace(/\/$/, "");
-      const skimiUrl = skimiBaseUrl + "/skimi.html";
+      const skimiUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skimi.html";
       await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
         chat_id: message.chat.id,
         text: "🧩 SKIMI — مساحة التطوير الخاصة\nهذه الصفحة مخصصة لحساب المالك فقط.",
