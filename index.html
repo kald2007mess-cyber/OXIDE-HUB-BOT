@@ -2250,6 +2250,10 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  <div id="oxideFramePanel1" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="7"/><path d="m10 8 2-3 2 2M22 24l-2 3-2-2"/></svg></div><h3>الإطارات العادية</h3><p>مجموعة إطارات ثابتة وأنيقة لصورة حسابك.</p><div class="oxide-frame-soon-label">SOON</div></div>
  </div>
+  <div class="oxide-frame-section-heading"><b>العروض الجديدة</b><span>إطارات الحساب المنشورة</span></div>
+  <div id="oxideDynamicFramesList" class="oxide-frame-animated-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
+  <div id="oxideDynamicFramesStatus" class="oxide-frame-shop-footer" role="status"></div>
+ </div>
  <div id="oxideFramePanel2" class="oxide-frame-tab-panel active">
   <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>إطاران متحركان</span></div>
   <div class="oxide-frame-animated-grid">
@@ -6370,6 +6374,59 @@ function selectOxideAnimatedFrame(frame){let current="";try{current=localStorage
 function toggleOxideDragonFrame(){selectOxideAnimatedFrame("dragon");}
 (function initOxideAnimatedFrames(){let selected="";try{selected=localStorage.getItem("oxideEquippedAnimatedFrame")||"";if(selected!=="dragon"&&selected!=="oxide")selected=localStorage.getItem("oxideDragonFrameEquipped")==="false"?"":"dragon";}catch(e){selected="dragon";}setOxideAnimatedFrame(selected);})();
 </script>
+<script id="oxide-dynamic-profile-frames">
+let oxideProfileFramesState={frames:[],owned:[],equipped:"",points:0,adProgress:{}};
+let oxideFrameAdBusy=false;
+async function oxideLoadProfileFrames(){
+ const list=document.getElementById("oxideDynamicFramesList");if(!list)return;
+ try{const response=await fetch("/api/profile-frames",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");oxideProfileFramesState=data;oxideRenderProfileFrames();oxideApplyEquippedProfileFrame();}
+ catch(error){list.textContent="تعذر تحميل الإطارات: "+error.message;}
+}
+function oxideApplyEquippedProfileFrame(){
+ const id=oxideProfileFramesState.equipped,frame=oxideProfileFramesState.frames.find(x=>x.id===id);
+ const avatar=document.querySelector("#accountPage .oxide-profile-avatar"),preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");
+ [avatar,preview].forEach(el=>{if(!el)return;if(frame?.image_url){el.style.setProperty("--oxide-profile-frame-url",'url("'+frame.image_url.replace(/["\\]/g,"")+'")');el.style.setProperty("--oxide-preview-frame-url",'url("'+frame.image_url.replace(/["\\]/g,"")+'")');el.classList.remove("oxide-no-frame");}else{el.style.removeProperty("--oxide-profile-frame-url");el.style.removeProperty("--oxide-preview-frame-url");}});
+}
+function oxideRenderProfileFrames(){
+ const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
+ const frames=oxideProfileFramesState.frames||[];
+ if(!frames.length){list.textContent="لا توجد إطارات جديدة منشورة حاليًا.";return;}
+ for(const frame of frames){
+  const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
+  const card=document.createElement("article");card.className="oxide-frame-item"+(equipped?" active":"");
+  const art=document.createElement("div");art.className="oxide-frame-live-avatar";const img=document.createElement("img");img.src=frame.image_url;img.alt=frame.name;art.append(img);
+  const title=document.createElement("strong");title.textContent=frame.name;
+  const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?"⭐ إطار مميز":"إطار عادي")+" • "+(owned?"مملوك لك":frame.unlock_method==="ads"?(frame.ads_required===0?"مجاني":("إعلانات: "+progress+"/"+frame.ads_required)):("السعر: "+Number(frame.points_price).toLocaleString()+" نقطة"));
+  const button=document.createElement("button");button.type="button";
+  if(owned){button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.onclick=()=>oxideEquipProfileFrame(frame.id,!equipped);}
+  else if(frame.unlock_method==="points"){button.textContent="شراء بالنقاط";button.onclick=()=>oxideBuyProfileFrame(frame.id);}
+  else if(Number(frame.ads_required)===0){button.textContent="استلام مجانًا";button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
+  else{button.textContent="▶ مشاهدة إعلان ("+progress+"/"+frame.ads_required+")";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
+  card.append(art,title,detail,button);list.append(card);
+ }
+ const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" نقطة";
+}
+async function oxideFramePost(body){const response=await fetch("/api/profile-frames",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"REQUEST_FAILED");return data;}
+async function oxideEquipProfileFrame(id,unequip){try{await oxideFramePost(unequip?{action:"unequip",id}:{action:"equip",id});await oxideLoadProfileFrames();}catch(e){alert("تعذر تجهيز الإطار: "+e.message);}}
+async function oxideBuyProfileFrame(id){if(!confirm("هل تريد شراء هذا الإطار بالنقاط؟"))return;try{await oxideFramePost({action:"buy",id});await oxideLoadProfileFrames();}catch(e){alert(e.message==="INSUFFICIENT_POINTS"?"رصيدك غير كافٍ لشراء هذا الإطار.":"تعذر شراء الإطار: "+e.message);}}
+async function oxideClaimFreeProfileFrame(id){try{await oxideFramePost({action:"claim",id});await oxideLoadProfileFrames();}catch(e){alert("تعذر استلام الإطار: "+e.message);}}
+async function oxideWatchFrameAd(id){
+ if(oxideFrameAdBusy)return;oxideFrameAdBusy=true;const status=document.getElementById("oxideDynamicFramesStatus");if(status)status.textContent="جارٍ تحضير الإعلان...";
+ try{
+  if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("AD_SYSTEM_UNAVAILABLE");
+  const started=await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"frame:"+id})});const startData=await started.json().catch(()=>({}));if(!started.ok||!startData.success)throw new Error(startData.error||"AD_START_FAILED");
+  if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
+  const shown=await window.oxideAdsgramController.show();if(!shown||shown.done!==true)throw new Error("AD_NOT_COMPLETED");
+  if(status)status.textContent="اكتمل الإعلان، ننتظر تأكيد AdsGram...";
+  let confirmed=null;
+  for(let i=0;i<20;i++){await new Promise(resolve=>setTimeout(resolve,1000));const response=await fetch("/api/profile-frames",{credentials:"same-origin",cache:"no-store"});const data=await response.json().catch(()=>({}));if(response.ok&&data.success){const count=Number(data.adProgress?.[id]||0);const frame=data.frames.find(x=>x.id===id);if((data.owned||[]).includes(id)||count>Number(startData.completedAds||0)){confirmed=data;break;}if(frame&&count>=Number(frame.ads_required)){confirmed=data;break;}}}
+  if(!confirmed)throw new Error("AD_CONFIRMATION_TIMEOUT");oxideProfileFramesState=confirmed;oxideRenderProfileFrames();oxideApplyEquippedProfileFrame();if(status)status.textContent=(confirmed.owned||[]).includes(id)?"تم تأكيد الإعلانات وفتح الإطار!":"تم تأكيد الإعلان. يمكنك مشاهدة الإعلان التالي لفتح الإطار.";
+ }catch(e){if(status)status.textContent=e.message==="AD_CONFIRMATION_TIMEOUT"?"لم يصل تأكيد الإعلان بعد. أعد المحاولة بعد لحظات.":"لم يكتمل فتح الإطار: "+e.message;}
+ finally{oxideFrameAdBusy=false;await oxideLoadProfileFrames();}
+}
+oxideLoadProfileFrames();
+</script>
+
 </body>
 </html>
 
