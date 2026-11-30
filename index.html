@@ -6588,7 +6588,7 @@ function oxideApplyEquippedProfileFrame(){
 function oxideRenderProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
  const fw=window.oxideFrameWord||((k)=>k);
- const frames=oxideProfileFramesState.frames||[];
+ const frames=(oxideProfileFramesState.frames||[]).filter(frame=>frame.type!=="featured");
  if(!frames.length){list.textContent=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";return;}
  for(const frame of frames){
   const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
