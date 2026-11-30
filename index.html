@@ -6572,7 +6572,7 @@ let oxideFrameAdBusy=false;
 async function oxideLoadProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;
  try{const response=await fetch("/api/profile-frames",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");oxideProfileFramesState=data;oxideRenderProfileFrames();oxideApplyEquippedProfileFrame();}
- catch(error){list.textContent="تعذر تحميل الإطارات: "+error.message;}
+ catch(error){list.textContent=(window.oxideFrameWord?window.oxideFrameWord("loadError"):"تعذر تحميل الإطارات: ")+error.message;}
 }
 function oxideApplyEquippedProfileFrame(){
  const id=oxideProfileFramesState.equipped,frame=oxideProfileFramesState.frames.find(x=>x.id===id);
@@ -6587,28 +6587,28 @@ function oxideApplyEquippedProfileFrame(){
 function oxideRenderProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
  const frames=oxideProfileFramesState.frames||[];
- if(!frames.length){list.textContent="لا توجد إطارات جديدة منشورة حاليًا.";return;}
+ if(!frames.length){list.textContent=fw("noFrames");return;}
  for(const frame of frames){
-  const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
+  const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0),fw=window.oxideFrameWord||((k)=>k);
   const card=document.createElement("article");card.className="oxide-frame-item"+(equipped?" active":"");
   const art=document.createElement("div");art.className="oxide-frame-live-avatar";const img=document.createElement("img");img.src=frame.image_url;img.alt=frame.name;art.append(img);
   const title=document.createElement("strong");title.textContent=frame.name;
-  const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?"⭐ إطار مميز":"إطار عادي")+" • "+(owned?"مملوك لك":frame.unlock_method==="ads"?(frame.ads_required===0?"مجاني":("إعلانات: "+progress+"/"+frame.ads_required)):("السعر: "+Number(frame.points_price).toLocaleString()+" نقطة"));
+  const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?fw("featured"):fw("normal"))+" • "+(owned?fw("owned"):frame.unlock_method==="ads"?(frame.ads_required===0?fw("free"):(fw("ads")+progress+"/"+frame.ads_required)):(fw("price")+Number(frame.points_price).toLocaleString()+" "+fw("points")));
   const button=document.createElement("button");button.type="button";
-  if(owned){button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.className=equipped?"oxide-dragon-cancel":"oxide-dragon-equip";button.onclick=()=>oxideEquipProfileFrame(frame.id,equipped);}
-  else if(frame.unlock_method==="points"){button.textContent="شراء بالنقاط";button.onclick=()=>oxideBuyProfileFrame(frame.id);}
-  else if(Number(frame.ads_required)===0){button.textContent="استلام مجانًا";button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
-  else{button.textContent="▶ مشاهدة إعلان ("+progress+"/"+frame.ads_required+")";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
+  if(owned){button.textContent=equipped?fw("unequip"):fw("equip");button.className=equipped?"oxide-dragon-cancel":"oxide-dragon-equip";button.onclick=()=>oxideEquipProfileFrame(frame.id,equipped);}
+  else if(frame.unlock_method==="points"){button.textContent=fw("buy");button.onclick=()=>oxideBuyProfileFrame(frame.id);}
+  else if(Number(frame.ads_required)===0){button.textContent=fw("claim");button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
+  else{button.textContent=fw("watch")+progress+"/"+frame.ads_required+")";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
   const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);list.append(card);
  }
- const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" نقطة";
+ const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" "+fw("points");
 }
 async function oxideRedeemFrameGiftCode(){
  const input=document.getElementById("oxideFrameGiftCodeInput"),status=document.getElementById("oxideFrameGiftRedeemStatus"),code=String(input?.value||"").trim().toUpperCase();
- if(!/^OXF-[A-Z0-9]{12}$/.test(code)){if(status)status.textContent="تحقق من كود الهدية وحاول مجددًا.";return;}
- if(status)status.textContent="جارٍ التحقق من الكود...";
- try{const response=await fetch("/api/redeem-frame-code",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({code})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"CODE_REDEEM_FAILED");if(input)input.value="";if(status)status.textContent="تم تفعيل الكود! ستجد إشعارًا لاستلام الإطار يدويًا.";if(typeof loadNotifications==="function")await loadNotifications(false);}
- catch(e){const messages={CODE_NOT_FOUND:"الكود غير صحيح أو غير موجود.",CODE_EXHAUSTED:"انتهت مرات استخدام هذا الكود.",CODE_ALREADY_USED:"لقد استخدمت هذا الكود من قبل.",FRAME_ALREADY_OWNED:"أنت تملك هذا الإطار بالفعل."};if(status)status.textContent=messages[e.message]||("تعذر استخدام الكود: "+e.message);}
+ if(!/^OXF-[A-Z0-9]{12}$/.test(code)){if(status)status.textContent=(window.oxideFrameWord?window.oxideFrameWord("codeInvalid"):"تحقق من كود الهدية وحاول مجددًا.");return;}
+ if(status)status.textContent=window.oxideFrameWord?window.oxideFrameWord("checking"):"جارٍ التحقق من الكود...";
+ try{const response=await fetch("/api/redeem-frame-code",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({code})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"CODE_REDEEM_FAILED");if(input)input.value="";if(status)status.textContent=window.oxideFrameWord?window.oxideFrameWord("codeSuccess"):"تم تفعيل الكود! ستجد إشعارًا لاستلام الإطار يدويًا.";if(typeof loadNotifications==="function")await loadNotifications(false);}
+ catch(e){const ru=currentLanguage==="ru";const messages={CODE_NOT_FOUND:ru?"Код неверный или не существует.":"الكود غير صحيح أو غير موجود.",CODE_EXHAUSTED:ru?"Лимит использований кода исчерпан.":"انتهت مرات استخدام هذا الكود.",CODE_ALREADY_USED:ru?"Вы уже использовали этот код.":"لقد استخدمت هذا الكود من قبل.",FRAME_ALREADY_OWNED:ru?"Эта рамка у вас уже есть.":"أنت تملك هذا الإطار بالفعل."};if(status)status.textContent=messages[e.message]||((window.oxideFrameWord?window.oxideFrameWord("codeError"):"تعذر استخدام الكود: ")+e.message); }
 }
 async function oxideFramePost(body){const response=await fetch("/api/profile-frames",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"REQUEST_FAILED");return data;}
 async function oxideEquipProfileFrame(id,unequip){try{await oxideFramePost(unequip?{action:"unequip",id}:{action:"equip",id});await oxideLoadProfileFrames();}catch(e){alert("تعذر تجهيز الإطار: "+e.message);}}
@@ -6643,7 +6643,7 @@ ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصو
 en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Animated Frame","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",animated:"Animated frame",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon"},
 ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Анимированная рамка","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",animated:"Анимированная рамка",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро"}
 };
-function w(k){return (W[currentLanguage]||W.en)[k]||W.en[k]||k}
+function w(k){return (W[currentLanguage]||W.en)[k]||W.en[k]||k} window.oxideFrameWord=w;
 window.applyOxideFrameShopLanguage=function(){
 const r=document.getElementById("framesPage");if(!r)return;
 const q=(sel,i=0)=>r.querySelectorAll(sel)[i],set=(sel,k,i=0)=>{const n=q(sel,i);if(n)n.textContent=w(k)};
