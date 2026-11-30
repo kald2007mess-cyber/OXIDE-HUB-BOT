@@ -3659,6 +3659,12 @@ function openPlatformDeliveryViewer(offer,data){
  message.textContent=data.message||"Your files are ready.";
  list.replaceChildren();if(media)media.replaceChildren();if(media)media.hidden=true;
  if(mediaTitle)mediaTitle.hidden=true;status.textContent="";
+ if(data.deliveryMode==="link"&&/^https?:\/\//i.test(String(data.deliveryUrl||""))){
+  const linkButton=document.createElement("button");linkButton.type="button";linkButton.className="oxide-delivery-download";linkButton.textContent="📂 الملف موجود هنا";
+  linkButton.style.cssText="width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(110deg,#087f68,#12b981);color:#fff;font-weight:800;font-size:16px;cursor:pointer";
+  linkButton.addEventListener("click",()=>{const target=String(data.deliveryUrl);if(window.Telegram?.WebApp?.openLink)window.Telegram.WebApp.openLink(target);else window.open(target,"_blank","noopener,noreferrer");});
+  list.appendChild(linkButton);
+ }else{
  files.forEach((file,index)=>{
   const card=document.createElement("article");card.className="oxide-delivery-file";
   const name=document.createElement("strong");name.textContent=file.name||("File "+(index+1));
@@ -3671,7 +3677,8 @@ function openPlatformDeliveryViewer(offer,data){
   progress.append(track,percent);
   card.append(name,size,download,progress);list.appendChild(card);
  });
- if(!files.length){const empty=document.createElement("p");empty.textContent=currentLanguage==="ar"?"لا توجد ملفات تنزيل مرفقة.":currentLanguage==="ru"?"Файлы для скачивания не прикреплены.":"No downloadable files attached.";list.appendChild(empty);}
+ }
+ if(!files.length&&data.deliveryMode!=="link"){const empty=document.createElement("p");empty.textContent=currentLanguage==="ar"?"لا توجد ملفات تنزيل مرفقة.":currentLanguage==="ru"?"Файлы для скачивания не прикреплены.":"No downloadable files attached.";list.appendChild(empty);}
  if(media&&mediaFiles.length){
   mediaFiles.forEach((entry)=>{
    const file=entry.file||entry;const originalIndex=Number(entry.index);
