@@ -1,6 +1,6 @@
 import { authorizeAdmin, adminAuthResponse } from "../_lib/admin-auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
-async function auth(request,env,body={}){const a=await authorizeAdmin(String(body.initData||request.headers.get("X-Telegram-Init-Data")||new URL(request.url).searchParams.get("initData")||""),env,"security");if(!a.ok)return adminAuthResponse(a);if(!a.owner)return json({success:false,error:"OWNER_ONLY"},403);return null;}
+async function auth(request,env,body={}){const a=await authorizeAdmin(String(body.initData||request.headers.get("X-Telegram-Init-Data")||new URL(request.url).searchParams.get("initData")||""),env,"frames");if(!a.ok)return adminAuthResponse(a);return null;}
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frames (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
