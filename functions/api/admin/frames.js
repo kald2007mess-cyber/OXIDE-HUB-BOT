@@ -11,12 +11,20 @@ async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
  await DB.prepare("UPDATE oxide_profile_frames SET unlock_method='ads',points_price=0,ads_required=10,updated_at=? WHERE id IN ('builtin-dragon-blue','builtin-oxide-dragon') AND unlock_method='points' AND points_price=0 AND ads_required=0").bind(Math.floor(Date.now()/1000)).run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta REAL NOT NULL,balance_after REAL NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
- const builtins=[
-  ["builtin-dragon-blue","التنين الأزرق","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif","builtin:dragon-blue"],
-  ["builtin-oxide-dragon","OXIDE DRAGON","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif","builtin:oxide-dragon"]
- ];
- for(const [id,name,url,key] of builtins){
-  await DB.prepare("INSERT OR IGNORE INTO oxide_profile_frames(id,name,type,unlock_method,points_price,ads_required,image_key,image_url,active,created_at,updated_at) VALUES(?,?, 'featured','points',0,0,?,?,1,?,?)").bind(id,name,key,url,Math.floor(Date.now()/1000),Math.floor(Date.now()/1000)).run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_system_flags (flag TEXT PRIMARY KEY,created_at INTEGER NOT NULL)").run();
+ const seedFlag=await DB.prepare("SELECT flag FROM oxide_frame_system_flags WHERE flag='builtin_frames_seeded'").first();
+ if(!seedFlag){
+  const existing=await DB.prepare("SELECT COUNT(*) AS total FROM oxide_profile_frames WHERE id IN ('builtin-dragon-blue','builtin-oxide-dragon')").first();
+  if(Number(existing?.total||0)===0){
+   const builtins=[
+    ["builtin-dragon-blue","التنين الأزرق","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif","builtin:dragon-blue"],
+    ["builtin-oxide-dragon","OXIDE DRAGON","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif","builtin:oxide-dragon"]
+   ];
+   for(const [id,name,url,key] of builtins){
+    await DB.prepare("INSERT OR IGNORE INTO oxide_profile_frames(id,name,type,unlock_method,points_price,ads_required,image_key,image_url,active,created_at,updated_at) VALUES(?,?, 'featured','points',0,0,?,?,1,?,?)").bind(id,name,key,url,Math.floor(Date.now()/1000),Math.floor(Date.now()/1000)).run();
+   }
+  }
+  await DB.prepare("INSERT OR IGNORE INTO oxide_frame_system_flags(flag,created_at) VALUES('builtin_frames_seeded',?)").bind(Math.floor(Date.now()/1000)).run();
  }
 }
 function validType(v){return v==="featured"?"featured":"normal";}
