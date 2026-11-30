@@ -359,12 +359,14 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json().catch(() => ({}));
     const offer = String(body?.offer || "");
     if (offer === "wheel") {
+      await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(userId).run();
       const now = Math.floor(Date.now() / 1000);
       const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_wheel_ad_progress WHERE user_id=?").bind(userId).first();
       if (Number(progress?.completed_ads || 0) >= 10) return json({ success: false, error: "WHEEL_ADS_MAX" }, 409);
       await env.DB.prepare("INSERT INTO oxide_wheel_ad_pending(user_id,created_at,consumed_at) VALUES(?,?,NULL) ON CONFLICT(user_id) DO UPDATE SET created_at=excluded.created_at,consumed_at=NULL").bind(userId, now).run();
       return json({ success: true, offer: "wheel", wheelAds: Number(progress?.completed_ads || 0) });
     }
+    await env.DB.prepare("DELETE FROM oxide_wheel_ad_pending WHERE user_id=?").bind(userId).run();
     const frameMatch = /^frame:([a-f0-9-]{20,40})$/i.exec(offer);
     if (frameMatch) {
       const frameId = frameMatch[1];
