@@ -6556,7 +6556,7 @@ function setOxideAnimatedFrame(frame){
  const oxideButton=document.getElementById("oxideDragonNewToggle");
  [[dragonCard,dragonButton,"dragon"],[oxideCard,oxideButton,"oxide"]].forEach(([card,button,key])=>{
   if(card)card.classList.toggle("active",selected===key);
-  if(button){const equipped=selected===key;button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.classList.toggle("oxide-dragon-cancel",equipped);button.classList.toggle("oxide-dragon-equip",!equipped);}
+  if(button){const equipped=selected===key;button.textContent=equipped?(window.oxideFrameWord?window.oxideFrameWord("unequip"):"إلغاء التجهيز"):(window.oxideFrameWord?window.oxideFrameWord("equip"):"تجهيز");button.classList.toggle("oxide-dragon-cancel",equipped);button.classList.toggle("oxide-dragon-equip",!equipped);}
  });
  if(avatar){if(selected)avatar.style.setProperty("--oxide-profile-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else avatar.style.removeProperty("--oxide-profile-frame-url");avatar.classList.toggle("oxide-dragon-disabled",!selected);}
  if(preview){if(selected)preview.style.setProperty("--oxide-preview-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else preview.style.removeProperty("--oxide-preview-frame-url");preview.classList.toggle("oxide-no-frame",!selected);}
@@ -6586,10 +6586,11 @@ function oxideApplyEquippedProfileFrame(){
 }
 function oxideRenderProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
+ const fw=window.oxideFrameWord||((k)=>k);
  const frames=oxideProfileFramesState.frames||[];
- if(!frames.length){list.textContent=fw("noFrames");return;}
+ if(!frames.length){list.textContent=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";return;}
  for(const frame of frames){
-  const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0),fw=window.oxideFrameWord||((k)=>k);
+  const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
   const card=document.createElement("article");card.className="oxide-frame-item"+(equipped?" active":"");
   const art=document.createElement("div");art.className="oxide-frame-live-avatar";const img=document.createElement("img");img.src=frame.image_url;img.alt=frame.name;art.append(img);
   const title=document.createElement("strong");title.textContent=frame.name;
@@ -6660,9 +6661,20 @@ const panels=r.querySelectorAll(".oxide-frame-soon");if(panels[0]){panels[0].que
 r.querySelectorAll(".oxide-frame-soon-label").forEach(n=>n.textContent=w("soon"));
 if(typeof oxideRenderProfileFrames==="function")oxideRenderProfileFrames();
 };
-const oldChange=window.changeLanguage;if(typeof oldChange==="function")window.changeLanguage=function(lang,save=true){const v=oldChange.call(this,lang,save);window.applyOxideFrameShopLanguage();return v};
-const oldOpen=window.openOxideFrameShop;if(typeof oldOpen==="function")window.openOxideFrameShop=function(){const v=oldOpen.apply(this,arguments);window.applyOxideFrameShopLanguage();return v};
-document.addEventListener("DOMContentLoaded",()=>window.applyOxideFrameShopLanguage());
+window.applyOxideDailyStreakLanguage=function(){
+ const root=document.getElementById("oxideDailyStreak");if(!root)return;
+ const ru=currentLanguage==="ru",en=currentLanguage==="en";
+ const title=root.querySelector(".oxide-streak-copy strong"),desc=root.querySelector(".oxide-streak-copy span");
+ if(title)title.textContent=ru?"Ежедневная серия":en?"Daily Streak":"تسجيل الدخول اليومي";
+ if(desc)desc.textContent=ru?"Выполните хотя бы одно задание или посмотрите рекламу с наградой каждый день, чтобы получить ежедневные монеты.":en?"Complete at least one mission or a rewarded ad each day to unlock your daily coin.":"أكمل مهمة واحدة على الأقل أو شاهد إعلانًا بمكافأة كل يوم لفتح مكافأتك اليومية من العملات.";
+ const count=document.getElementById("oxideStreakCount");
+ if(count){const m=count.textContent.match(/^([0-9]+)/);if(m)count.textContent=m[1]+" "+(ru?"дней":en?"Days":"أيام");}
+ const grid=document.getElementById("oxideStreakDaysGrid");
+ if(grid)grid.querySelectorAll(".oxide-streak-day b").forEach((n,i)=>{if(/^Day |^День |^اليوم /.test(n.textContent))n.textContent=(ru?"День ":en?"Day ":"اليوم ")+(i+1);});
+};
+const oldChange=window.changeLanguage;if(typeof oldChange==="function")window.changeLanguage=function(lang,save=true){const v=oldChange.call(this,lang,save);window.applyOxideFrameShopLanguage();window.applyOxideDailyStreakLanguage();return v};
+const oldOpen=window.openOxideFrameShop;if(typeof oldOpen==="function")window.openOxideFrameShop=function(){const v=oldOpen.apply(this,arguments);window.applyOxideFrameShopLanguage();window.applyOxideDailyStreakLanguage();return v};
+document.addEventListener("DOMContentLoaded",()=>{window.applyOxideFrameShopLanguage();window.applyOxideDailyStreakLanguage();});
 })();
 </script>
 </body>
