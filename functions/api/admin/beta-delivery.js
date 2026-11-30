@@ -6,7 +6,7 @@ const MAX_SIZE = 3 * 1024 * 1024 * 1024;
 function out(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS platform_delivery_config (offer TEXT PRIMARY KEY, message TEXT NOT NULL DEFAULT '', files_json TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)").run();
- const cols=await DB.prepare("PRAGMA table_info(platform_delivery_config)").all();if(!(cols.results||[]).some(c=>c.name==="published"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN published INTEGER NOT NULL DEFAULT 1").run();
+ const cols=await DB.prepare("PRAGMA table_info(platform_delivery_config)").all();if(!(cols.results||[]).some(c=>c.name==="published"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN published INTEGER NOT NULL DEFAULT 1").run();if(!(cols.results||[]).some(c=>c.name==="delivery_mode"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN delivery_mode TEXT NOT NULL DEFAULT 'file'").run();if(!(cols.results||[]).some(c=>c.name==="delivery_url"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN delivery_url TEXT NOT NULL DEFAULT ''").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS platform_delivery_claims (user_uuid TEXT NOT NULL, offer TEXT NOT NULL, last_sent_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(user_uuid,offer))").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS beta_delivery_config (id INTEGER PRIMARY KEY CHECK(id=1), message TEXT NOT NULL DEFAULT '', files_json TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)").run();
  await DB.prepare("INSERT OR IGNORE INTO platform_delivery_config(offer,message,files_json,updated_at) SELECT 'beta',message,files_json,updated_at FROM beta_delivery_config WHERE id=1").run();
@@ -14,7 +14,7 @@ async function ensure(DB){
 }
 function validOffer(v){const x=String(v||"beta").toLowerCase();return OFFERS.has(x)?x:null;}
 function filesFrom(value){try{const x=JSON.parse(String(value||"[]"));return Array.isArray(x)?x.filter(f=>f&&typeof f.name==="string"&&(typeof f.key==="string"||typeof f.file_id==="string")).slice():[];}catch{return [];}}
-async function config(DB,offer){const row=await DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();return{message:String(row?.message||""),files:filesFrom(row?.files_json),published:Number(row?.published??1)===1};}
+async function config(DB,offer){const row=await DB.prepare("SELECT message,files_json,published,delivery_mode,delivery_url FROM platform_delivery_config WHERE offer=?").bind(offer).first();return{message:String(row?.message||""),files:filesFrom(row?.files_json),published:Number(row?.published??1)===1,deliveryMode:String(row?.delivery_mode||"file"),deliveryUrl:String(row?.delivery_url||"")};}
 async function getRequiredDownloadChannels(DB) {
  await DB.prepare(`CREATE TABLE IF NOT EXISTS platform_download_channels (
   id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,chat_id TEXT NOT NULL,join_url TEXT NOT NULL,
@@ -84,7 +84,7 @@ export async function onRequestPost({request,env}){
   }
   const body=await request.json().catch(()=>({})),offer=validOffer(body.offer);
   if(!offer)return out({success:false,error:"INVALID_OFFER"},400);
-  if(body.action==="get"){
+  if(body.action==="save_link"){\n   const auth=await authorizeAdmin(String(body.initData||""),env,"platform_files");if(!auth.ok)return adminAuthResponse(auth);\n   const deliveryMode=String(body.deliveryMode||"file")==="link"?"link":"file",deliveryUrl=String(body.deliveryUrl||"").trim();\n   if(deliveryUrl.length>1000||(deliveryMode==="link"&&(!/^https?:\\/\\//i.test(deliveryUrl))))return out({success:false,error:"INVALID_DELIVERY_URL"},400);\n   await env.DB.prepare("UPDATE platform_delivery_config SET delivery_mode=?,delivery_url=?,updated_at=? WHERE offer=?").bind(deliveryMode,deliveryUrl,Math.floor(Date.now()/1000),offer).run();\n   return out({success:true,offer,deliveryMode,deliveryUrl});\n  }\n  if(body.action==="get"){
    const auth=await authorizeAdmin(String(body.initData||""),env,"platform_files");if(!auth.ok)return adminAuthResponse(auth);
    return out({success:true,offer,...await config(env.DB,offer)});
   }
