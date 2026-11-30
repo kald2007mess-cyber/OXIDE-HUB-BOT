@@ -38,10 +38,23 @@ async function authorizePlatform(initData, env, platform) {
     return { ok: false, status: 400, error: "INVALID_PLATFORM" };
   }
 
-  return authorizeAdmin(initData, env, platform);
+  const auth = await authorizeAdmin(initData, env, platform);
+  if (auth.ok || auth.status >= 500) return auth;
+
+  // Shared platform permission grants all platforms; legacy per-platform permissions remain supported.
+  if (auth.error === "PERMISSION_DENIED") {
+    const shared = await authorizeAdmin(initData, env, "platform_files");
+    if (shared.ok) return shared;
+    if (shared.status >= 500) return shared;
+  }
+  return auth;
 }
 
 async function getAuthorizedPlatforms(initData, env) {
+  const shared = await authorizeAdmin(initData, env, "platform_files");
+  if (shared.ok) return { ok: true, owner: shared.owner, platforms: PLATFORMS };
+  if (shared.status >= 500) return shared;
+
   const allowed = [];
   let lastAuth = null;
 
