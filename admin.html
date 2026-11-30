@@ -826,6 +826,18 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <div id="svgFramesList" class="platform-status">جارٍ تحميل الإطارات...</div>
 </div>
 </div></div>
+<div id="svgFrameInfoPage" class="hidden"><div class="card">
+<button class="back" type="button" onclick="closeSvgFrameInfo()">⬅ العودة إلى الإطارات</button>
+<h3 id="svgFrameInfoTitle">معلومات الإطار</h3>
+<p class="note">أنشئ كود هدية؛ كل مستخدم يستعمله يحصل على إشعار، ويجب عليه الضغط على «استلام الإطار» لإضافته إلى حسابه.</p>
+<div class="task-form">
+<div class="field"><label>عدد مرات استخدام الكود</label><input id="svgFrameGiftMaxUses" type="number" min="1" max="1000000" value="100"></div>
+<button type="button" id="svgFrameGiftCreate" onclick="createSvgFrameGiftCode()">إنشاء كود هدية</button>
+<div id="svgFrameGiftStatus" class="platform-status">يمكنك إنشاء أكواد متعددة للإطار نفسه.</div>
+</div>
+<div class="card" style="margin-top:14px"><h3>🎟️ أكواد الإطار</h3><div id="svgFrameGiftCodes" class="platform-status">جارٍ التحميل...</div></div>
+<div class="card" style="margin-top:14px"><h3>👥 المستخدمون الذين يملكون الإطار</h3><div id="svgFrameHolders" class="platform-status">جارٍ التحميل...</div></div>
+</div></div>
 <div id="redemptionOffersPage" class="hidden"><div class="card"><button class="back" onclick="closeRedemptionOffersPage()">⬅ Назад в панель управления</button><h3>🎁 Управление предложениями обмена</h3><p class="note">Добавляйте предложения вывода, изменяйте их названия, стоимость и изображения или удаляйте их из интерфейса пользователей.</p><div class="task-form"><h3 id="redemptionOfferFormTitle">Добавить предложение</h3><input id="redemptionOfferId" type="hidden"><div class="field"><label>Название предложения</label><input id="redemptionOfferName" maxlength="80" placeholder="Например: 100 COINS"></div><div class="field"><label>Стоимость предложения в баллах</label><input id="redemptionOfferPoints" type="number" min="1" max="100000000" placeholder="1500"></div><div class="field"><label>Ссылка на изображение (необязательно)</label><input id="redemptionOfferImage" type="url" maxlength="1000" placeholder="https://..."></div><div class="field"><label>Порядок отображения</label><input id="redemptionOfferOrder" type="number" min="0" value="1"></div><button id="redemptionOfferSave" onclick="saveRedemptionOffer()">Сохранить предложение</button><button class="secondary" onclick="resetRedemptionOfferForm()">Отменить изменения</button></div><div class="platform-status" id="redemptionOffersStatus">Загрузка предложений...</div><div id="redemptionOffersList"></div></div></div>
 <div id="betaDeliveryPage" class="hidden">
  <div class="platform-manager-redesign">
@@ -2145,13 +2157,33 @@ const del=document.createElement("button");del.type="button";del.textContent="ح
 del.onclick=()=>deleteSvgFrame(frame.id);
 const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.style.cssText="width:100%;min-height:40px;background:linear-gradient(135deg,#2385ed,#3154b8);color:#fff;border:1px solid rgba(125,185,255,.28);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";
 edit.onclick=()=>editSvgFrame(frame.id);
-actions.append(del,edit);card.append(actions);
+const info=document.createElement("button");info.type="button";info.textContent="معلومات";info.style.cssText="grid-column:1/-1;width:100%;min-height:40px;background:linear-gradient(135deg,#6546c7,#3479d8);color:#fff;border:1px solid rgba(174,157,255,.35);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";info.onclick=()=>openSvgFrameInfo(frame.id);actions.append(del,edit,info);card.append(actions);
 }else{
 const note=document.createElement("small");note.textContent="إطار أساسي في البوت";note.style.cssText="display:block;color:#7fc9ff;font-size:10px;margin-top:auto;padding-top:8px;";card.append(note);
 }
 grid.append(card);
 }
 list.append(grid);
+}
+let svgFrameInfoId="";
+async function openSvgFrameInfo(id){
+ const frame=svgFrameRows.find(x=>x.id===id);if(!frame)return;
+ svgFrameInfoId=id;document.getElementById("svgFramesPage").classList.add("hidden");document.getElementById("svgFrameInfoPage").classList.remove("hidden");document.getElementById("svgFrameInfoTitle").textContent="معلومات الإطار: "+frame.name;document.getElementById("svgFrameGiftStatus").textContent="جارٍ تحميل المعلومات...";await loadSvgFrameInfo();
+}
+function closeSvgFrameInfo(){document.getElementById("svgFrameInfoPage").classList.add("hidden");document.getElementById("svgFramesPage").classList.remove("hidden");svgFrameInfoId="";}
+async function loadSvgFrameInfo(){
+ if(!svgFrameInfoId)return;const codes=document.getElementById("svgFrameGiftCodes"),holders=document.getElementById("svgFrameHolders");
+ try{
+  const response=await fetch(svgFrameApi+"?initData="+encodeURIComponent(tg.initData)+"&frameId="+encodeURIComponent(svgFrameInfoId),{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");
+  codes.replaceChildren();if(!data.codes?.length){codes.textContent="لا توجد أكواد منشأة لهذا الإطار بعد.";}else data.codes.forEach(item=>{const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;margin:7px 0;border:1px solid rgba(150,140,220,.2);border-radius:10px;";const label=document.createElement("strong");label.textContent=item.code+" • "+item.usedCount+"/"+item.maxUses;const copy=document.createElement("button");copy.type="button";copy.textContent="نسخ";copy.onclick=()=>navigator.clipboard.writeText(item.code).then(()=>copy.textContent="تم النسخ ✓").catch(()=>alert("تعذر النسخ"));row.append(label,copy);codes.append(row);});
+  holders.replaceChildren();if(!data.holders?.length){holders.textContent="لا يوجد مستخدمون يملكون هذا الإطار بعد.";}else data.holders.forEach(user=>{const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid rgba(150,140,220,.16);";if(user.photoUrl){const img=document.createElement("img");img.src=user.photoUrl;img.style.cssText="width:36px;height:36px;border-radius:50%;object-fit:cover";row.append(img);}const info=document.createElement("div");info.style.cssText="display:flex;flex-direction:column;min-width:0;";const name=document.createElement("strong");name.textContent=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||user.id;const sub=document.createElement("small");sub.textContent=(user.username?"@"+user.username+" • ":"")+"ID: "+user.id;info.append(name,sub);row.append(info);if(user.telegramUrl){const link=document.createElement("a");link.href=user.telegramUrl;link.target="_blank";link.rel="noopener";link.textContent="فتح";link.style.cssText="margin-inline-start:auto;color:#8fcaff";row.append(link);}holders.append(row);});
+  document.getElementById("svgFrameGiftStatus").textContent="عدد المالكين الحاليين: "+(data.holders?.length||0);
+ }catch(e){codes.textContent="تعذر تحميل المعلومات: "+e.message;holders.textContent="";document.getElementById("svgFrameGiftStatus").textContent="تعذر تحميل المعلومات.";}
+}
+async function createSvgFrameGiftCode(){
+ const maxUses=Number(document.getElementById("svgFrameGiftMaxUses").value);if(!Number.isSafeInteger(maxUses)||maxUses<1||maxUses>1000000){alert("أدخل عدد استخدامات بين 1 و1,000,000.");return;}
+ const button=document.getElementById("svgFrameGiftCreate"),status=document.getElementById("svgFrameGiftStatus");button.disabled=true;status.textContent="جارٍ إنشاء الكود...";
+ try{const result=await svgFrameRequest({action:"create_gift_code",id:svgFrameInfoId,maxUses});status.textContent="تم إنشاء الكود: "+result.code+" — عدد الاستخدامات: "+result.maxUses;await loadSvgFrameInfo();}catch(e){status.textContent="تعذر إنشاء الكود: "+e.message;}finally{button.disabled=false;}
 }
 function resetSvgFrameForm(){document.getElementById("svgFrameId").value="";document.getElementById("svgFrameImageKey").value="";document.getElementById("svgFrameName").value="";document.getElementById("svgFrameType").value="normal";document.getElementById("svgFrameMethod").value="points";document.getElementById("svgFramePoints").value="0";document.getElementById("svgFrameAds").value="0";document.getElementById("svgFrameFile").value="";document.getElementById("svgFrameFormTitle").textContent="إضافة إطار جديد";document.getElementById("svgFramePublish").textContent="نشر الإطار";document.getElementById("svgFramePreview").textContent="معاينة الصورة ستظهر هنا بعد اختيار الملف.";updateSvgFrameFields();}
 function editSvgFrame(id){const frame=svgFrameRows.find(x=>x.id===id);if(!frame)return;document.getElementById("svgFrameId").value=frame.id;document.getElementById("svgFrameImageKey").value=frame.image_key;document.getElementById("svgFrameName").value=frame.name;document.getElementById("svgFrameType").value=frame.type;document.getElementById("svgFrameMethod").value=frame.unlock_method;document.getElementById("svgFramePoints").value=frame.points_price;document.getElementById("svgFrameAds").value=frame.ads_required;document.getElementById("svgFrameFormTitle").textContent="تعديل الإطار";document.getElementById("svgFramePublish").textContent="حفظ التعديلات";const box=document.getElementById("svgFramePreview");box.replaceChildren();const img=document.createElement("img");img.src=frame.image_url;img.style.cssText="max-width:180px;max-height:180px;object-fit:contain";box.append(img);updateSvgFrameFields();document.getElementById("svgFrameName").scrollIntoView({behavior:"smooth",block:"center"});}
