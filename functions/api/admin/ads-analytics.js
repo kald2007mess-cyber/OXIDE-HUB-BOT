@@ -5,7 +5,7 @@ export async function onRequestPost({request,env}) {
   try {
     if (!env.DB) return json({success:false,error:"DATABASE_NOT_CONFIGURED"},500);
     const body = await request.json().catch(()=>({}));
-    const auth = await authorizeAdmin(String(body.initData||""),env);
+    const auth = await authorizeAdmin(String(body.initData||""),env,"ads_stats");
     if (!auth.ok) return adminAuthResponse(auth);
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_ad_analytics (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,offer TEXT NOT NULL DEFAULT 'island',event_type TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
 
