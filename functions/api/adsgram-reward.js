@@ -299,7 +299,8 @@ export async function onRequestGet({ request, env }) {
       const pending = await env.DB.prepare(
         "SELECT offer,created_at FROM adsgram_pending_offer WHERE user_id=?"
       ).bind(identity.user_uuid).first();
-      const pendingOffer = String(pending?.offer || "");
+      if (!pending) return json({success:false,error:"NO_PENDING_REWARD"},409);
+      const pendingOffer = String(pending.offer || "");
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
@@ -307,9 +308,9 @@ export async function onRequestGet({ request, env }) {
         if (!frame) return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
         const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         if (owned) { await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run(); return json({success:true,offer:pendingOffer,alreadyOwned:true}); }
+        await env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frame_ad_progress(user_uuid,frame_id,completed_ads,updated_at) VALUES(?,?,0,?)").bind(identity.user_uuid,frameId,now).run();
         const results = await env.DB.batch([
           env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer=? AND created_at=?").bind(identity.user_uuid,pendingOffer,Number(pending.created_at)),
-          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frame_ad_progress(user_uuid,frame_id,completed_ads,updated_at) SELECT ?,?,0,? WHERE changes()=1").bind(identity.user_uuid,frameId,now),
           env.DB.prepare("UPDATE oxide_user_frame_ad_progress SET completed_ads=completed_ads+1,updated_at=? WHERE user_uuid=? AND frame_id=? AND completed_ads<? AND changes()=1").bind(now,identity.user_uuid,frameId,Number(frame.ads_required)),
           env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT ?,?,? WHERE changes()=1 AND (SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?)>=?").bind(identity.user_uuid,frameId,now,identity.user_uuid,frameId,Number(frame.ads_required))
         ]);
