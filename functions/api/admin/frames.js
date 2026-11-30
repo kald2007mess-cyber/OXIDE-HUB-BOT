@@ -9,6 +9,7 @@ async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_codes (id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT NOT NULL UNIQUE,frame_id TEXT NOT NULL,max_uses INTEGER NOT NULL,used_count INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_claims (id INTEGER PRIMARY KEY AUTOINCREMENT,code_id INTEGER NOT NULL,user_uuid TEXT NOT NULL,claimed_at INTEGER NOT NULL,UNIQUE(code_id,user_uuid))").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
+ await DB.prepare("UPDATE oxide_profile_frames SET unlock_method='ads',points_price=0,ads_required=10,updated_at=? WHERE id IN ('builtin-dragon-blue','builtin-oxide-dragon') AND unlock_method='points' AND points_price=0 AND ads_required=0").bind(Math.floor(Date.now()/1000)).run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta REAL NOT NULL,balance_after REAL NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  const builtins=[
   ["builtin-dragon-blue","التنين الأزرق","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif","builtin:dragon-blue"],
