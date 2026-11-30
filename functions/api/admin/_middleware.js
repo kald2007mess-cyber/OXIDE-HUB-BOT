@@ -13,6 +13,7 @@ const MUTATING_ENDPOINTS = new Set([
 const LABELS = {
   "beta-delivery-upload":"رفع ملف تسليم تجريبي",
   "frames":"إدارة إطارات الحساب",
+  "achievements":"إدارة الإنجازات",
   "downloads":"إدارة التنزيلات والملفات",
   "beta-delivery":"إدارة التسليم التجريبي",
   "broadcast":"إرسال منشور / إذاعة",
