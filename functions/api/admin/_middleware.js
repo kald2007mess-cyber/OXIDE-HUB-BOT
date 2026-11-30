@@ -90,7 +90,7 @@ const PERMISSION_NAMES = {
   support:"الدعم الفني",android:"منصة Android",beta:"صلاحية Beta القديمة",
   ios:"منصة iOS",platform_files:"ملفات المنصات",maintenance:"وضع الصيانة",stats:"الإحصائيات",
   frames:"إدارة الإطارات",redeem_codes:"أكواد الاسترداد",rewards:"إدارة المكافآت",
-  redemption_offers:"عروض الاستبدال",broadcast:"المنشورات والإذاعة",reviews:"مراجعة الطلبات",activity_log:"سجل النشاط الإداري",ads_stats:"إحصائيات الإعلانات والأرباح"
+  redemption_offers:"عروض الاستبدال",broadcast:"المنشورات والإذاعة",reviews:"مراجعة الطلبات",activity_log:"سجل دخول المستخدمين",ads_stats:"إحصائيات الإعلانات والأرباح"
 };
 function securityDiff(action, target, before, after) {
   const lines = ["🛡️ تفاصيل التغيير الأمني","👥 Telegram ID للنائب: "+target];
