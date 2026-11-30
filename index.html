@@ -1740,6 +1740,15 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 .oxide-frame-live-avatar.dragon{width:112px!important;height:112px!important;margin:0 auto 14px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:block!important;}
 .oxide-frame-live-avatar.dragon img{position:absolute!important;inset:-19px!important;width:calc(100% + 38px)!important;height:calc(100% + 38px)!important;object-fit:contain!important;object-position:center center!important;display:block!important;}
 .oxide-frame-item.current .oxide-frame-live-avatar.dragon{transform:scale(1.04);}
+
+/* OXIDE SOON SVG PLACEHOLDERS */
+.oxide-frame-coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+.oxide-frame-soon-visual{width:100%;height:112px;display:grid;place-items:center;margin:0 auto 9px;}
+.oxide-frame-soon-visual svg{width:min(100%,180px);height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(132,91,255,.35));animation:oxideSoonFloat 3.2s ease-in-out infinite;}
+.oxide-frame-coming-soon:nth-child(3) .oxide-frame-soon-visual svg{animation-delay:.5s}
+.oxide-frame-coming-soon:nth-child(4) .oxide-frame-soon-visual svg{animation-delay:1s}
+.oxide-frame-coming-soon .oxide-frame-item button,.oxide-frame-coming-soon button{color:#d8c8ff;border-color:rgba(112,155,255,.25);background:linear-gradient(110deg,rgba(139,66,219,.24),rgba(42,147,220,.22));}
+@keyframes oxideSoonFloat{50%{transform:translateY(-5px);filter:drop-shadow(0 0 15px rgba(62,177,255,.55));}}
 </style>
 <style id="oxide-streak-large-coin-svg-lock">
 .oxide-streak-day{min-height:104px!important}
@@ -2206,14 +2215,14 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="7"/><path d="m10 8 2-3 2 2M22 24l-2 3-2-2"/></svg></div><h3>الإطارات العادية</h3><p>مجموعة إطارات ثابتة وأنيقة لصورة حسابك.</p><div class="oxide-frame-soon-label">SOON</div></div>
  </div>
  <div id="oxideFramePanel2" class="oxide-frame-tab-panel active">
-  <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>تصاميم متحركة للمعاينة</span></div>
+  <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>إطار واحد متاح حالياً</span></div>
   <div class="oxide-frame-animated-grid">
    <article class="oxide-frame-item current"><div class="oxide-frame-live-avatar dragon"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif" alt=""></div><strong>التنين الأزرق</strong><small>إطار متحرك</small><button type="button" disabled>✓ جاهز</button></article>
-   <article class="oxide-frame-item"><div class="oxide-frame-live-avatar aurora"><span>✦</span></div><strong>الشفق البنفسجي</strong><small>معاينة متحركة</small><button type="button" disabled>قريباً</button></article>
-   <article class="oxide-frame-item"><div class="oxide-frame-live-avatar plasma"><span>✧</span></div><strong>نبض البلازما</strong><small>معاينة متحركة</small><button type="button" disabled>قريباً</button></article>
-   <article class="oxide-frame-item"><div class="oxide-frame-live-avatar orbit"><span>◇</span></div><strong>المدار الكوني</strong><small>معاينة متحركة</small><button type="button" disabled>قريباً</button></article>
+   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientA)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
+   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientB)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
+   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientC)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
   </div>
-  <div class="oxide-frame-shop-footer">✨ تمت إضافة معاينات متحركة لأربعة تصاميم. التفعيل والاختيار سيضافان لاحقاً.</div>
+  <div class="oxide-frame-shop-footer">🟣🔵 سيتم إضافة إطارات متحركة جديدة قريباً.</div>
  </div>
  <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg></div><h3>صور الملف الشخصي</h3><p>خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.</p><div class="oxide-frame-soon-label">SOON</div></div>
