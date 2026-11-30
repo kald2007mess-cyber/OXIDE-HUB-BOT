@@ -7385,4 +7385,35 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 .notification-frame-actions{display:flex;gap:9px;margin-top:10px}
 .notification-frame-actions button{flex:1;background:linear-gradient(115deg,#147de8,#5264e8 48%,#963fe0)!important;border:1px solid rgba(165,190,255,.72)!important;color:#fff!important;box-shadow:0 0 10px rgba(35,135,255,.24),0 0 18px rgba(147,65,232,.2)!important}
 .notification-frame-actions .notification-frame-equip{background:linear-gradient(115deg,#5264e8,#963fe0)!important}
+
+/* Leaderboard podium layout matching the supplied reference. */
+.oxide-top-three{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"first first" "second third";align-items:stretch;gap:12px;margin:0 0 18px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-card{direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:0!important;padding:15px 10px;background:#242424!important;border:1px solid rgba(160,130,255,.2)!important;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,.28)!important;text-align:center;min-width:0}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{grid-area:first;width:100%;min-height:280px;justify-self:stretch;border-color:rgba(166,125,255,.42)!important}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-2{grid-area:second;min-height:202px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{grid-area:third;min-height:202px}
+.oxide-top-three .ranking-place{width:auto;height:auto;min-width:0;min-height:24px;padding:4px 11px;border:0!important;border-radius:18px;font-size:0;background:rgba(125,77,195,.22)!important;color:#c8a6ff!important}
+.oxide-top-three .ranking-place:after{font-size:12px;font-weight:900;letter-spacing:.3px}
+.oxide-top-three .oxide-podium-1 .ranking-place:after{content:"TOP 1"}
+.oxide-top-three .oxide-podium-2 .ranking-place:after{content:"TOP 2"}
+.oxide-top-three .oxide-podium-3 .ranking-place:after{content:"TOP 3"}
+.oxide-top-three .oxide-ranking-avatar{width:92px;height:92px;flex:0 0 92px;object-fit:cover;border-radius:50%;border:2px solid rgba(177,147,255,.8);box-shadow:0 0 12px rgba(139,83,255,.22)}
+.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar{width:132px;height:132px;flex-basis:132px;border:3px solid #a98aff;box-shadow:0 0 0 5px rgba(151,93,255,.14),0 0 20px rgba(151,93,255,.32)}
+.oxide-top-three .oxide-ranking-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;flex:0 1 auto}
+.oxide-top-three .ranking-id{color:#fff!important;font-size:14px;font-weight:800;text-align:center;white-space:normal}
+.oxide-top-three .oxide-podium-1 .ranking-id{font-size:16px}
+.oxide-top-three .oxide-ranking-identity small,.oxide-top-three .oxide-ranking-identity a{font-size:10px;color:#b8b8c4}
+.oxide-top-three .ranking-score{color:#b99aff!important;font-size:21px;font-weight:900;white-space:nowrap}
+.oxide-top-three .oxide-podium-2 .ranking-score,.oxide-top-three .oxide-podium-3 .ranking-score{font-size:17px}
+.oxide-top-three .ranking-score small{font-size:11px;color:#d5c5f7}
+.oxide-ranking-rest .ranking-row{direction:ltr;display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,2fr) 42px;align-items:center;gap:8px;min-height:54px;padding:9px 12px;margin:0 0 9px;background:#242424!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:13px;box-shadow:none!important}
+.oxide-ranking-rest .oxide-ranking-avatar{display:none}
+.oxide-ranking-rest .ranking-score{grid-column:1;grid-row:1;color:#fff!important;font-size:15px;justify-self:start}
+.oxide-ranking-rest .oxide-ranking-identity{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:0;text-align:center}
+.oxide-ranking-rest .ranking-id{color:#c7c7cf!important;font-size:13px;text-align:center}
+.oxide-ranking-rest .oxide-ranking-identity small,.oxide-ranking-rest .oxide-ranking-identity a{display:none}
+.oxide-ranking-rest .ranking-place{grid-column:3;grid-row:1;color:#c5c5cb!important;font-size:18px;text-align:right;justify-self:end}
+.oxide-ranking-rest .ranking-coin-icon{width:19px;height:19px;vertical-align:middle}
+@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:250px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar{width:116px;height:116px;flex-basis:116px}.oxide-top-three .oxide-podium-2,.oxide-top-three .oxide-podium-3{min-height:185px}.oxide-top-three .oxide-ranking-avatar{width:78px;height:78px;flex-basis:78px}.oxide-ranking-rest .ranking-row{grid-template-columns:minmax(65px,1fr) minmax(0,2fr) 36px;padding:8px}.oxide-ranking-rest .ranking-id{font-size:12px}}
+
 </style>
