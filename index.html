@@ -6222,7 +6222,14 @@ input,select,textarea{font-size:16px}
   const coinSrc="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4a9dee3fb2e7d63f6d639e1048bdfdfbdbdf9505/file_00000000233481f4bc72d013007183a5.png";
   const rewards=[5,10,15,20,25,30,75];
   let streakBusy=false;
-  function streakText(ar,en){return currentLanguage==="ar"?ar:en;}
+  function streakText(ar,en){
+ if(currentLanguage==="ar")return ar;
+ if(currentLanguage==="ru"){
+  const m={"أيام متتالية":"дней подряд","تم الاستلام اليوم ✓":"Получено сегодня ✓","استلام المكافأة":"Получить награду","مكافأة اليوم استُلِمت بالفعل. عُد غدًا للحفاظ على السلسلة.":"Награда за сегодня уже получена. Возвращайтесь завтра, чтобы сохранить серию.","أحسنت! اضغط على استلام المكافأة وشاهد الإعلان لتأكيدها: +":"Отлично! Нажмите «Получить награду» и посмотрите рекламу, чтобы подтвердить: +","اضغط على استلام المكافأة وشاهد إعلانًا كاملًا لفتح مكافأة اليوم.":"Нажмите «Получить награду» и досмотрите рекламу до конца, чтобы открыть сегодняшнюю награду.","تعذر تحميل سلسلة الأيام. حاول تحديث الصفحة.":"Не удалось загрузить серию дней. Обновите страницу.","جارٍ تحضير الإعلان...":"Подготовка рекламы...","شاهد الإعلان كاملًا حتى يتم فتح المكافأة...":"Досмотрите рекламу до конца, чтобы открыть награду...","تمت مشاهدة الإعلان، جارٍ تأكيده...":"Реклама просмотрена. Подтверждение..."};
+  return m[ar]||en;
+ }
+ return en;
+}
   function renderStreak(data){
     const grid=document.getElementById("oxideStreakDaysGrid");
     const count=document.getElementById("oxideStreakCount");
@@ -6244,7 +6251,7 @@ input,select,textarea{font-size:16px}
       const active=!claimed&&day===nextDay;
       const card=document.createElement("div");
       card.className="oxide-streak-day"+(done?" claimed":"")+(active?" current":"")+(day===nextDay?" final":"");
-      const label=document.createElement("b");label.textContent="Day "+day;
+      const label=document.createElement("b");label.textContent=(currentLanguage==="ar"?"اليوم ":currentLanguage==="ru"?"День ":"Day ")+day;
       const icon=document.createElement("span");icon.className="oxide-streak-reward-icon";
       const coin=document.createElement("img");coin.src=coinSrc;coin.alt="";coin.loading="lazy";
       const lock=document.createElement("i");
@@ -6628,6 +6635,36 @@ window.selectOxideAnimatedFrame=function(frame){if(typeof oxideLegacySelectAnima
 oxideLoadProfileFrames();
 </script>
 
+
+<script id="oxide-frames-language-patch">
+(function(){
+const W={
+ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصورة",back:"رجوع ↩",title:"مركز التخصيص",wallet:"✦ إطاراتي",tabs:["إطار عادي","إطار متحرك","صورة شخصية","ألوان الاسم"],offers:"العروض المتوفرة حاليًا",published:"إطارات الحساب المنشورة",code:"أدخل كود هدية الإطار",use:"استخدام الكود",available:"الإطارات المتاحة",current:"إطارات الحساب الحالية والجديدة",dragon:"التنين الأزرق",animated:"إطار متحرك",equip:"تجهيز",unequip:"إلغاء التجهيز",new:"تصميم جديد",preparing:"قيد التجهيز",photos:"صور الملف الشخصي",photosDesc:"خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.",colors:"ألوان الاسم",colorsDesc:"قريباً ستتمكن من اختيار لون مميز لاسم حسابك.",soon:"قريباً"},
+en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Animated Frame","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",animated:"Animated frame",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon"},
+ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Анимированная рамка","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",animated:"Анимированная рамка",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро"}
+};
+function w(k){return (W[currentLanguage]||W.en)[k]||W.en[k]||k}
+window.applyOxideFrameShopLanguage=function(){
+const r=document.getElementById("framesPage");if(!r)return;
+const q=(sel,i=0)=>r.querySelectorAll(sel)[i],set=(sel,k,i=0)=>{const n=q(sel,i);if(n)n.textContent=w(k)};
+set(".oxide-frame-back","back");set(".oxide-frame-shop-title h2","title");set(".oxide-frame-wallet","wallet");
+r.querySelectorAll(".oxide-frame-tab span").forEach((n,i)=>n.textContent=(W[currentLanguage]||W.en).tabs[i]);
+set(".oxide-frame-section-heading b","offers",0);set(".oxide-frame-section-heading span","published",0);set(".oxide-frame-section-heading b","available",1);set(".oxide-frame-section-heading span","current",1);
+const inp=q("#oxideFrameGiftCodeInput");if(inp)inp.placeholder=w("code");const gb=q(".oxide-frame-gift-redeem button");if(gb)gb.textContent=w("use");
+const a=q("#oxideFrameAbove"),b=q("#oxideFrameBelow");if(a)a.textContent=w("above");if(b)b.textContent=w("below");
+set("#oxideFramePanel2 .oxide-frame-item.current strong","dragon");set("#oxideFramePanel2 .oxide-frame-item.current small","animated");
+const old=q("#oxideDragonToggle");if(old)old.textContent=w(localStorage.getItem("oxideEquippedAnimatedFrame")==="dragon"?"unequip":"equip");
+const newer=q("#oxideDragonNewToggle");if(newer)newer.textContent=w(localStorage.getItem("oxideEquippedAnimatedFrame")==="oxide"?"unequip":"equip");
+r.querySelectorAll(".oxide-frame-coming-soon strong").forEach(n=>n.textContent=w("new"));r.querySelectorAll(".oxide-frame-coming-soon small").forEach(n=>n.textContent=w("preparing"));
+const panels=r.querySelectorAll(".oxide-frame-soon");if(panels[0]){panels[0].querySelector("h3").textContent=w("photos");panels[0].querySelector("p").textContent=w("photosDesc")}if(panels[1]){panels[1].querySelector("h3").textContent=w("colors");panels[1].querySelector("p").textContent=w("colorsDesc")}
+r.querySelectorAll(".oxide-frame-soon-label").forEach(n=>n.textContent=w("soon"));
+if(typeof oxideRenderProfileFrames==="function")oxideRenderProfileFrames();
+};
+const oldChange=window.changeLanguage;if(typeof oldChange==="function")window.changeLanguage=function(lang,save=true){const v=oldChange.call(this,lang,save);window.applyOxideFrameShopLanguage();return v};
+const oldOpen=window.openOxideFrameShop;if(typeof oldOpen==="function")window.openOxideFrameShop=function(){const v=oldOpen.apply(this,arguments);window.applyOxideFrameShopLanguage();return v};
+document.addEventListener("DOMContentLoaded",()=>window.applyOxideFrameShopLanguage());
+})();
+</script>
 </body>
 </html>
 
