@@ -13,6 +13,7 @@ async function ensure(DB){
 
  await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta REAL NOT NULL,balance_after REAL NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_system_flags (flag TEXT PRIMARY KEY,created_at INTEGER NOT NULL)").run();
+ await DB.prepare("UPDATE oxide_profile_frames SET type=CASE WHEN media_type IN ('image/gif','video/mp4','video/webm') THEN 'featured' ELSE 'normal' END WHERE type='animated' OR (type='featured' AND media_type IN ('image/png','image/jpeg','image/webp'))").run();
  // الإطارات المتحركة المدمجة غير مدعومة ولا تُنشأ تلقائيًا.
 
 }
