@@ -306,6 +306,8 @@ export async function onRequestGet({ request, env }) {
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
         const frame = await env.DB.prepare("SELECT id,ads_required FROM oxide_profile_frames WHERE id=? AND active=1 AND unlock_method='ads'").bind(frameId).first();
         if (!frame) return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
+        const revoked = await env.DB.prepare("SELECT 1 FROM oxide_frame_revocations WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
+        if (revoked) { await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run(); return json({success:false,error:"FRAME_REVOKED"},403); }
         const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         if (owned) { await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run(); return json({success:true,offer:pendingOffer,alreadyOwned:true}); }
         await env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frame_ad_progress(user_uuid,frame_id,completed_ads,updated_at) VALUES(?,?,0,?)").bind(identity.user_uuid,frameId,now).run();
@@ -372,6 +374,8 @@ export async function onRequestPost({ request, env }) {
       const frameId = frameMatch[1];
       const frame = await env.DB.prepare("SELECT id,unlock_method,ads_required FROM oxide_profile_frames WHERE id=? AND active=1").bind(frameId).first();
       if (!frame || frame.unlock_method !== "ads") return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
+      const revoked = await env.DB.prepare("SELECT 1 FROM oxide_frame_revocations WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
+      if (revoked) return json({success:false,error:"FRAME_REVOKED"},403);
       const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
       if (owned) return json({success:false,error:"FRAME_ALREADY_OWNED"},409);
       const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
