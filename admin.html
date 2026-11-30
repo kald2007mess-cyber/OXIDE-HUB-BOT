@@ -818,7 +818,13 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 </div></div>
 <div id="svgFramesPage" class="hidden"><div class="card">
 <button class="back" type="button" onclick="closeSvgFramesPage()">⬅ العودة للوحة التحكم</button>
-<h3>👕 SVG • إدارة الإطارات</h3>
+<h3>👕 تخصيص الملف الشخصي</h3>
+<div id="svgFrameMainTabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px">
+<button type="button" class="svg-frame-tab active" data-main-tab="frames" onclick="setSvgFrameMainTab('frames')">👕 الإطارات</button>
+<button type="button" class="svg-frame-tab" data-main-tab="avatars" onclick="setSvgFrameMainTab('avatars')">🖼️ صور الشخصية</button>
+<button type="button" class="svg-frame-tab" data-main-tab="namecolor" onclick="setSvgFrameMainTab('namecolor')">🎨 لون الاسم · SOON</button>
+</div>
+<div id="svgFrameMainPanelFrames">
 <p class="note">أضف إطارًا عاديًا أو مميزًا، وحدد طريقة فتحه بالنقاط أو بمشاهدة الإعلانات.</p>
 <div class="task-form">
 <h3 id="svgFrameFormTitle">إضافة إطار جديد</h3>
@@ -840,6 +846,18 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <button type="button" data-frame-tab="normal" class="svg-frame-tab" onclick="setSvgFrameAdminTab('normal')">🟦 إطارات عادية</button>
 </div>
 <div id="svgFramesList" class="platform-status">جارٍ تحميل الإطارات...</div>
+</div>
+</div>
+</div>
+<div id="svgFrameMainPanelAvatars" class="card hidden" style="margin-top:12px">
+<h3>🖼️ إدارة صور الشخصية</h3>
+<p class="note">هذا القسم مخصص لإضافة صور شخصية وإدارتها للمستخدمين. واجهة الإدارة ستُربط بعمليات الحفظ والعرض قبل تفعيل رفع الصور.</p>
+</div>
+<div id="svgFrameMainPanelNamecolor" class="card hidden" style="margin-top:12px;text-align:center">
+<div style="font-size:34px;margin-bottom:8px">🎨</div>
+<h3>لون الاسم</h3>
+<p class="note">هذه الميزة قيد التطوير وستتوفر قريبًا.</p>
+<span style="display:inline-block;padding:6px 14px;border-radius:20px;background:rgba(157,113,255,.18);color:#d9c4ff;border:1px solid rgba(157,113,255,.35)">SOON</span>
 </div>
 </div></div>
 <div id="svgFrameInfoPage" class="hidden"><div class="card">
@@ -2178,6 +2196,7 @@ async function grantAchievementToUser(){const id=document.getElementById("achiev
 let svgFramePreviewUrl="";
 const svgFrameApi="/api/admin/frames";
 let svgFrameRows=[];
+function setSvgFrameMainTab(tab){const allowed=["frames","avatars","namecolor"];if(!allowed.includes(tab))tab="frames";document.querySelectorAll("#svgFrameMainTabs [data-main-tab]").forEach(b=>b.classList.toggle("active",b.dataset.mainTab===tab));document.getElementById("svgFrameMainPanelFrames").classList.toggle("hidden",tab!=="frames");document.getElementById("svgFrameMainPanelAvatars").classList.toggle("hidden",tab!=="avatars");document.getElementById("svgFrameMainPanelNamecolor").classList.toggle("hidden",tab!=="namecolor");}
 function openSvgFramesPage(){if(!hasAdminPermission("frames")){alert("ليس لديك صلاحية إدارة الإطارات.");return;}document.getElementById("mainMenu").classList.add("hidden");document.getElementById("svgFramesPage").classList.remove("hidden");loadSvgFrames();}
 function closeSvgFramesPage(){document.getElementById("svgFramesPage").classList.add("hidden");document.getElementById("mainMenu").classList.remove("hidden");}
 function updateSvgFrameFields(){const ads=document.getElementById("svgFrameMethod").value==="ads",featured=document.getElementById("svgFrameType").value==="featured",file=document.getElementById("svgFrameFile");document.getElementById("svgFrameAdsField").classList.toggle("hidden",!ads);document.getElementById("svgFramePointsField").classList.toggle("hidden",ads);file.accept=featured?"image/gif,video/mp4,video/webm":"image/png,image/jpeg,image/webp";document.getElementById("svgFrameFileLabel").textContent=featured?"ملف الإطار المميز المتحرك (GIF / MP4 / WEBM)":"صورة الإطار العادي (PNG / JPG / WEBP)";}
