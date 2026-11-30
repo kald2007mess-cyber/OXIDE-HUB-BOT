@@ -151,9 +151,9 @@ export async function onRequestPost(context){
   if(contentType.includes("application/json")){
    const data=await request.json().catch(()=>({}));
    initData=String(data.initData||"");
-   const auth=await authorizeAdmin(initData,env,"security");
+   const auth=await authorizeAdmin(initData,env,"broadcast");
    if(!auth.ok)return adminAuthResponse(auth);
-   if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+   
    await ensure(env.DB);
    const action=String(data.action||"");
    if(action==="channel_list")return json({success:true,channels:await channelList(env.DB)});
