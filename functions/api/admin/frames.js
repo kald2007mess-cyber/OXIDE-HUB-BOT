@@ -11,7 +11,6 @@ async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_claims (id INTEGER PRIMARY KEY AUTOINCREMENT,code_id INTEGER NOT NULL,user_uuid TEXT NOT NULL,claimed_at INTEGER NOT NULL,UNIQUE(code_id,user_uuid))").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
 
- await DB.prepare("DELETE FROM oxide_profile_frames WHERE LOWER(image_url) LIKE '%.gif%' OR LOWER(image_key) LIKE '%.gif%'").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta REAL NOT NULL,balance_after REAL NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_system_flags (flag TEXT PRIMARY KEY,created_at INTEGER NOT NULL)").run();
  // الإطارات المتحركة المدمجة غير مدعومة ولا تُنشأ تلقائيًا.
