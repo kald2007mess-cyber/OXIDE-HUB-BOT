@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB) return json({ success: false, error: "DATABASE_NOT_CONFIGURED" }, 500);
     const body = await request.json().catch(() => ({}));
-    const auth = await authorizeAdmin(String(body.initData || ""), env, "users");
+    const auth = await authorizeAdmin(String(body.initData || ""), env, "activity_log");
     if (!auth.ok) return adminAuthResponse(auth);
     const page = Math.max(1, Math.floor(Number(body.page) || 1));
     const limit = Math.max(1, Math.min(50, Math.floor(Number(body.limit) || 20)));
