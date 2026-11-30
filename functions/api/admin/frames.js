@@ -9,6 +9,7 @@ async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_codes (id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT NOT NULL UNIQUE,frame_id TEXT NOT NULL,max_uses INTEGER NOT NULL,used_count INTEGER NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_gift_claims (id INTEGER PRIMARY KEY AUTOINCREMENT,code_id INTEGER NOT NULL,user_uuid TEXT NOT NULL,claimed_at INTEGER NOT NULL,UNIQUE(code_id,user_uuid))").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta REAL NOT NULL,balance_after REAL NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  const builtins=[
   ["builtin-dragon-blue","التنين الأزرق","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif","builtin:dragon-blue"],
   ["builtin-oxide-dragon","OXIDE DRAGON","https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif","builtin:oxide-dragon"]
