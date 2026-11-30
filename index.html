@@ -3433,7 +3433,7 @@ function showPage(page){
  document.getElementById("missionsTab").classList.toggle("active",page==="missions");
  document.getElementById("referralTab").classList.toggle("active",referral);document.getElementById("vipTab")?.classList.toggle("active",vip);
  document.getElementById("newsTab").classList.toggle("active",account);
- if(account){if(!userIdLoaded)loadUserId();if(!referralLoaded)loadReferral().then(renderAccountProfile);renderAccountProfile();const lang=document.getElementById("accountLanguage");if(lang)lang.value=currentLanguage;}
+ if(account){if(!userIdLoaded)loadUserId();if(!referralLoaded)loadReferral().then(renderAccountProfile);renderAccountProfile();const lang=document.getElementById("accountLanguage");if(lang)lang.value=currentLanguage;if(typeof oxideLoadProfileFrames==="function")oxideLoadProfileFrames();}
  if(skills){renderOxideSkills();if(window.loadOxideWalletHistory)window.loadOxideWalletHistory();}
  if(rewards){loadRewards();loadIsland()}
  if(page==="missions"){loadMissionStatus();setTimeout(()=>document.querySelectorAll(".oxide-new-task-card").forEach(card=>card.style.display=""),350);const balance=document.getElementById("missionTopBalance");if(balance&&rewardPoints>0)balance.textContent=rewardPoints.toLocaleString();}
