@@ -2432,6 +2432,8 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
  </div>
  <div id="oxideFramePanel1" class="oxide-frame-tab-panel">
   <div class="oxide-frame-section-heading"><b>العروض المتوفرة حاليًا</b><span>إطارات الحساب المنشورة</span></div>
+  <div class="oxide-frame-gift-redeem" style="display:flex;gap:8px;margin:12px 0;padding:10px;border:1px solid rgba(118,151,255,.25);border-radius:13px;background:rgba(23,31,65,.45)"><input id="oxideFrameGiftCodeInput" type="text" maxlength="16" placeholder="أدخل كود هدية الإطار" autocomplete="off" style="flex:1;min-width:0;border:1px solid rgba(130,160,255,.3);border-radius:9px;background:rgba(5,10,30,.65);color:#fff;padding:10px;font-weight:800;text-transform:uppercase"><button type="button" onclick="oxideRedeemFrameGiftCode()" style="border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#246ed5,#694bd0);color:#fff;font-weight:900;white-space:nowrap">استخدام الكود</button></div>
+  <div id="oxideFrameGiftRedeemStatus" class="oxide-frame-shop-footer" role="status"></div>
   <div id="oxideDynamicFramesList" class="oxide-frame-animated-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
   <div id="oxideDynamicFramesStatus" class="oxide-frame-shop-footer" role="status"></div>
   <div class="oxide-frame-shop-footer">🟣🔵 سيتم إضافة إطارات عادية جديدة قريباً.</div>
@@ -6593,6 +6595,13 @@ function oxideRenderProfileFrames(){
   const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);list.append(card);
  }
  const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" نقطة";
+}
+async function oxideRedeemFrameGiftCode(){
+ const input=document.getElementById("oxideFrameGiftCodeInput"),status=document.getElementById("oxideFrameGiftRedeemStatus"),code=String(input?.value||"").trim().toUpperCase();
+ if(!/^OXF-[A-Z0-9]{12}$/.test(code)){if(status)status.textContent="تحقق من كود الهدية وحاول مجددًا.";return;}
+ if(status)status.textContent="جارٍ التحقق من الكود...";
+ try{const response=await fetch("/api/redeem-frame-code",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({code})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"CODE_REDEEM_FAILED");if(input)input.value="";if(status)status.textContent="تم تفعيل الكود! ستجد إشعارًا لاستلام الإطار يدويًا.";if(typeof loadNotifications==="function")await loadNotifications(false);}
+ catch(e){const messages={CODE_NOT_FOUND:"الكود غير صحيح أو غير موجود.",CODE_EXHAUSTED:"انتهت مرات استخدام هذا الكود.",CODE_ALREADY_USED:"لقد استخدمت هذا الكود من قبل.",FRAME_ALREADY_OWNED:"أنت تملك هذا الإطار بالفعل."};if(status)status.textContent=messages[e.message]||("تعذر استخدام الكود: "+e.message);}
 }
 async function oxideFramePost(body){const response=await fetch("/api/profile-frames",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"REQUEST_FAILED");return data;}
 async function oxideEquipProfileFrame(id,unequip){try{await oxideFramePost(unequip?{action:"unequip",id}:{action:"equip",id});await oxideLoadProfileFrames();}catch(e){alert("تعذر تجهيز الإطار: "+e.message);}}
