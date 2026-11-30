@@ -4839,7 +4839,8 @@ function activateMaintenance(message){
 }
 async function initializeOxideHub(){
  try{
-  const response=await fetch("/api/maintenance",{method:"GET",cache:"no-store",credentials:"same-origin"});
+  const initData=window.Telegram?.WebApp?.initData||"";
+  const response=await fetch("/api/maintenance",{method:"GET",headers:initData?{"X-Telegram-Init-Data":initData}:{},cache:"no-store",credentials:"same-origin"});
   const data=await response.json();
   if(response.ok&&data.success&&data.maintenance){activateMaintenance(data.message);window.hideOxideStartupSplash&&window.hideOxideStartupSplash();return}
  }catch(error){console.warn("Maintenance status could not be loaded; continuing with normal site startup.",error)}
