@@ -2156,7 +2156,7 @@ const del=document.createElement("button");del.type="button";del.textContent="ح
 del.onclick=()=>deleteSvgFrame(frame.id);
 const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.style.cssText="width:100%;min-height:40px;background:linear-gradient(135deg,#2385ed,#3154b8);color:#fff;border:1px solid rgba(125,185,255,.28);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";
 edit.onclick=()=>editSvgFrame(frame.id);
-const info=document.createElement("button");info.type="button";info.textContent="معلومات";info.style.cssText="grid-column:1/-1;width:100%;min-height:40px;background:linear-gradient(135deg,#6546c7,#3479d8);color:#fff;border:1px solid rgba(174,157,255,.35);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";info.onclick=()=>openSvgFrameInfo(frame.id);actions.append(del,edit,info);card.append(actions);
+const info=document.createElement("button");info.type="button";info.textContent="معلومات";info.style.cssText="width:100%;min-height:40px;background:linear-gradient(135deg,#6546c7,#3479d8);color:#fff;border:1px solid rgba(174,157,255,.35);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";info.onclick=()=>openSvgFrameInfo(frame.id);const revoke=document.createElement("button");revoke.type="button";revoke.title="سحب الإطار من جميع المستخدمين دون حذفه من المتجر";revoke.setAttribute("aria-label",revoke.title);revoke.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>';revoke.style.cssText="width:100%;min-height:40px;display:grid;place-items:center;background:linear-gradient(135deg,#ef334f,#a90f2d);color:#fff;border:1px solid rgba(255,140,160,.35);border-radius:11px;padding:7px;box-shadow:0 0 13px rgba(239,51,79,.2);";revoke.onclick=()=>revokeSvgFrameOwners(frame.id);actions.append(del,edit,revoke,info);card.append(actions);
 }
 grid.append(card);
 }
@@ -2177,14 +2177,16 @@ async function loadSvgFrameInfo(){
   document.getElementById("svgFrameGiftStatus").textContent="عدد المالكين الحاليين: "+(data.holders?.length||0);
  }catch(e){codes.textContent="تعذر تحميل المعلومات: "+e.message;holders.textContent="";document.getElementById("svgFrameGiftStatus").textContent="تعذر تحميل المعلومات.";}
 }
-async function revokeSvgFrameFromAll(){
- const frame=svgFrameRows.find(x=>x.id===svgFrameInfoId);if(!frame)return;
+async function revokeSvgFrameOwners(id){
+ const frame=svgFrameRows.find(x=>x.id===id);if(!frame)return;
  if(!confirm("تأكيد سحب إطار «"+frame.name+"» من جميع المستخدمين الذين يملكونه؟\n\nسيُزال من حساباتهم ويجب عليهم فتحه من جديد بالإعلانات أو النقاط. سيبقى الإطار في المتجر."))return;
- const button=document.getElementById("svgFrameRevokeAll"),status=document.getElementById("svgFrameGiftStatus");button.disabled=true;status.textContent="جارٍ سحب الإطار من المستخدمين...";
- try{const result=await svgFrameRequest({action:"revoke_owners",id:svgFrameInfoId});status.textContent="تم سحب الإطار من "+Number(result.revoked||0)+" مستخدم. الإطار ما زال متاحًا في المتجر.";await loadSvgFrameInfo();}
- catch(e){status.textContent="تعذر سحب الإطار: "+e.message;}
- finally{button.disabled=false;}
+ const button=id===svgFrameInfoId?document.getElementById("svgFrameRevokeAll"):null,status=document.getElementById("svgFrameGiftStatus");if(button)button.disabled=true;
+ const pageStatus=document.getElementById("svgFrameStatus");if(pageStatus)pageStatus.textContent="جارٍ سحب الإطار من المستخدمين...";if(status)status.textContent="جارٍ سحب الإطار من المستخدمين...";
+ try{const result=await svgFrameRequest({action:"revoke_owners",id});await loadSvgFrames();if(id===svgFrameInfoId)await loadSvgFrameInfo();const message="تم سحب الإطار من "+Number(result.revoked||0)+" مستخدم. الإطار ما زال متاحًا في المتجر.";if(pageStatus)pageStatus.textContent=message;if(status)status.textContent=message;}
+ catch(e){if(pageStatus)pageStatus.textContent="تعذر سحب الإطار: "+e.message;if(status)status.textContent="تعذر سحب الإطار: "+e.message;}
+ finally{if(button)button.disabled=false;}
 }
+async function revokeSvgFrameFromAll(){return revokeSvgFrameOwners(svgFrameInfoId);}
 async function createSvgFrameGiftCode(){
  const maxUses=Number(document.getElementById("svgFrameGiftMaxUses").value);if(!Number.isSafeInteger(maxUses)||maxUses<1||maxUses>1000000){alert("أدخل عدد استخدامات بين 1 و1,000,000.");return;}
  const button=document.getElementById("svgFrameGiftCreate"),status=document.getElementById("svgFrameGiftStatus");button.disabled=true;status.textContent="جارٍ إنشاء الكود...";
