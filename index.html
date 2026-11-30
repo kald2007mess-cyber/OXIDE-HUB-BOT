@@ -2213,6 +2213,27 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 @media(prefers-reduced-motion:reduce){body.oxide-frame-mode .oxide-frame-tab.active{animation:none!important}}
 </style>
+
+<style id="oxide-frame-preview-centered-name">
+/* Clean centered profile preview: no layer-position controls. */
+#framesPage .oxide-frame-preview-layout{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;
+}
+#framesPage .oxide-frame-layer-options{display:none!important}
+#framesPage .oxide-frame-preview-avatar{
+ width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0 auto!important;
+}
+#framesPage .oxide-frame-preview-avatar img{
+ left:-10%!important;top:-10%!important;width:120%!important;height:120%!important;
+ object-fit:cover!important;object-position:center!important;
+}
+#framesPage #oxideFramePreviewUsername{
+ display:block!important;width:100%!important;margin:4px auto 0!important;
+ color:#fff!important;font-size:19px!important;font-weight:900!important;line-height:1.35!important;
+ text-align:center!important;overflow-wrap:anywhere!important;text-shadow:0 0 10px rgba(105,153,255,.42)!important;
+}
+#framesPage .oxide-frame-profile-preview{gap:7px!important;padding:16px 12px 14px!important;text-align:center!important}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
