@@ -138,6 +138,22 @@ export async function onRequestPost({ request, env }) {
       String(message.chat.type) === "private" &&
       String(message.chat.id) === String(env.TELEGRAM_ADMIN_ID);
 
+    // Private SKIMI workspace. Keep the existing OXIDE HUB menu button and flows unchanged.
+    if (isOwnerPrivateChat && /^\/SKIMI(?:@\w+)?$/i.test(messageText)) {
+      const skimiUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skimi.html";
+      await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+        chat_id: message.chat.id,
+        text: "🧩 SKIMI — مساحة التطوير الخاصة\nهذه الصفحة مخصصة لحساب المالك فقط.",
+        reply_markup: {
+          inline_keyboard: [[{
+            text: "فتح SKIMI 🧩",
+            web_app: { url: skimiUrl }
+          }]]
+        }
+      });
+      return json({ ok: true });
+    }
+
     // Owner-only channel publishing wizard: /post, then send a photo/video with caption.
     if (isOwnerPrivateChat && (/^\/post(?:@\\w+)?$/.test(messageText) || messageText === "ارسل منشور" || messageText === "أرسل منشور")) {
       if (!env.DB) {
