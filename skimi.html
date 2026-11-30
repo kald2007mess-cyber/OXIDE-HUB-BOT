@@ -1,62 +1,37 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090b18">
-  <title>SKIMI • OXIDE HUB</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root{color-scheme:dark;--bg:#090b18;--panel:#11152b;--line:#292e55;--blue:#42a5ff;--purple:#9b65ff;--muted:#9aa4c7}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#20265a 0,transparent 45%),radial-gradient(ellipse at 100% 15%,#321b58 0,transparent 38%),var(--bg);color:#f7f8ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    .wrap{width:min(900px,100%);margin:auto;padding:28px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-    .brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--blue)}.tag{border:1px solid #58458e;background:#211b3b;color:#d9c7ff;border-radius:99px;padding:7px 12px;font-size:11px;letter-spacing:1px}
-    .hero{padding:28px 24px;border:1px solid #343765;border-radius:24px;background:linear-gradient(120deg,#171d3d,#17132e 70%);box-shadow:0 18px 60px #0005;position:relative;overflow:hidden}
-    .hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-90px;background:#7451ff35;filter:blur(4px)}
-    .eyebrow{color:#8fcaff;font-size:11px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(32px,7vw,48px);margin:10px 0 8px;letter-spacing:1px}.hero h1 b{background:linear-gradient(90deg,var(--blue),#c28aff);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .hero p{margin:0;color:#b8c0df;line-height:1.7;max-width:560px}.status{display:inline-flex;align-items:center;gap:8px;margin-top:20px;border:1px solid #315b68;background:#102c36;color:#a4f1e4;border-radius:99px;padding:8px 12px;font-size:12px}
-    .dot{width:7px;height:7px;background:#42dfb2;border-radius:50%;box-shadow:0 0 12px #42dfb2}
-    .section{margin:28px 0 14px;color:#c8cbea;font-size:13px;letter-spacing:1.5px;font-weight:800}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.tile{border:1px solid var(--line);border-radius:18px;padding:19px;background:linear-gradient(145deg,#151a34,#101326);min-height:135px}
-    .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#244a80,#56358b);font-size:19px;margin-bottom:13px}
-    .tile h3{margin:0 0 7px;font-size:15px}.tile p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
-    .foot{text-align:center;color:#727b9e;font-size:11px;margin-top:28px}
-    #gate{max-width:520px;margin:12vh auto;text-align:center;padding:26px;border:1px solid var(--line);border-radius:20px;background:#11152b}
-    #gate h2{margin-top:0}#gate p{color:#aeb6d4;line-height:1.6}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OXIDE HUB</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;min-height:100%;background:#090b18;color:#fff;font-family:Tahoma,Arial,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
+p{color:#b8c0df;line-height:1.7}
+</style>
 </head>
 <body>
-  <main class="wrap" id="app" hidden>
-    <header class="top"><div class="brand">OXIDE <span>HUB</span> / SKIMI</div><div class="tag">OWNER SPACE</div></header>
-    <section class="hero">
-      <div class="eyebrow">PRIVATE DEVELOPMENT AREA</div>
-      <h1>Welcome to <b>SKIMI</b></h1>
-      <p>مساحة خاصة لتجربة وتطوير الإضافات الجديدة بشكل مستقل، مع الحفاظ على وظائف OXIDE HUB الحالية.</p>
-      <div class="status"><i class="dot"></i> Owner authenticated</div>
-    </section>
-    <div class="section">WORKSPACE OVERVIEW</div>
-    <section class="grid">
-      <article class="tile"><div class="ico">🧩</div><h3>Modules</h3><p>مكان مخصص لتنظيم الإضافات الجديدة.</p></article>
-      <article class="tile"><div class="ico">🛠️</div><h3>Development</h3><p>تجربة الميزات الجديدة قبل ربطها بالبوت الأساسي.</p></article>
-      <article class="tile"><div class="ico">🛡️</div><h3>Private Access</h3><p>التحقق من هوية حساب تيليجرام يتم من الخادم.</p></article>
-    </section>
-    <div class="foot">SKIMI • A private workspace for OXIDE HUB</div>
-  </main>
-  <section id="gate"><h2>🔐 SKIMI</h2><p id="message">جارٍ التحقق من صلاحية الدخول…</p></section>
-  <script>
-    (async()=>{
-      const gate=document.getElementById("gate"), app=document.getElementById("app"), msg=document.getElementById("message");
-      const tg=window.Telegram&&window.Telegram.WebApp;
-      if(!tg||!tg.initData){msg.textContent="افتح هذه الصفحة من الزر المرسل إليك داخل محادثة البوت الخاصة.";return;}
-      try{
-        tg.ready();tg.expand();
-        const response=await fetch("/api/skimi-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
-        if(!response.ok)throw new Error("denied");
-        const result=await response.json();
-        if(!result.authorized)throw new Error("denied");
-        gate.hidden=true;app.hidden=false;
-      }catch(e){msg.textContent="غير مصرح بالدخول. هذه المساحة متاحة لحساب المالك فقط.";}
-    })();
-  </script>
+<main>
+<h2>جارٍ فتح الصفحة الرئيسية…</h2>
+<p id="status">التحقق من حساب المالك</p>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ try{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(!tg||!tg.initData)throw new Error("unauthorized");
+  tg.ready();tg.expand();
+  const response=await fetch("/api/skimi-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+  const result=await response.json();
+  if(!response.ok||!result.authorized)throw new Error("unauthorized");
+  location.replace("/index.html");
+ }catch(e){
+  status.textContent="الدخول متاح لحساب المالك فقط. افتح الصفحة من أمر /SKIMI في محادثة البوت الخاصة.";
+ }
+})();
+</script>
 </body>
 </html>
