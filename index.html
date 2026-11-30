@@ -3202,11 +3202,11 @@ async function claimNotification(id,button,equipFrame=false){
  if(button.disabled)return;button.disabled=true;const original=button.textContent;button.textContent=ox("claiming");
  try{
   const notice=oxideNotifications.find(n=>Number(n.id)===Number(id));
-  let frameAwarded=Boolean(notice?.claimed_at&&notice?.type==="frame_gift");
+  let frameAwarded=Boolean(notice?.claimed_at&&notice?.type==="frame_gift"),resultData={};
   if(!frameAwarded){
    const response=await fetch("/api/notifications",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"claim",id})});
-   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"CLAIM_FAILED");
-   frameAwarded=Boolean(data.frameAwarded);
+   resultData=await response.json();if(!response.ok||!resultData.success)throw new Error(resultData.error||"CLAIM_FAILED");
+   frameAwarded=Boolean(resultData.frameAwarded);
   }
   if(notice?.type==="frame_gift"||frameAwarded){
    if(equipFrame){
@@ -3218,8 +3218,8 @@ async function claimNotification(id,button,equipFrame=false){
    }else{await loadNotifications(true);alert(currentLanguage==="ru"?"Рамка добавлена в вашу коллекцию.":currentLanguage==="en"?"The frame was added to your collection.":"تمت إضافة الإطار إلى مجموعتك!");}
    return;
   }
-  if(Number.isFinite(Number(data?.balance))){const balanceText=Number(data.balance).toLocaleString();["missionsBalance","accountBalanceValue","pointsBalance","referralShardBalance","missionTopBalance","tapBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balanceText;});}
-  await loadNotifications(true);alert(ox("claimSuccess",{n:Number(data?.pointsAwarded||0)}));
+  if(Number.isFinite(Number(resultData?.balance))){const balanceText=Number(resultData.balance).toLocaleString();["missionsBalance","accountBalanceValue","pointsBalance","referralShardBalance","missionTopBalance","tapBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balanceText;});}
+  await loadNotifications(true);alert(ox("claimSuccess",{n:Number(resultData?.pointsAwarded||0)}));
  }catch(error){button.disabled=false;button.textContent=original;alert(error.message==="ALREADY_CLAIMED_OR_NOT_FOUND"?ox("claimExists"):error.message==="EQUIP_FAILED"?"تعذر تجهيز الإطار. حاول من واجهة الإطارات.":ox("claimFailed"));}
 }
 
