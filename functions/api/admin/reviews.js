@@ -513,7 +513,7 @@ async function reviewRedemption(DB, id, decision) {
 }
 
 async function getProofResponse(env, initData, submissionId) {
-  const auth = await authorizeAdmin(initData, env, "tasks");
+  const auth = await authorizeAdmin(initData, env, "reviews");
   if (!auth.ok) return adminAuthResponse(auth);
 
   const row = await env.DB.prepare(`
@@ -567,7 +567,7 @@ export async function onRequestPost({ request, env }) {
       return await getProofResponse(env, String(body.initData || ""), submissionId);
     }
 
-    const auth = await authorizeAdmin(String(body.initData || ""), env, "tasks");
+    const auth = await authorizeAdmin(String(body.initData || ""), env, "reviews");
     if (!auth.ok) return adminAuthResponse(auth);
     await ensureMissionSubmissionsTable(env.DB);
     await ensurePointLedger(env.DB);
