@@ -3172,9 +3172,9 @@ async function loadNotifications(openPanel=false){
    const body=document.createElement("div");body.className="notification-body";body.textContent=String(n.body||"");
    const meta=document.createElement("div");meta.className="notification-meta";meta.textContent=new Date(Number(n.created_at||0)*1000).toLocaleString();
    card.append(title,body,meta);
-   if((n.type==="reward"||n.type==="redeem_code")&&Number(n.reward_points)>0){
+   if(n.type==="frame_gift"||((n.type==="reward"||n.type==="redeem_code")&&Number(n.reward_points)>0)){
     const button=document.createElement("button");button.className="notification-claim";
-    button.textContent=n.claimed_at?(currentLanguage==="ru"?"Получено ✓":currentLanguage==="en"?"Claimed ✓":"تم الاستلام ✓"):"🎁 "+(currentLanguage==="ru"?"Получить ":currentLanguage==="en"?"Claim ":"استلام ")+Number(n.reward_points).toLocaleString()+(currentLanguage==="ru"?" очков":currentLanguage==="en"?" points":" عملة");
+    button.textContent=n.claimed_at?(currentLanguage==="ru"?"Получено ✓":currentLanguage==="en"?"Claimed ✓":"تم الاستلام ✓"):n.type==="frame_gift"?"🎁 استلام الإطار":"🎁 "+(currentLanguage==="ru"?"Получить ":currentLanguage==="en"?"Claim ":"استلام ")+Number(n.reward_points).toLocaleString()+(currentLanguage==="ru"?" очков":currentLanguage==="en"?" points":" عملة");
     button.disabled=Boolean(n.claimed_at);if(!n.claimed_at)button.addEventListener("click",()=>claimNotification(Number(n.id),button));
     card.appendChild(button);
    }
@@ -3204,6 +3204,7 @@ async function claimNotification(id,button){
   const response=await fetch("/api/notifications",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"claim",id})});
   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"CLAIM_FAILED");
   button.textContent=ox("claimed");
+  if(data.frameAwarded){button.textContent="تم استلام الإطار ✓";await loadNotifications(true);alert("تمت إضافة الإطار إلى حسابك بنجاح!");return;}
   if(Number.isFinite(Number(data.balance))){const balanceText=Number(data.balance).toLocaleString();["missionsBalance","accountBalanceValue","pointsBalance","referralShardBalance","missionTopBalance","tapBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balanceText;});}
   await loadNotifications(true);
   alert(ox("claimSuccess",{n:Number(data.pointsAwarded||0)}));
