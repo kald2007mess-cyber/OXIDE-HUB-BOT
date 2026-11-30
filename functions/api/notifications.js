@@ -16,6 +16,7 @@ async function ensureTable(DB) {
     )
   `).run();
   await DB.prepare(`CREATE INDEX IF NOT EXISTS idx_oxide_notifications_user ON oxide_notifications(user_id, created_at DESC)`).run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
   try { await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run(); } catch (error) { if (!/duplicate column/i.test(String(error?.message || ""))) throw error; }
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS point_ledger (
@@ -89,7 +90,7 @@ export async function onRequestPost({ request, env }) {
     if (body.action === "claim") {
       const id = Number(body.id);
       if (!Number.isSafeInteger(id) || id < 1) return json({ success:false, error:"INVALID_NOTIFICATION" },400);
-      const gift = await env.DB.prepare("SELECT frame_id FROM oxide_notifications WHERE id=? AND user_id=? AND type='frame_gift' AND claimed_at IS NULL").bind(id,userId).first();
+      const gift = await env.DB.prepare("SELECT n.frame_id FROM oxide_notifications n WHERE n.id=? AND n.user_id=? AND n.type='frame_gift' AND n.claimed_at IS NULL AND NOT EXISTS(SELECT 1 FROM oxide_frame_revocations r WHERE r.user_uuid=n.user_id AND r.frame_id=n.frame_id AND r.revoked_at>=n.created_at*1000)").bind(id,userId).first();
       if (gift) {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frames (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
         const token = crypto.randomUUID(), now = Math.floor(Date.now()/1000);
