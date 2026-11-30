@@ -2062,6 +2062,77 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  #oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{min-height:254px!important}
 }
 </style>
+<style id="oxide-frame-layout-refine-v2">
+/* Balanced spacing and matching frame cards in both sections */
+#oxideFramePanel2 .oxide-frame-animated-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:1fr!important;align-items:stretch!important;gap:12px!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;
+ min-height:270px!important;height:100%!important;
+ padding:15px 10px 12px!important;margin:0!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;gap:0!important;overflow:visible!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+ position:relative!important;width:116px!important;height:116px!important;
+ min-width:116px!important;min-height:116px!important;flex:0 0 116px!important;
+ margin:0 auto 12px!important;display:grid!important;place-items:center!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar img{
+ position:absolute!important;inset:-8px!important;width:calc(100% + 16px)!important;
+ height:calc(100% + 16px)!important;max-width:none!important;max-height:none!important;
+ object-fit:contain!important;object-position:center!important;display:block!important;
+ transform:none!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual svg{
+ width:100%!important;height:100%!important;max-width:100%!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item strong{
+ box-sizing:border-box!important;min-height:24px!important;margin:0 0 5px!important;
+ padding:0 2px!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;line-height:1.45!important;
+ font-size:12px!important;overflow-wrap:anywhere!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item small{
+ box-sizing:border-box!important;min-height:30px!important;margin:0!important;
+ padding:0 2px!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;line-height:1.5!important;
+ font-size:10px!important;overflow-wrap:anywhere!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button,
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions{
+ box-sizing:border-box!important;width:100%!important;margin-top:auto!important;
+ padding-top:9px!important;flex:0 0 auto!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions button,
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button{
+ box-sizing:border-box!important;width:100%!important;min-height:40px!important;
+ margin:0!important;padding:9px 5px!important;line-height:1.35!important;
+ white-space:normal!important;
+}
+#oxideFramePanel2 .oxide-frame-section-heading{
+ gap:8px!important;align-items:flex-end!important;flex-wrap:wrap!important;
+ margin:22px 2px 12px!important;
+}
+#oxideFramePanel2 .oxide-frame-section-heading b{line-height:1.5!important}
+#oxideFramePanel2 .oxide-frame-section-heading span{
+ max-width:52%;text-align:left!important;line-height:1.5!important;
+}
+@media(max-width:380px){
+ #oxideFramePanel2 .oxide-frame-animated-grid{gap:9px!important}
+ #oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+  min-height:258px!important;padding:13px 8px 10px!important;
+ }
+ #oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
+ #oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+  width:106px!important;height:106px!important;min-width:106px!important;
+  min-height:106px!important;flex-basis:106px!important;
+ }
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
