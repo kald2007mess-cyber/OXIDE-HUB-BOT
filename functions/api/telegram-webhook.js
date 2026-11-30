@@ -138,6 +138,30 @@ export async function onRequestPost({ request, env }) {
       String(message.chat.type) === "private" &&
       String(message.chat.id) === String(env.TELEGRAM_ADMIN_ID);
 
+    // When maintenance is enabled in the admin panel, pause bot replies for everyone
+    // except the owner's private chat. The existing site maintenance switch controls this.
+    if (!isOwnerPrivateChat && env.DB) {
+      try {
+        const maintenanceRows = await env.DB.prepare(
+          "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (?, ?)"
+        ).bind("maintenance_enabled", "maintenance_message").all();
+        const maintenanceSettings = Object.fromEntries(
+          (maintenanceRows.results || []).map(row => [row.setting_key, row.setting_value])
+        );
+        if (maintenanceSettings.maintenance_enabled === "1") {
+          const maintenanceMessage = String(maintenanceSettings.maintenance_message || "نعتذر عن الإزعاج، البوت تحت الصيانة حالياً. سنعود قريباً.");
+          await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+            chat_id: message.chat.id,
+            text: "🛠️ البوت تحت الصيانة مؤقتًا.\n\n" + maintenanceMessage
+          });
+          return json({ ok: true, maintenance: true });
+        }
+      } catch (maintenanceError) {
+        // A missing settings table or temporary database issue must not break normal bot handling.
+        console.error("[OXIDE_BOT_MAINTENANCE_CHECK]", maintenanceError?.message || maintenanceError);
+      }
+    }
+
     // Private SKIMI workspace. Keep the existing OXIDE HUB menu button and flows unchanged.
     if (isOwnerPrivateChat && /^\/SKIMI(?:@\w+)?$/i.test(messageText)) {
       const skimiUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skimi.html";
