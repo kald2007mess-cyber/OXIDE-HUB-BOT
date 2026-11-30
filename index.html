@@ -1193,7 +1193,7 @@ button,a,input,select,textarea{max-width:100%;touch-action:manipulation}
 .oxide-leaderboard-back{width:42px;height:42px;border-radius:12px;border:1px solid rgba(188,145,255,.45);background:rgba(40,25,67,.85);color:#e8d7ff;font-size:30px;line-height:1;cursor:pointer}
 .oxide-leaderboard-eyebrow{font-size:10px;letter-spacing:2px;color:#ad83e9;font-weight:800}
 .oxide-leaderboard-header h2{margin:3px 0 0;color:#f0e6ff;font-size:23px}
-.oxide-leaderboard-tabs{max-width:520px;margin:0 auto 16px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.oxide-leaderboard-tabs{max-width:520px;margin:0 auto 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .oxide-leaderboard-tabs button{min-height:48px;border:1px solid rgba(164,120,221,.3);border-radius:12px;background:rgba(31,22,48,.9);color:#bca8d7;font-size:12px;font-weight:800;padding:8px 5px;cursor:pointer}
 .oxide-leaderboard-tabs button.active{background:linear-gradient(135deg,#7541b7,#43236f);border-color:#bd91ff;color:white;box-shadow:0 6px 20px rgba(117,65,183,.22)}
 .oxide-leaderboard-content{max-width:520px;margin:0 auto;padding:14px;border:1px solid rgba(164,120,221,.3);border-radius:16px;background:linear-gradient(150deg,rgba(35,24,55,.98),rgba(13,10,24,.99));box-shadow:0 12px 35px rgba(0,0,0,.28)}
@@ -2636,6 +2636,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <div class="oxide-leaderboard-tabs" role="tablist" aria-label="نوع الترتيب">
     <button type="button" class="active" id="oxideCoinsTab" role="tab" aria-selected="true" onclick="showOxideLeaderboardTab('points')"><svg class="oxide-lb-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.7-1-3-1-1.8 0-3 .9-3 2.2 0 3.4 6 1.2 6 4.5 0 1.3-1.2 2.3-3.2 2.3-1.3 0-2.5-.4-3.3-1.2M12 5.5v13"/></svg> حسب العملات</button>
     <button type="button" id="oxideReferralsTab" role="tab" aria-selected="false" onclick="showOxideLeaderboardTab('referrals')"><svg class="oxide-lb-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a3 3 0 0 1 0 5.8M17 13.5a4 4 0 0 1 3.5 4V19"/></svg> الدعوات</button>
+    <button type="button" id="oxideAdsTab" role="tab" aria-selected="false" onclick="showOxideLeaderboardTab('ads')"><svg class="oxide-lb-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 18v3M9 2l-2 3M15 2l2 3"/></svg> الإعلانات</button>
   </div>
   <div class="oxide-leaderboard-content">
     <div class="oxide-leaderboard-caption" id="oxideLeaderboardCaption"><svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg><span>أفضل 10 في العملات</span></div>
@@ -2657,7 +2658,7 @@ const stages=document.getElementById("stages"),statusBox=document.getElementById
 let progress=0,busy=false,lastProgress=null,currentLanguage="ru",activePopup=null,rewardPoints=0,rewardOffers=[{id:1,name:"55 COINS",points:1500},{id:2,name:"145 COINS",points:3500},{id:3,name:"PREMIUM",points:3000},{id:4,name:"25 BP COINS",points:3500}],redeeming=false;
 let islandAds=[],islandCompleted=0,islandRemaining=0,islandCycleEndsAt=0,islandBusy=false,islandTimerInterval=null,platformAdProgress={beta:0,android:0,ios:0,beta_pc:0},platformGoAccess=false,platformPaidUnlocks={beta:false,android:false,ios:false,beta_pc:false},platformPurchaseBusy=false;let platformVisibility={android:true,ios:true,beta:true,beta_pc:true};
 let userDisplayId="",userIdLoaded=false,referralLinkValue="",referralLoaded=false,telegramProfileData=null;
-let oxidePointsRanking=[],oxideReferralsRanking=[],oxideCurrentRanks={points:null,referrals:null},oxideLeaderboardMetric="points";
+let oxidePointsRanking=[],oxideReferralsRanking=[],oxideAdsRanking=[],oxideCurrentRanks={points:null,referrals:null,ads:null},oxideLeaderboardMetric="points";
 const LOCK_KEY="oxide_active_ad_session";
 const rewardImages={1:"https://kald2007mess-cyber-github-io.pages.dev/oxide_55_coins.png",2:"https://kald2007mess-cyber-github-io.pages.dev/oxide_145_coins.png",3:"https://kald2007mess-cyber-github-io.pages.dev/oxide_premium.png",4:"https://kald2007mess-cyber-github-io.pages.dev/oxide_25_bp_coins.png"};
 let lastSupportMessageId=0,supportSending=false,supportPollingStarted=false;
@@ -3876,21 +3877,30 @@ function closeOxideLeaderboard(){
  showPage(oxideLeaderboardReturnPage||"home");
 }
 function showOxideLeaderboardTab(metric){
- oxideLeaderboardMetric=metric==="referrals"?"referrals":"points";
- const coins=oxideLeaderboardMetric==="points";
+ oxideLeaderboardMetric=["referrals","ads"].includes(metric)?metric:"points";
+ const coins=oxideLeaderboardMetric==="points",referrals=oxideLeaderboardMetric==="referrals",ads=oxideLeaderboardMetric==="ads";
  document.getElementById("oxideCoinsTab")?.classList.toggle("active",coins);
- document.getElementById("oxideReferralsTab")?.classList.toggle("active",!coins);
+ document.getElementById("oxideReferralsTab")?.classList.toggle("active",referrals);
+ document.getElementById("oxideAdsTab")?.classList.toggle("active",ads);
  document.getElementById("oxideCoinsTab")?.setAttribute("aria-selected",String(coins));
- document.getElementById("oxideReferralsTab")?.setAttribute("aria-selected",String(!coins));
+ document.getElementById("oxideReferralsTab")?.setAttribute("aria-selected",String(referrals));
+ document.getElementById("oxideAdsTab")?.setAttribute("aria-selected",String(ads));
  const caption=document.getElementById("oxideLeaderboardCaption");
- if(caption){const icon=coins?'<svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg>':'<svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a3 3 0 0 1 0 5.8M17 13.5a4 4 0 0 1 3.5 4V19"/></svg>';caption.innerHTML=icon+"<span>"+(coins?"أفضل 10 في العملات":"أفضل 10 في الدعوات")+"</span>";}
- renderRanking("oxideLeaderboardList",coins?oxidePointsRanking:oxideReferralsRanking,coins?"points":"referrals");
- renderOxideCurrentRank(coins?"points":"referrals");
+ const icons={
+  points:'<svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v5m-4 3h8m-7-3h6"/></svg>',
+  referrals:'<svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 5.5a3 3 0 0 1 0 5.8M17 13.5a4 4 0 0 1 3.5 4V19"/></svg>',
+  ads:'<svg class="oxide-lb-caption-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 18v3M9 2l-2 3M15 2l2 3"/></svg>'
+ };
+ const titles={points:"أفضل 10 في العملات",referrals:"أفضل 10 في الدعوات",ads:"أفضل 10 في الإعلانات"};
+ if(caption)caption.innerHTML=icons[oxideLeaderboardMetric]+"<span>"+titles[oxideLeaderboardMetric]+"</span>";
+ const ranking=coins?oxidePointsRanking:(referrals?oxideReferralsRanking:oxideAdsRanking);
+ renderRanking("oxideLeaderboardList",ranking,oxideLeaderboardMetric);
+ renderOxideCurrentRank(oxideLeaderboardMetric);
 }
 
 function renderOxideCurrentRank(metric){
  const box=document.getElementById("oxideCurrentRank");if(!box)return;
- const isCoins=metric==="points",rankData=oxideCurrentRanks[metric],value=Number(rankData?.value??0),rank=Number(rankData?.rank)||0;
+ const isCoins=metric==="points",isAds=metric==="ads",rankData=oxideCurrentRanks[metric],value=Number(rankData?.value??0),rank=Number(rankData?.rank)||0;
  const tgUser=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;
  const profile=telegramProfileData||{};
  const fullName=[profile.firstName||tgUser?.first_name,profile.lastName||tgUser?.last_name].filter(Boolean).join(" ");
@@ -3899,7 +3909,7 @@ function renderOxideCurrentRank(metric){
  const photoUrl=profile.photoUrl||tgUser?.photo_url||"/api/avatar";
  const telegramUrl=profile.telegramUrl||(username?"https://t.me/"+encodeURIComponent(username):"");
  const label=currentLanguage==="en"?"Your current rank":currentLanguage==="ru"?"Ваш текущий рейтинг":"ترتيبك الحالي";
- const rankText=rank>0?"#"+rank:(isCoins?"—":(currentLanguage==="en"?"No invitations yet":currentLanguage==="ru"?"Нет приглашений":"لا توجد دعوات بعد"));
+ const rankText=rank>0?"#"+rank:((isCoins||isAds)?"—":(currentLanguage==="en"?"No invitations yet":currentLanguage==="ru"?"Нет приглашений":"لا توجد دعوات بعد"));
  const scoreText=value.toLocaleString()+(isCoins?"":(currentLanguage==="en"?" invites":currentLanguage==="ru"?" приглашений":" دعوة"));
  box.replaceChildren();
  box.className="ranking-row oxide-ranking-profile oxide-current-rank-row";
@@ -3912,10 +3922,10 @@ function renderOxideCurrentRank(metric){
  if(username){const user=document.createElement("small");user.textContent="@"+username;identity.appendChild(user);}
  if(telegramUrl){const link=document.createElement("a");link.href=telegramUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Telegram";identity.appendChild(link);}
  const score=document.createElement("span");score.className="ranking-score";score.append(document.createTextNode(value.toLocaleString()));
- if(isCoins){const coin=document.createElement("img");coin.className="ranking-coin-icon";coin.src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/310dd0f2a34b8406cb9733bcfec4afc2f94dcd4a/file_00000000233481f4bc72d013007183a5.png";coin.alt="عملة OXIDE";coin.width=35;coin.height=35;score.appendChild(coin);}
+ if(isCoins){const coin=document.createElement("img");coin.className="ranking-coin-icon";coin.src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/310dd0f2a34b8406cb9733bcfec4afc2f94dcd4a/file_00000000233481f4bc72d013007183a5.png";coin.alt="عملة OXIDE";coin.width=35;coin.height=35;score.appendChild(coin);}else{const suffix=document.createElement("small");suffix.textContent=isAds?(currentLanguage==="en"?" ads":currentLanguage==="ru"?" реклам":" إعلان"):(currentLanguage==="en"?" invites":currentLanguage==="ru"?" приглашений":" دعوة");score.appendChild(suffix);}
  box.append(place,avatar,identity,score);
 }
-function renderRanking(targetId,items,metric){const target=document.getElementById(targetId);target.innerHTML="";if(!Array.isArray(items)||!items.length){const row=document.createElement("div");row.className="ranking-row";row.style.display="block";row.style.textAlign="center";row.textContent=ox("noRanking");target.appendChild(row);return}items.slice(0,10).forEach((item,index)=>{const row=document.createElement("div");row.className="ranking-row oxide-ranking-profile";const place=document.createElement("span");place.className="ranking-place";place.textContent="#"+(index+1);const avatar=document.createElement("img");avatar.className="oxide-ranking-avatar";avatar.alt="";if(item.photoUrl)avatar.src=item.photoUrl;avatar.onerror=()=>{avatar.style.visibility="hidden"};const identity=document.createElement("span");identity.className="oxide-ranking-identity";const id=document.createElement("strong");id.className="ranking-id";id.textContent=item.displayId||safeRankingId(item);identity.appendChild(id);if(item.username){const username=document.createElement("small");username.textContent="@"+item.username;identity.appendChild(username)}if(item.telegramUrl){const link=document.createElement("a");link.href=item.telegramUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Telegram";identity.appendChild(link)}const score=document.createElement("span");score.className="ranking-score";score.append(document.createTextNode(Number(item[metric]||0).toLocaleString()));if(metric==="points"){const coin=document.createElement("img");coin.className="ranking-coin-icon";coin.src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/310dd0f2a34b8406cb9733bcfec4afc2f94dcd4a/file_00000000233481f4bc72d013007183a5.png";coin.alt="عملة OXIDE";coin.width=35;coin.height=35;score.appendChild(coin)}row.append(place,avatar,identity,score);target.appendChild(row)})}
+function renderRanking(targetId,items,metric){const target=document.getElementById(targetId);target.innerHTML="";if(!Array.isArray(items)||!items.length){const row=document.createElement("div");row.className="ranking-row";row.style.display="block";row.style.textAlign="center";row.textContent=ox("noRanking");target.appendChild(row);return}items.slice(0,10).forEach((item,index)=>{const row=document.createElement("div");row.className="ranking-row oxide-ranking-profile";const place=document.createElement("span");place.className="ranking-place";place.textContent="#"+(index+1);const avatar=document.createElement("img");avatar.className="oxide-ranking-avatar";avatar.alt="";if(item.photoUrl)avatar.src=item.photoUrl;avatar.onerror=()=>{avatar.style.visibility="hidden"};const identity=document.createElement("span");identity.className="oxide-ranking-identity";const id=document.createElement("strong");id.className="ranking-id";id.textContent=item.displayId||safeRankingId(item);identity.appendChild(id);if(item.username){const username=document.createElement("small");username.textContent="@"+item.username;identity.appendChild(username)}if(item.telegramUrl){const link=document.createElement("a");link.href=item.telegramUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Telegram";identity.appendChild(link)}const score=document.createElement("span");score.className="ranking-score";score.append(document.createTextNode(Number(item[metric]||0).toLocaleString()));if(metric==="points"){const coin=document.createElement("img");coin.className="ranking-coin-icon";coin.src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/310dd0f2a34b8406cb9733bcfec4afc2f94dcd4a/file_00000000233481f4bc72d013007183a5.png";coin.alt="عملة OXIDE";coin.width=35;coin.height=35;score.appendChild(coin)}else{const suffix=document.createElement("small");suffix.textContent=metric==="ads"?(currentLanguage==="en"?" ads":currentLanguage==="ru"?" реклам":" إعلان"):(currentLanguage==="en"?" invites":currentLanguage==="ru"?" приглашений":" دعوة");score.appendChild(suffix)}row.append(place,avatar,identity,score);target.appendChild(row)})}
 // Referral registration is exclusively handled by the Telegram deep-link flow.
 
 const OXIDE_REFERRAL_MILESTONES=[{id:5,target:5,reward:100},{id:10,target:10,reward:200},{id:20,target:20,reward:500}];
@@ -4004,7 +4014,8 @@ function renderReferralHistory(items){
 }
 async function loadReferral(){const status=document.getElementById("referralStatus");if(status)status.textContent="";try{if(!userIdLoaded&&!await loadUserId())throw new Error("NO_TELEGRAM_SESSION");const response=await fetch("/api/referral",{method:"GET",cache:"no-store",credentials:"same-origin"});const data=await response.json();if(!response.ok||!data.success||typeof data.referralCode!=="string"||!data.referralCode)throw new Error(data.error||"Referral API must return referralCode");const telegramReferralId=String(data.referralCode).replace(/^OX-/i,"");if(!/^\d{5,20}$/.test(telegramReferralId))throw new Error("Invalid Telegram referral ID");referralLinkValue="https://t.me/OxideHub_bot?start=ref_"+encodeURIComponent(telegramReferralId);document.getElementById("referralLink").value=referralLinkValue;const launchLink=document.getElementById("launchReferralLink");if(launchLink)launchLink.value=referralLinkValue;document.getElementById("referralCount").textContent=Number(data.user?.referrals??data.referrals??0).toLocaleString();document.getElementById("referralEarned").textContent=Number(data.user?.earned??data.earned??0).toLocaleString();document.getElementById("referralEligible").textContent=Number(data.user?.eligible??data.eligible??0).toLocaleString();document.getElementById("referralIneligible").textContent=Number(data.user?.ineligible??data.ineligible??0).toLocaleString();renderReferralHistory(data.referralHistory);const shardBalance=data.user?.points??data.user?.balance??data.points??null;document.getElementById("referralShardBalance").textContent=shardBalance===null?"—":Number(shardBalance).toLocaleString();oxidePointsRanking=Array.isArray(data.pointsRanking)?data.pointsRanking:[];
 oxideReferralsRanking=Array.isArray(data.referralRanking)?data.referralRanking:[];
-oxideCurrentRanks=data.currentRanks&&typeof data.currentRanks==="object"?data.currentRanks:{points:null,referrals:null};
+oxideAdsRanking=Array.isArray(data.adsRanking)?data.adsRanking:[];
+oxideCurrentRanks=data.currentRanks&&typeof data.currentRanks==="object"?data.currentRanks:{points:null,referrals:null,ads:null};
 if(document.getElementById("oxideLeaderboardPage")?.style.display==="block")showOxideLeaderboardTab(oxideLeaderboardMetric);
 referralLoaded=true;status.textContent="";loadReferralMilestones()}catch(error){console.error("Referral loading failed:",error);if(status)status.textContent=(currentLanguage==="ru"?"Не удалось загрузить ссылку-приглашение: ":currentLanguage==="ar"?"تعذر تحميل رابط الدعوة: ":"Could not load referral link: ")+String(error?.message||"UNKNOWN_ERROR")}}
 async function copyReferralLink(){if(!referralLinkValue)await loadReferral();if(!referralLinkValue)return;try{await navigator.clipboard.writeText(referralLinkValue);document.getElementById("referralStatus").textContent=t("copied");setTimeout(()=>{document.getElementById("referralStatus").textContent=""},1800)}catch(error){const field=document.getElementById("referralLink");field.focus();field.select();document.getElementById("referralStatus").textContent=ox("copyManual")}}
