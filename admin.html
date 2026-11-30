@@ -870,6 +870,12 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
      <input id="pmContentTitle" class="pm-title-input" maxlength="180" placeholder="Введите название файла...">
      <label class="pm-field-label" for="betaDeliveryMessage"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></svg> Описание</label>
      <textarea id="betaDeliveryMessage" class="pm-description-input" maxlength="4000" rows="2" placeholder="Введите краткое описание..."></textarea>
+     <label class="pm-field-label" for="pmDeliveryMode">طريقة التسليم</label>
+     <select id="pmDeliveryMode" class="pm-title-input"><option value="file">ملف مرفوع</option><option value="link">رابط خارجي / بوت آخر</option></select>
+     <label class="pm-field-label" for="pmDeliveryUrl">رابط التسليم</label>
+     <input id="pmDeliveryUrl" class="pm-title-input" type="url" maxlength="1000" placeholder="https://t.me/YourBot">
+     <button type="button" class="pm-save-button" id="pmDeliveryLinkSave" onclick="savePlatformDeliveryLink()">حفظ طريقة التسليم</button>
+
      <div class="pm-editor-footer"><span>Отдельное содержимое для каждой платформы</span><strong id="pmMessageCount">0 / 4000</strong></div>
     </section>
    </div>
@@ -1977,8 +1983,20 @@ async function removePlatformDeliveryFile(index){
 }
 async function loadBetaDelivery(){
  const status=document.getElementById("betaDeliveryStatus");status.textContent="Загрузка настроек "+currentDeliveryOffer.toUpperCase()+"...";
- try{const result=await betaDeliveryRequest({action:"get"});document.getElementById("betaDeliveryMessage").value=result.message||"";document.getElementById("pmMessageCount").textContent=(result.message||"").length+" / 4000";const savedParts=String(result.message||"").split("\n\n");document.getElementById("pmContentTitle").value=savedParts.length>1?savedParts.shift():"";document.getElementById("betaDeliveryMessage").value=savedParts.join("\n\n");renderPlatformDeliveryFiles(result.files||[]);platformDraftSaved=!result.published;document.getElementById("betaDeliverySaveButton").innerHTML=platformSvgIcon(platformDraftSaved?"M12 5v14m-7-7h14":"M5 12h14M12 5v14")+(platformDraftSaved?"نشر":"حفظ التعديلات");status.textContent="تم تحميل المحتوى المحفوظ لهذه المنصة.";}
+ try{const result=await betaDeliveryRequest({action:"get"});document.getElementById("betaDeliveryMessage").value=result.message||"";document.getElementById("pmMessageCount").textContent=(result.message||"").length+" / 4000";const savedParts=String(result.message||"").split("\n\n");document.getElementById("pmContentTitle").value=savedParts.length>1?savedParts.shift():"";document.getElementById("betaDeliveryMessage").value=savedParts.join("\n\n");renderPlatformDeliveryFiles(result.files||[]);document.getElementById("pmDeliveryMode").value=result.deliveryMode||"file";document.getElementById("pmDeliveryUrl").value=result.deliveryUrl||"";platformDraftSaved=!result.published;document.getElementById("betaDeliverySaveButton").innerHTML=platformSvgIcon(platformDraftSaved?"M12 5v14m-7-7h14":"M5 12h14M12 5v14")+(platformDraftSaved?"نشر":"حفظ التعديلات");status.textContent="تم تحميل المحتوى المحفوظ لهذه المنصة.";}
  catch(error){status.textContent="Не удалось загрузить материалы: "+error.message;}
+}
+async function savePlatformDeliveryLink(){
+ const button=document.getElementById("pmDeliveryLinkSave"),status=document.getElementById("betaDeliveryStatus");
+ const deliveryMode=document.getElementById("pmDeliveryMode").value;
+ const deliveryUrl=document.getElementById("pmDeliveryUrl").value.trim();
+ if(deliveryMode==="link"&&!/^https?:\/\//i.test(deliveryUrl)){alert("أدخل رابطًا صحيحًا يبدأ بـ https:// أو http://");return;}
+ button.disabled=true;status.textContent="جارٍ حفظ طريقة التسليم...";
+ try{
+  const result=await betaDeliveryRequest({action:"save_link",deliveryMode,deliveryUrl});
+  status.textContent=result.deliveryMode==="link"?"تم حفظ رابط التسليم لهذا القسم.":"تم اختيار تسليم الملفات المرفوعة لهذا القسم.";
+ }catch(error){status.textContent="تعذر حفظ طريقة التسليم: "+error.message;alert(status.textContent);}
+ finally{button.disabled=false;}
 }
 async function platformUploadJson(payload){
  const response=await fetch("/api/admin/beta-delivery-upload",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({...payload,initData:tg.initData})});
