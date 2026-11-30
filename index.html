@@ -6604,7 +6604,7 @@ function oxideSyncBuiltinFrameControls(){
 function oxideRenderProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
  const fw=window.oxideFrameWord||((k)=>k);
- const frames=(oxideProfileFramesState.frames||[]).filter(frame=>frame.type!=="featured");
+ const frames=oxideProfileFramesState.frames||[];
  if(!frames.length){list.textContent=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";return;}
  for(const frame of frames){
   const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
@@ -6614,9 +6614,9 @@ function oxideRenderProfileFrames(){
   const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?fw("featured"):fw("normal"))+" • "+(owned?fw("owned"):frame.unlock_method==="ads"?(frame.ads_required===0?fw("free"):(fw("ads")+progress+"/"+frame.ads_required)):(fw("price")+Number(frame.points_price).toLocaleString()+" "+fw("points")));
   const button=document.createElement("button");button.type="button";
   if(owned){button.textContent=equipped?fw("unequip"):fw("equip");button.className=equipped?"oxide-dragon-cancel":"oxide-dragon-equip";button.onclick=()=>oxideEquipProfileFrame(frame.id,equipped);}
-  else if(frame.unlock_method==="points"){button.textContent=fw("buy");button.onclick=()=>oxideBuyProfileFrame(frame.id);}
-  else if(Number(frame.ads_required)===0){button.textContent=fw("claim");button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
-  else{button.textContent=fw("watch")+progress+"/"+frame.ads_required+")";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
+  else if(frame.unlock_method==="points"){button.textContent=fw("buy");button.className="oxide-dragon-equip";button.onclick=()=>oxideBuyProfileFrame(frame.id);}
+  else if(Number(frame.ads_required)===0){button.textContent=fw("claim");button.className="oxide-dragon-equip";button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
+  else{button.textContent=fw("watch")+" "+progress+"/"+frame.ads_required;button.className="oxide-dragon-equip";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
   const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);list.append(card);
  }
  const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" "+fw("points");
