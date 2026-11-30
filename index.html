@@ -905,7 +905,15 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-profile-avatar{width:102px;height:102px;margin-top:10px;flex:0 0 102px;border-radius:20px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#543078,#261638);border:2px solid #a966e5;box-shadow:0 0 19px rgba(166,92,231,.25)}
 .oxide-profile-identity{display:flex;flex:0 0 auto;width:100%;min-width:0;flex-direction:column;align-items:center;gap:5px;margin-top:20px;text-align:center}
 .oxide-account-stat-icon{font-size:30px!important;line-height:1.2}.tap-balance::before,.skills-wallet::before{font-size:36px}
-.oxide-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
+.oxide-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;clip-path:circle(50%)}
+/* Animated purple-blue profile settings control */
+.oxide-profile-settings{position:absolute;top:10px;left:10px;z-index:8;width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid rgba(154,112,255,.55);border-radius:12px;background:linear-gradient(145deg,rgba(35,30,82,.94),rgba(13,30,65,.94));box-shadow:0 0 13px rgba(111,82,255,.28),inset 0 0 9px rgba(42,157,255,.12);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.oxide-profile-settings:active{transform:scale(.92)}
+.oxide-profile-settings svg{width:23px;height:23px;overflow:visible;animation:oxideGearSpin 9s linear infinite;filter:drop-shadow(0 0 4px rgba(107,132,255,.8))}
+.oxide-profile-settings .gear-main{fill:url(#oxideGearGradient);stroke:#d6c9ff;stroke-width:1.15}
+.oxide-profile-settings .gear-hole{fill:#111536;stroke:#78baff;stroke-width:1.1}
+@keyframes oxideGearSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.oxide-profile-settings svg{animation:none}}
 /* OXIDE BLUE DRAGON PROFILE FRAME */
 .oxide-profile-avatar{position:relative;overflow:visible;z-index:1}
 .oxide-profile-avatar img{position:relative;z-index:1}
@@ -1967,7 +1975,10 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
   <h2>ملفي الشخصي</h2>
   <p>مساحتك الشخصية داخل عالم OXIDE</p>
  </header>
- <section class="oxide-profile-card">
+ <section class="oxide-profile-card"><button class="oxide-profile-settings" type="button" aria-label="إعدادات الحساب" title="إعدادات الحساب" onclick="document.getElementById('accountSettingsSection')?.scrollIntoView({behavior:'smooth',block:'center'})">
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><defs><linearGradient id="oxideGearGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c45bff"/><stop offset="1" stop-color="#35a8ff"/></linearGradient></defs><path class="gear-main" d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.55-2-3.46-2.38.96a7.7 7.7 0 0 0-1.73-1L14.9 3h-4l-.37 2.95a7.7 7.7 0 0 0-1.73 1l-2.38-.96-2 3.46L6.4 11a7.8 7.8 0 0 0 0 2l-2 1.55 2 3.46 2.38-.96a7.7 7.7 0 0 0 1.73 1L10.9 21h4l.37-2.95a7.7 7.7 0 0 0 1.73-1l2.38.96 2-3.46z"/><circle class="gear-hole" cx="12.9" cy="12" r="3.1"/></svg>
+   </button>
+   
   <div class="oxide-profile-top">
    <div class="oxide-profile-avatar" aria-hidden="true">👤</div>
    <div class="oxide-profile-identity">
