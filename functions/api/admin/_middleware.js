@@ -88,7 +88,9 @@ async function readSecurityState(env, telegramId) {
 const PERMISSION_NAMES = {
   users:"إدارة المستخدمين",news:"إدارة الأخبار",tasks:"إدارة المهام",
   support:"الدعم الفني",android:"منصة Android",beta:"صلاحية Beta القديمة",
-  ios:"منصة iOS",platform_files:"ملفات المنصات",maintenance:"وضع الصيانة",stats:"الإحصائيات"
+  ios:"منصة iOS",platform_files:"ملفات المنصات",maintenance:"وضع الصيانة",stats:"الإحصائيات",
+  frames:"إدارة الإطارات",redeem_codes:"أكواد الاسترداد",rewards:"إدارة المكافآت",
+  redemption_offers:"عروض الاستبدال",broadcast:"المنشورات والإذاعة",reviews:"مراجعة الطلبات",activity_log:"سجل النشاط الإداري"
 };
 function securityDiff(action, target, before, after) {
   const lines = ["🛡️ تفاصيل التغيير الأمني","👥 Telegram ID للنائب: "+target];
