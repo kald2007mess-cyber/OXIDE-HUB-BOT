@@ -1752,11 +1752,12 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 
 /* OXIDE DRAGON CARD CONTROLS */
 .oxide-frame-live-avatar.dragon img{transform:translateX(-10px)!important;}
-.oxide-dragon-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-top:10px}
-.oxide-dragon-actions button{margin:0!important;min-height:36px;border-radius:10px;padding:8px 5px;font-size:11px;font-weight:900;color:#fff;border:1px solid transparent;transition:filter .2s,transform .2s}
+.oxide-dragon-actions{display:flex;width:100%;margin-top:10px}
+.oxide-dragon-actions button{width:100%;margin:0!important;min-height:36px;border-radius:10px;padding:8px 5px;font-size:11px;font-weight:900;color:#fff;border:1px solid transparent;transition:filter .2s,transform .2s}
 .oxide-dragon-actions button:active{transform:scale(.97)}
-.oxide-dragon-equip{background:linear-gradient(135deg,#087f45,#20b86b)!important;border-color:rgba(91,255,173,.35)!important;box-shadow:0 0 12px rgba(32,184,107,.2)}
-.oxide-dragon-cancel{background:linear-gradient(135deg,#a92348,#ef476f)!important;border-color:rgba(255,132,158,.35)!important;box-shadow:0 0 12px rgba(239,71,111,.2)}
+.oxide-dragon-actions button.oxide-dragon-equip{background:linear-gradient(135deg,#087f45,#20b86b)!important;border-color:rgba(91,255,173,.35)!important;box-shadow:0 0 12px rgba(32,184,107,.2)}
+.oxide-dragon-actions button.oxide-dragon-cancel{background:linear-gradient(135deg,#a92348,#ef476f)!important;border-color:rgba(255,132,158,.35)!important;box-shadow:0 0 12px rgba(239,71,111,.2)}
+#accountPage .oxide-profile-avatar.oxide-dragon-disabled:after{display:none!important}
 </style>
 <style id="oxide-streak-large-coin-svg-lock">
 .oxide-streak-day{min-height:104px!important}
@@ -2224,7 +2225,7 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  <div id="oxideFramePanel2" class="oxide-frame-tab-panel active">
   <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>إطار واحد متاح حالياً</span></div>
   <div class="oxide-frame-animated-grid">
-   <article class="oxide-frame-item current"><div class="oxide-frame-live-avatar dragon"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif" alt=""></div><strong>التنين الأزرق</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" class="oxide-dragon-equip" onclick="setOxideDragonFrame(true)">تجهيز</button><button type="button" class="oxide-dragon-cancel" onclick="setOxideDragonFrame(false)">إلغاء التجهيز</button></div></article>
+   <article class="oxide-frame-item current"><div class="oxide-frame-live-avatar dragon"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif" alt=""></div><strong>التنين الأزرق</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" id="oxideDragonToggle" class="oxide-dragon-cancel" onclick="toggleOxideDragonFrame()">إلغاء التجهيز</button></div></article>
    <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientA)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientA)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
    <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientB)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
    <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientC)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
@@ -6304,11 +6305,27 @@ function switchOxideFrameTab(number,button){
 <script>
 function setOxideDragonFrame(enabled){
  const card=document.querySelector("#oxideFramePanel2 .oxide-frame-item.current");
- if(!card)return;
- card.classList.toggle("active",!!enabled);
- const status=card.querySelector("small");
- if(status)status.textContent=enabled?"الإطار جاهز للتجهيز":"تم إلغاء التجهيز";
+ const button=document.getElementById("oxideDragonToggle");
+ const avatar=document.querySelector("#accountPage .oxide-profile-avatar");
+ if(!card||!button)return;
+ const isEquipped=!!enabled;
+ card.classList.toggle("active",isEquipped);
+ if(avatar)avatar.classList.toggle("oxide-dragon-disabled",!isEquipped);
+ button.textContent=isEquipped?"إلغاء التجهيز":"تجهيز";
+ button.classList.toggle("oxide-dragon-cancel",isEquipped);
+ button.classList.toggle("oxide-dragon-equip",!isEquipped);
+ try{localStorage.setItem("oxideDragonFrameEquipped",isEquipped?"true":"false");}catch(e){}
 }
+function toggleOxideDragonFrame(){
+ const button=document.getElementById("oxideDragonToggle");
+ if(!button)return;
+ setOxideDragonFrame(button.classList.contains("oxide-dragon-equip"));
+}
+(function initOxideDragonFrame(){
+ let equipped=true;
+ try{equipped=localStorage.getItem("oxideDragonFrameEquipped")!=="false";}catch(e){}
+ setOxideDragonFrame(equipped);
+})();
 </script>
 </body>
 </html>
