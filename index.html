@@ -3167,10 +3167,15 @@ async function loadNotifications(openPanel=false){
    const body=document.createElement("div");body.className="notification-body";body.textContent=String(n.body||"");
    const meta=document.createElement("div");meta.className="notification-meta";meta.textContent=new Date(Number(n.created_at||0)*1000).toLocaleString();
    card.append(title,body,meta);
-   if(n.type==="frame_gift"||((n.type==="reward"||n.type==="redeem_code")&&Number(n.reward_points)>0)){
+   if(n.type==="frame_gift"){
+    if(n.frame_image_url){const preview=document.createElement("div");preview.className="notification-frame-preview";const media=String(n.frame_media_type||"").startsWith("video/")?document.createElement("video"):document.createElement("img");media.src=n.frame_image_url;if(media.tagName==="VIDEO"){media.autoplay=true;media.loop=true;media.muted=true;media.playsInline=true;}else{media.alt=n.frame_name||"إطار الهدية";media.loading="lazy";}preview.appendChild(media);const frameLabel=document.createElement("span");frameLabel.textContent=n.frame_name||"إطار مميز";preview.appendChild(frameLabel);card.appendChild(preview);}
+    const actions=document.createElement("div");actions.className="notification-frame-actions";
+    const claim=document.createElement("button");claim.className="notification-claim";claim.textContent=n.claimed_at?(currentLanguage==="ru"?"Получено ✓":currentLanguage==="en"?"Received ✓":"تم الاستلام ✓"):(currentLanguage==="ru"?"Получить":currentLanguage==="en"?"Receive":"استلام");claim.disabled=Boolean(n.claimed_at);if(!n.claimed_at)claim.addEventListener("click",()=>claimNotification(Number(n.id),claim,false));actions.appendChild(claim);
+    const equip=document.createElement("button");equip.className="notification-claim notification-frame-equip";equip.textContent=currentLanguage==="ru"?"Надеть":currentLanguage==="en"?"Equip":"تجهيز";equip.addEventListener("click",()=>claimNotification(Number(n.id),equip,true));actions.appendChild(equip);card.appendChild(actions);
+   }else if((n.type==="reward"||n.type==="redeem_code")&&Number(n.reward_points)>0){
     const button=document.createElement("button");button.className="notification-claim";
-    button.textContent=n.claimed_at?(currentLanguage==="ru"?"Получено ✓":currentLanguage==="en"?"Claimed ✓":"تم الاستلام ✓"):n.type==="frame_gift"?"🎁 استلام الإطار":"🎁 "+(currentLanguage==="ru"?"Получить ":currentLanguage==="en"?"Claim ":"استلام ")+Number(n.reward_points).toLocaleString()+(currentLanguage==="ru"?" очков":currentLanguage==="en"?" points":" عملة");
-    button.disabled=Boolean(n.claimed_at);if(!n.claimed_at)button.addEventListener("click",()=>claimNotification(Number(n.id),button));
+    button.textContent=n.claimed_at?(currentLanguage==="ru"?"Получено ✓":currentLanguage==="en"?"Claimed ✓":"تم الاستلام ✓"):"🎁 "+(currentLanguage==="ru"?"Получить ":currentLanguage==="en"?"Claim ":"استلام ")+Number(n.reward_points).toLocaleString()+(currentLanguage==="ru"?" очков":currentLanguage==="en"?" points":" عملة");
+    button.disabled=Boolean(n.claimed_at);if(!n.claimed_at)button.addEventListener("click",()=>claimNotification(Number(n.id),button,false));
     card.appendChild(button);
    }
    list.appendChild(card);
@@ -3193,17 +3198,29 @@ async function toggleNotifications(){
 function closeNotifications(){const panel=document.getElementById("notificationsPanel");if(panel)panel.hidden=true;notificationsOpen=false}
 async function deleteReadNotifications(){const count=oxideNotifications.filter(n=>Boolean(n.read_at)).length;if(!count)return;if(!confirm(currentLanguage==="ru"?"Удалить только прочитанные уведомления? Непрочитанные уведомления останутся.":currentLanguage==="ar"?"حذف الإشعارات المقروءة فقط؟ ستبقى الإشعارات غير المقروءة.":"Delete only read notifications? Unread notifications will not be deleted."))return;const button=document.getElementById("deleteReadNotificationsButton");if(button)button.disabled=true;try{const response=await fetch("/api/notifications",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"delete_read"})});const data=await response.json();if(!response.ok||!data.success)throw new Error("DELETE_FAILED");await loadNotifications(false)}catch(error){alert(currentLanguage==="ru"?"Не удалось удалить прочитанные уведомления. Попробуйте снова.":currentLanguage==="ar"?"تعذر حذف الإشعارات المقروءة. حاول مرة أخرى.":"Could not delete read notifications. Please try again.");if(button)button.disabled=false}}
 
-async function claimNotification(id,button){
- if(button.disabled)return;button.disabled=true;button.textContent=ox("claiming");
+async function claimNotification(id,button,equipFrame=false){
+ if(button.disabled)return;button.disabled=true;const original=button.textContent;button.textContent=ox("claiming");
  try{
-  const response=await fetch("/api/notifications",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"claim",id})});
-  const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"CLAIM_FAILED");
-  button.textContent=ox("claimed");
-  if(data.frameAwarded){button.textContent="تم استلام الإطار ✓";await loadNotifications(true);alert("تمت إضافة الإطار إلى حسابك بنجاح!");return;}
-  if(Number.isFinite(Number(data.balance))){const balanceText=Number(data.balance).toLocaleString();["missionsBalance","accountBalanceValue","pointsBalance","referralShardBalance","missionTopBalance","tapBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balanceText;});}
-  await loadNotifications(true);
-  alert(ox("claimSuccess",{n:Number(data.pointsAwarded||0)}));
- }catch(error){button.disabled=false;button.textContent=ox("retryClaim");alert(error.message==="ALREADY_CLAIMED_OR_NOT_FOUND"?ox("claimExists"):ox("claimFailed"));}
+  const notice=oxideNotifications.find(n=>Number(n.id)===Number(id));
+  let frameAwarded=Boolean(notice?.claimed_at&&notice?.type==="frame_gift");
+  if(!frameAwarded){
+   const response=await fetch("/api/notifications",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"claim",id})});
+   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"CLAIM_FAILED");
+   frameAwarded=Boolean(data.frameAwarded);
+  }
+  if(notice?.type==="frame_gift"||frameAwarded){
+   if(equipFrame){
+    if(!notice?.frame_id)throw new Error("FRAME_NOT_FOUND");
+    const equipResponse=await fetch("/api/profile-frames",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({action:"equip",id:notice.frame_id})});
+    const equipData=await equipResponse.json().catch(()=>({}));if(!equipResponse.ok||!equipData.success)throw new Error(equipData.error||"EQUIP_FAILED");
+    await oxideLoadProfileFrames();showPage("frames");
+    alert(currentLanguage==="ru"?"Рамка получена и надета!":currentLanguage==="en"?"Frame received and equipped!":"تم استلام الإطار وتجهيزه بنجاح!");
+   }else{await loadNotifications(true);alert(currentLanguage==="ru"?"Рамка добавлена в вашу коллекцию.":currentLanguage==="en"?"The frame was added to your collection.":"تمت إضافة الإطار إلى مجموعتك!");}
+   return;
+  }
+  if(Number.isFinite(Number(data?.balance))){const balanceText=Number(data.balance).toLocaleString();["missionsBalance","accountBalanceValue","pointsBalance","referralShardBalance","missionTopBalance","tapBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=balanceText;});}
+  await loadNotifications(true);alert(ox("claimSuccess",{n:Number(data?.pointsAwarded||0)}));
+ }catch(error){button.disabled=false;button.textContent=original;alert(error.message==="ALREADY_CLAIMED_OR_NOT_FOUND"?ox("claimExists"):error.message==="EQUIP_FAILED"?"تعذر تجهيز الإطار. حاول من واجهة الإطارات.":ox("claimFailed"));}
 }
 
 
@@ -7265,4 +7282,13 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
  box-shadow:0 0 10px rgba(35,135,255,.3),0 0 20px rgba(147,65,232,.22)!important;
 }
 @media(prefers-reduced-motion:reduce){#framesPage .oxide-dragon-actions button{animation:none!important}}
+</style>
+
+<style id="oxide-frame-gift-notification-style">
+.notification-frame-preview{display:flex;align-items:center;gap:11px;margin:10px 0;padding:9px 11px;border:1px solid rgba(105,139,255,.32);border-radius:13px;background:linear-gradient(110deg,rgba(18,42,84,.55),rgba(53,28,91,.55))}
+.notification-frame-preview img,.notification-frame-preview video{width:58px;height:58px;object-fit:contain;border-radius:10px;background:rgba(4,8,24,.55);flex:none}
+.notification-frame-preview span{color:#e5e8ff;font-weight:800;font-size:13px}
+.notification-frame-actions{display:flex;gap:9px;margin-top:10px}
+.notification-frame-actions button{flex:1;background:linear-gradient(115deg,#147de8,#5264e8 48%,#963fe0)!important;border:1px solid rgba(165,190,255,.72)!important;color:#fff!important;box-shadow:0 0 10px rgba(35,135,255,.24),0 0 18px rgba(147,65,232,.2)!important}
+.notification-frame-actions .notification-frame-equip{background:linear-gradient(115deg,#5264e8,#963fe0)!important}
 </style>
