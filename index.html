@@ -6428,6 +6428,8 @@ async function oxideWatchFrameAd(id){
  }catch(e){if(status)status.textContent=e.message==="AD_CONFIRMATION_TIMEOUT"?"لم يصل تأكيد الإعلان بعد. أعد المحاولة بعد لحظات.":"لم يكتمل فتح الإطار: "+e.message;}
  finally{oxideFrameAdBusy=false;await oxideLoadProfileFrames();}
 }
+const oxideLegacySelectAnimatedFrame=window.selectOxideAnimatedFrame;
+window.selectOxideAnimatedFrame=function(frame){if(typeof oxideLegacySelectAnimatedFrame==="function")oxideLegacySelectAnimatedFrame(frame);const equipped=oxideProfileFramesState.equipped;if(equipped)oxideFramePost({action:"unequip",id:equipped}).then(()=>{oxideProfileFramesState.equipped="";window.__oxideDynamicFrameWasApplied=false;}).catch(()=>{});};
 oxideLoadProfileFrames();
 </script>
 
