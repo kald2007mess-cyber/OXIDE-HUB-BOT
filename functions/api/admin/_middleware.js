@@ -5,7 +5,7 @@ const READ_ACTIONS = new Set([
   "fetch","refresh","count","summary","proof","messages","completed"
 ]);
 const MUTATING_ENDPOINTS = new Set([
-  "beta-delivery-upload","beta-delivery","broadcast","downloads","download-conditions","frames",
+  "beta-delivery-upload","beta-delivery","broadcast","downloads","download-conditions","frames","achievements",
   "maintenance","news","redeem-codes","redemption-offers","reset-ads",
   "reset-data","reviews","rewards","security","support","tasks",
   "platform-delivery","platform-unlock","platform-visibility"
@@ -89,7 +89,7 @@ const PERMISSION_NAMES = {
   users:"إدارة المستخدمين",news:"إدارة الأخبار",tasks:"إدارة المهام",
   support:"الدعم الفني",android:"منصة Android",beta:"صلاحية Beta القديمة",
   ios:"منصة iOS",platform_files:"ملفات المنصات",maintenance:"وضع الصيانة",stats:"الإحصائيات",
-  frames:"إدارة الإطارات",redeem_codes:"أكواد الاسترداد",rewards:"إدارة المكافآت",
+  frames:"إدارة الإطارات",achievements:"إدارة الإنجازات",redeem_codes:"أكواد الاسترداد",rewards:"إدارة المكافآت",
   redemption_offers:"عروض الاستبدال",broadcast:"المنشورات والإذاعة",reviews:"مراجعة الطلبات",activity_log:"سجل دخول المستخدمين",ads_stats:"إحصائيات الإعلانات والأرباح"
 };
 function securityDiff(action, target, before, after) {
