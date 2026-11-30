@@ -201,9 +201,9 @@ export async function onRequestPost(context){
    const data=await request.json().catch(()=>({}));
    initData=String(data.initData||"");body=String(data.message||"").trim();
   }
-  const auth=await authorizeAdmin(initData,env,"security");
+  const auth=await authorizeAdmin(initData,env,"broadcast");
   if(!auth.ok)return adminAuthResponse(auth);
-  if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+  
   if(body.length>4000)return json({success:false,error:"MESSAGE_TOO_LONG"},400);
   if(!body&&!file)return json({success:false,error:"EMPTY_POST"},400);
   let fileId=null;
@@ -242,9 +242,9 @@ export async function onRequestPost(context){
 export async function onRequestGet({request,env}){
  try{
   const url=new URL(request.url),initData=url.searchParams.get("initData")||"";
-  const auth=await authorizeAdmin(initData,env,"security");
+  const auth=await authorizeAdmin(initData,env,"broadcast");
   if(!auth.ok)return adminAuthResponse(auth);
-  if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+  
   await ensure(env.DB);
   if(url.searchParams.get("action")==="channel_photo"){
    const channelId=Number(url.searchParams.get("id"));
