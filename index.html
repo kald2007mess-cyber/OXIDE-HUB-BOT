@@ -3272,10 +3272,10 @@ function refreshOxideAchievementCards(){
  const dates=window.__oxideAchievementDates||{};
  document.querySelectorAll("[data-achievement]").forEach(card=>{
   const key=card.dataset.achievement,info=OXIDE_ACHIEVEMENT_INFO[key];if(!info)return;
-  const progress=getOxideAchievementProgress(key),unlocked=progress>=info.need;
-  if(unlocked&&!dates[key]){dates[key]=new Date().toISOString();try{localStorage.setItem(window.__oxideAchievementStorageKey,JSON.stringify(dates));}catch(_){}}
+  const progress=getOxideAchievementProgress(key),grantStamp=telegramProfileData?.grantedAchievements?.[key],unlocked=progress>=info.need||!!grantStamp;
+  if(unlocked&&!dates[key]){dates[key]=grantStamp?new Date(Number(grantStamp)*1000).toISOString():new Date().toISOString();try{localStorage.setItem(window.__oxideAchievementStorageKey,JSON.stringify(dates));}catch(_){}}
   card.classList.toggle("unlocked",unlocked);
-  const small=card.querySelector("small");if(small)small.textContent=unlocked?"مكتمل":Math.min(progress,info.need)+"/"+info.need;
+  const small=card.querySelector("small");if(small)small.textContent=grantStamp?"هدية":unlocked?"مكتمل":Math.min(progress,info.need)+"/"+info.need;
  });
  window.__oxideAchievementDates=dates;
 }
@@ -3286,11 +3286,11 @@ function showOxideAchievement(key){
  document.getElementById("oxideAchievementArt").innerHTML=card?.querySelector(".oxide-achievement-art")?.outerHTML||"";
  document.getElementById("oxideAchievementTitle").textContent=info.title;
  document.getElementById("oxideAchievementDescription").textContent=info.description;
- const count=getOxideAchievementProgress(key),unlocked=count>=info.need;
+ const count=getOxideAchievementProgress(key),grantStamp=telegramProfileData?.grantedAchievements?.[key],unlocked=count>=info.need||!!grantStamp;
  const dateBox=document.getElementById("oxideAchievementDate");
- const stamp=window.__oxideAchievementDates?.[key]||null;
+ const stamp=grantStamp?new Date(Number(grantStamp)*1000).toISOString():(window.__oxideAchievementDates?.[key]||null);
  if(dateBox){dateBox.hidden=!unlocked;dateBox.textContent=unlocked?(stamp?"🏆 تاريخ الحصول: "+new Date(stamp).toLocaleString("ar-DZ",{dateStyle:"long",timeStyle:"short"}):"🏆 تم الحصول عليه قبل تفعيل سجل التواريخ"):"";}
- document.getElementById("oxideAchievementRequirement").textContent=unlocked?"تم فتح هذا الإنجاز بنجاح ✓":info.requirement+" • تقدمك: "+Math.min(count,info.need)+"/"+info.need;
+ document.getElementById("oxideAchievementRequirement").textContent=grantStamp?"🎁 تم منحك هذا الإنجاز مجانًا من فريق OXIDE HUB ✓":unlocked?"تم فتح هذا الإنجاز بنجاح ✓":info.requirement+" • تقدمك: "+Math.min(count,info.need)+"/"+info.need;
  modal.classList.add("show");
 }
 function hideOxideAchievement(){document.getElementById("oxideAchievementModal")?.classList.remove("show");}
