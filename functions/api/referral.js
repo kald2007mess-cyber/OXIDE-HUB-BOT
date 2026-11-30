@@ -405,8 +405,8 @@ export async function onRequestGet({ request, env }) {
                COUNT(a.id) AS ads,
                p.username, p.photo_url, p.telegram_url
         FROM users u
-        LEFT JOIN adsgram_ad_analytics a
-          ON a.user_id = u.user_uuid AND a.event_type = 'completion'
+        LEFT JOIN point_ledger a
+          ON a.user_uuid = u.user_uuid AND a.reason = 'adsgram_ad_reward' AND a.delta > 0
         LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
         WHERE u.status = 'active'
         GROUP BY u.user_uuid
@@ -446,8 +446,8 @@ export async function onRequestGet({ request, env }) {
                  COUNT(a.id) AS ads,
                  ROW_NUMBER() OVER (ORDER BY COUNT(a.id) DESC, u.created_at ASC, u.user_uuid ASC) AS rank
           FROM users u
-          LEFT JOIN adsgram_ad_analytics a
-            ON a.user_id = u.user_uuid AND a.event_type = 'completion'
+          LEFT JOIN point_ledger a
+            ON a.user_uuid = u.user_uuid AND a.reason = 'adsgram_ad_reward' AND a.delta > 0
           WHERE u.status = 'active'
           GROUP BY u.user_uuid
           HAVING COUNT(a.id) > 0
