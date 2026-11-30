@@ -1,5 +1,6 @@
 
 import { json } from "./_lib/session.js";
+import { authorizeAdmin } from "./_lib/admin-auth.js";
 
 const DEFAULT_MESSAGE =
   "نعتذر عن الإزعاج، الموقع تحت الصيانة حالياً. سنعود قريباً.";
@@ -24,7 +25,7 @@ async function ensureSiteSettingsTable(DB) {
   }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB) {
       return json({ success: false, error: "DATABASE_ERROR" }, 500);
@@ -41,10 +42,15 @@ export async function onRequestGet({ env }) {
       settings[row.setting_key] = row.setting_value;
     }
 
+    const initData = request.headers.get("X-Telegram-Init-Data") || "";
+    const admin = initData ? await authorizeAdmin(initData, env) : null;
+    const ownerBypass = Boolean(admin?.ok && admin.owner);
+
     return json({
       success: true,
-      maintenance: settings.maintenance_enabled === "1",
-      message: settings.maintenance_message || DEFAULT_MESSAGE
+      maintenance: settings.maintenance_enabled === "1" && !ownerBypass,
+      message: settings.maintenance_message || DEFAULT_MESSAGE,
+      owner: ownerBypass
     });
   } catch (error) {
     console.error("Maintenance GET error:", error);
