@@ -2440,7 +2440,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
  </div>
 
  <div id="oxideFramePanel2" class="oxide-frame-tab-panel">
-   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><path d="M16 3 19 8l6-1-1 6 5 3-5 4 1 6-6-1-3 5-4-5-6 1 1-6-5-4 5-3-1-6 6 1z"/><circle cx="16" cy="16" r="5"/><path d="M16 1v4M31 16h-4M16 31v-4M1 16h4"/></svg></div><h3>الإطارات المتحركة</h3><p>هذا القسم مخصص للإطارات المتحركة، لكنه فارغ حاليًا. لن تتم إضافة أو عرض أي إطارات متحركة.</p><div class="oxide-frame-soon-label">غير متوفرة حاليًا</div></div>
+ <div class="oxide-frame-section-heading"><b>الإطارات المتحركة</b><span>GIF وإطارات متحركة منشورة</span></div><div id="oxideAnimatedFramesList" class="oxide-frame-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتحركة...</div></div>
   </div>
   <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg></div><h3>صور الملف الشخصي</h3><p>خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.</p><div class="oxide-frame-soon-label">SOON</div></div>
@@ -6567,11 +6567,14 @@ function oxideApplyEquippedProfileFrame(){
 
 
 function oxideRenderProfileFrames(){
- const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
+ const list=document.getElementById("oxideDynamicFramesList"),animatedList=document.getElementById("oxideAnimatedFramesList");if(!list)return;list.replaceChildren();if(animatedList)animatedList.replaceChildren();
  const fw=window.oxideFrameWord||((k)=>k);
- const frames=(oxideProfileFramesState.frames||[]).filter(frame=>!String(frame.image_url||"").toLowerCase().includes(".gif"));
- if(!frames.length){list.textContent=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";return;}
- for(const frame of frames){
+ const all=oxideProfileFramesState.frames||[];
+ const frames=all.filter(frame=>frame.type!=="animated");
+ const animated=all.filter(frame=>frame.type==="animated");
+ const emptyText=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";
+ const makeCard=(frame)=>{
+
   const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
   const card=document.createElement("article");card.className="oxide-frame-item"+(equipped?" active":"");
   const art=document.createElement("div");art.className="oxide-frame-live-avatar";const img=document.createElement("img");img.src=frame.image_url;img.alt=frame.name;art.append(img);
@@ -6582,8 +6585,10 @@ function oxideRenderProfileFrames(){
   else if(frame.unlock_method==="points"){button.textContent=fw("buy");button.className="oxide-dragon-equip";button.onclick=()=>oxideBuyProfileFrame(frame.id);}
   else if(Number(frame.ads_required)===0){button.textContent=fw("claim");button.className="oxide-dragon-equip";button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
   else{button.textContent=fw("watch")+" "+progress+"/"+frame.ads_required;button.className="oxide-dragon-equip";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
-  const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);list.append(card);
- }
+  const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);return card;
+ };
+ if(!frames.length)list.textContent=emptyText;else frames.forEach(frame=>list.append(makeCard(frame)));
+ if(animatedList){if(!animated.length)animatedList.textContent=emptyText;else animated.forEach(frame=>animatedList.append(makeCard(frame)));}
  const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" "+fw("points");
 }
 async function oxideRedeemFrameGiftCode(){
@@ -7229,3 +7234,17 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 
 
 
+
+/* OXIDE frame shop: blue-violet animated action buttons */
+#framesPage .oxide-dragon-actions button{
+ background:linear-gradient(115deg,#147de8 0%,#5264e8 48%,#963fe0 100%)!important;
+ border:1px solid rgba(165,190,255,.62)!important;color:#fff!important;
+ box-shadow:0 0 10px rgba(35,135,255,.32),0 0 22px rgba(147,65,232,.22),inset 0 1px 0 rgba(255,255,255,.22)!important;
+ animation:oxideFrameButtonPulse 2.4s ease-in-out infinite!important;
+ transition:transform .2s ease,filter .2s ease!important;
+}
+#framesPage .oxide-dragon-actions button:active{transform:scale(.97)!important;filter:brightness(1.18)!important}
+#framesPage .oxide-dragon-actions button:disabled{opacity:.55!important;animation:none!important}
+#framesPage .oxide-frame-live-avatar img{object-fit:contain}
+@keyframes oxideFrameButtonPulse{0%,100%{filter:brightness(1);box-shadow:0 0 8px rgba(35,135,255,.25),0 0 16px rgba(147,65,232,.18),inset 0 1px 0 rgba(255,255,255,.2)}50%{filter:brightness(1.16);box-shadow:0 0 15px rgba(35,135,255,.55),0 0 27px rgba(147,65,232,.42),inset 0 1px 0 rgba(255,255,255,.3)}}
+@media(prefers-reduced-motion:reduce){#framesPage .oxide-dragon-actions button{animation:none!important}}
