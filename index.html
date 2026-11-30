@@ -1939,7 +1939,7 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 <style id="oxide-frame-tabs-v2">
 body.oxide-frame-mode nav.navigation{display:none!important}
 #framesPage{padding-top:13px}
-.oxide-frame-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 19px}
+.oxide-frame-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0 19px}
 .oxide-frame-tab{position:relative;min-width:0;min-height:84px;padding:9px 3px 8px;border:1px solid rgba(127,112,189,.25);border-radius:15px;background:linear-gradient(150deg,rgba(28,28,67,.94),rgba(11,17,43,.98));color:#b8b0d5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
 .oxide-frame-tab svg{width:29px;height:29px;overflow:visible;stroke:url(#oxideFrameIconGradient);fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(112,108,255,.32));animation:oxideFrameIconFloat 3s ease-in-out infinite}
 .oxide-frame-tab:nth-child(2) svg{animation-delay:.35s}.oxide-frame-tab:nth-child(3) svg{animation-delay:.7s}.oxide-frame-tab:nth-child(4) svg{animation-delay:1.05s}
@@ -2420,9 +2420,12 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(1,this)">
    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="7.3" stroke-dasharray="2 2"/><path d="m10 8 2-3 2 2M22 24l-2 3-2-2"/></svg><span>إطار عادي</span>
   </button>
-  <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(3,this)">
-   <svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg><span>صورة شخصية</span>
-  </button>
+  <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(2,this)">
+    <svg viewBox="0 0 32 32"><path d="M16 3 19 8l6-1-1 6 5 3-5 4 1 6-6-1-3 5-4-5-6 1 1-6-5-4 5-3-1-6 6 1z"/><circle cx="16" cy="16" r="5"/><path d="M16 1v4M31 16h-4M16 31v-4M1 16h4"/></svg><span>إطارات متحركة</span>
+   </button>
+   <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(3,this)">
+    <svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg><span>صورة شخصية</span>
+   </button>
   <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(3,this)">
    <svg viewBox="0 0 32 32"><path d="M5 24 13 6h6l8 18M9 17h14"/><path d="M4 28h24"/><circle cx="25" cy="7" r="2"/><path d="m24 3 1-2 1 2"/></svg><span>ألوان الاسم</span>
   </button>
@@ -2437,6 +2440,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
  </div>
 
  <div id="oxideFramePanel2" class="oxide-frame-tab-panel">
+   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><path d="M16 3 19 8l6-1-1 6 5 3-5 4 1 6-6-1-3 5-4-5-6 1 1-6-5-4 5-3-1-6 6 1z"/><circle cx="16" cy="16" r="5"/><path d="M16 1v4M31 16h-4M16 31v-4M1 16h4"/></svg></div><h3>الإطارات المتحركة</h3><p>هذا القسم مخصص للإطارات المتحركة، لكنه فارغ حاليًا. لن تتم إضافة أو عرض أي إطارات متحركة.</p><div class="oxide-frame-soon-label">غير متوفرة حاليًا</div></div>
+  </div>
+  <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg></div><h3>صور الملف الشخصي</h3><p>خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.</p><div class="oxide-frame-soon-label">SOON</div></div>
  </div>
  <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
@@ -6503,7 +6509,7 @@ function openOxideFrameShop(){
 
 <script id="oxide-frame-tabs-script">
 function switchOxideFrameTab(number,button){
- for(let i=1;i<=3;i++){
+ for(let i=1;i<=4;i++){
   const panel=document.getElementById("oxideFramePanel"+i);
   if(panel)panel.classList.toggle("active",i===number);
  }
@@ -6607,9 +6613,9 @@ oxideLoadProfileFrames();
 <script id="oxide-frames-language-patch">
 (function(){
 const W={
-ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصورة",back:"رجوع ↩",title:"مركز التخصيص",wallet:"✦ إطاراتي",tabs:["إطار عادي","صورة شخصية","ألوان الاسم"],offers:"العروض المتوفرة حاليًا",published:"إطارات الحساب المنشورة",code:"أدخل كود هدية الإطار",use:"استخدام الكود",available:"الإطارات المتاحة",current:"إطارات الحساب الحالية والجديدة",dragon:"التنين الأزرق",equip:"تجهيز",unequip:"إلغاء التجهيز",new:"تصميم جديد",preparing:"قيد التجهيز",photos:"صور الملف الشخصي",photosDesc:"خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.",colors:"ألوان الاسم",colorsDesc:"قريباً ستتمكن من اختيار لون مميز لاسم حسابك.",soon:"قريباً",eyebrow:"OXIDE HUB • أسلوبك الشخصي"},
-en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon",eyebrow:"OXIDE HUB • PERSONAL STYLE"},
-ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро",eyebrow:"OXIDE HUB • ЛИЧНЫЙ СТИЛЬ"}
+ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصورة",back:"رجوع ↩",title:"مركز التخصيص",wallet:"✦ إطاراتي",tabs:["إطار عادي","إطارات متحركة","صورة شخصية","ألوان الاسم"],offers:"العروض المتوفرة حاليًا",published:"إطارات الحساب المنشورة",code:"أدخل كود هدية الإطار",use:"استخدام الكود",available:"الإطارات المتاحة",current:"إطارات الحساب الحالية والجديدة",dragon:"التنين الأزرق",equip:"تجهيز",unequip:"إلغاء التجهيز",new:"تصميم جديد",preparing:"قيد التجهيز",animated:"الإطارات المتحركة",animatedDesc:"هذا القسم مخصص للإطارات المتحركة، لكنه فارغ حاليًا. لن تتم إضافة أو عرض أي إطارات متحركة.",photos:"صور الملف الشخصي",photosDesc:"خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.",colors:"ألوان الاسم",colorsDesc:"قريباً ستتمكن من اختيار لون مميز لاسم حسابك.",soon:"قريباً",eyebrow:"OXIDE HUB • أسلوبك الشخصي"},
+en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Animated Frames","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",animated:"Animated Frames",animatedDesc:"This section is reserved for animated frames, but it is currently empty. No animated frames will be added or displayed.",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon",eyebrow:"OXIDE HUB • PERSONAL STYLE"},
+ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Анимированные рамки","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",animated:"Анимированные рамки",animatedDesc:"Этот раздел предназначен для анимированных рамок, но сейчас он пуст. Анимированные рамки добавляться или отображаться не будут.",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро",eyebrow:"OXIDE HUB • ЛИЧНЫЙ СТИЛЬ"}
 };
 Object.assign(W.ar,{featured:"⭐ إطار مميز",normal:"إطار عادي",owned:"مملوك لك",free:"مجاني",ads:"إعلانات: ",price:"السعر: ",points:"نقطة",buy:"شراء بالنقاط",claim:"استلام مجانًا",watch:"▶ مشاهدة إعلان (",noFrames:"لا توجد إطارات جديدة منشورة حاليًا.",loadError:"تعذر تحميل الإطارات: ",codeInvalid:"تحقق من كود الهدية وحاول مجددًا.",checking:"جارٍ التحقق من الكود...",codeSuccess:"تم تفعيل الكود! ستجد إشعارًا لاستلام الإطار يدويًا.",codeError:"تعذر استخدام الكود: ",soonNormal:"🟣🔵 سيتم إضافة إطارات عادية جديدة قريباً."});
 Object.assign(W.en,{featured:"⭐ Featured frame",normal:"Regular frame",owned:"Owned by you",free:"Free",ads:"Ads: ",price:"Price: ",points:"points",buy:"Buy with points",claim:"Claim for free",watch:"▶ Watch ad (",noFrames:"No new frames have been published yet.",loadError:"Could not load frames: ",codeInvalid:"Check the gift code and try again.",checking:"Checking code...",codeSuccess:"Code activated! You will receive a notification to claim the frame manually.",codeError:"Could not use code: ",soonNormal:"🟣🔵 New regular frames will be added soon."});
@@ -6624,7 +6630,7 @@ set(".oxide-frame-section-heading b","offers",0);set(".oxide-frame-section-headi
 const inp=q("#oxideFrameGiftCodeInput");if(inp)inp.placeholder=w("code");const gb=q(".oxide-frame-gift-redeem button");if(gb)gb.textContent=w("use");
 const a=q("#oxideFrameAbove"),b=q("#oxideFrameBelow");if(a)a.textContent=w("above");if(b)b.textContent=w("below");
 r.querySelectorAll(".oxide-frame-coming-soon strong").forEach(n=>n.textContent=w("new"));r.querySelectorAll(".oxide-frame-coming-soon small").forEach(n=>n.textContent=w("preparing"));
-const panels=r.querySelectorAll(".oxide-frame-soon");if(panels[0]){panels[0].querySelector("h3").textContent=w("photos");panels[0].querySelector("p").textContent=w("photosDesc")}if(panels[1]){panels[1].querySelector("h3").textContent=w("colors");panels[1].querySelector("p").textContent=w("colorsDesc")}
+const panels=r.querySelectorAll(".oxide-frame-soon");if(panels[0]){panels[0].querySelector("h3").textContent=w("animated");panels[0].querySelector("p").textContent=w("animatedDesc")}if(panels[1]){panels[1].querySelector("h3").textContent=w("photos");panels[1].querySelector("p").textContent=w("photosDesc")}if(panels[2]){panels[2].querySelector("h3").textContent=w("colors");panels[2].querySelector("p").textContent=w("colorsDesc")}
 r.querySelectorAll(".oxide-frame-soon-label").forEach(n=>n.textContent=w("soon"));
 const normalFooter=q("#oxideFramePanel1 > .oxide-frame-shop-footer:last-child");if(normalFooter)normalFooter.textContent=w("soonNormal");
 const loading=q("#oxideDynamicFramesList .oxide-frame-shop-footer");if(loading&&loading.textContent.includes("جارٍ تحميل"))loading.textContent=w("loading");
