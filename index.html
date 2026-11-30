@@ -2434,6 +2434,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <div class="oxide-frame-section-heading"><b>العروض المتوفرة حاليًا</b><span>إطارات الحساب المنشورة</span></div>
   <div class="oxide-frame-gift-redeem" style="display:flex;gap:8px;margin:12px 0;padding:10px;border:1px solid rgba(118,151,255,.25);border-radius:13px;background:rgba(23,31,65,.45)"><input id="oxideFrameGiftCodeInput" type="text" maxlength="16" placeholder="أدخل كود هدية الإطار" autocomplete="off" style="flex:1;min-width:0;border:1px solid rgba(130,160,255,.3);border-radius:9px;background:rgba(5,10,30,.65);color:#fff;padding:10px;font-weight:800;text-transform:uppercase"><button type="button" onclick="oxideRedeemFrameGiftCode()" style="border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#246ed5,#694bd0);color:#fff;font-weight:900;white-space:nowrap">استخدام الكود</button></div>
   <div id="oxideFrameGiftRedeemStatus" class="oxide-frame-shop-footer" role="status"></div>
+  <div class="oxide-frame-section-heading"><b>⭐ الإطارات المميزة</b><span>إطارات خاصة بنفس تصميم بطاقات المتجر</span></div>
+  <div id="oxideFeaturedFramesList" class="oxide-frame-grid"><div class="oxide-frame-shop-footer">جارٍ التحميل...</div></div>
+  <div class="oxide-frame-section-heading" style="margin-top:18px"><b>🟦 الإطارات العادية</b><span>الإطارات المتوفرة للجميع</span></div>
   <div id="oxideDynamicFramesList" class="oxide-frame-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
   <div id="oxideDynamicFramesStatus" class="oxide-frame-shop-footer" role="status"></div>
   <div class="oxide-frame-shop-footer">🟣🔵 سيتم إضافة إطارات عادية جديدة قريباً.</div>
@@ -6567,17 +6570,17 @@ function oxideApplyEquippedProfileFrame(){
 
 
 function oxideRenderProfileFrames(){
- const list=document.getElementById("oxideDynamicFramesList"),animatedList=document.getElementById("oxideAnimatedFramesList");if(!list)return;list.replaceChildren();if(animatedList)animatedList.replaceChildren();
+ const list=document.getElementById("oxideDynamicFramesList"),featuredList=document.getElementById("oxideFeaturedFramesList"),animatedList=document.getElementById("oxideAnimatedFramesList");if(!list)return;list.replaceChildren();if(featuredList)featuredList.replaceChildren();if(animatedList)animatedList.replaceChildren();
  const fw=window.oxideFrameWord||((k)=>k);
  const all=oxideProfileFramesState.frames||[];
- const frames=all.filter(frame=>frame.type!=="animated");
+ const featured=all.filter(frame=>frame.type==="featured"),frames=all.filter(frame=>frame.type==="normal");
  const animated=all.filter(frame=>frame.type==="animated");
  const emptyText=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";
  const makeCard=(frame)=>{
 
   const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
   const card=document.createElement("article");card.className="oxide-frame-item"+(equipped?" active":"");
-  const art=document.createElement("div");art.className="oxide-frame-live-avatar";const img=document.createElement("img");img.src=frame.image_url;img.alt=frame.name;art.append(img);
+  const art=document.createElement("div");art.className="oxide-frame-live-avatar";let img;if(String(frame.media_type||"").startsWith("video/")){img=document.createElement("video");img.autoplay=true;img.loop=true;img.muted=true;img.playsInline=true;}else{img=document.createElement("img");img.alt=frame.name;}img.src=frame.image_url;art.append(img);
   const title=document.createElement("strong");title.textContent=frame.name;
   const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?fw("featured"):fw("normal"))+" • "+(owned?fw("owned"):frame.unlock_method==="ads"?(frame.ads_required===0?fw("free"):(fw("ads")+progress+"/"+frame.ads_required)):(fw("price")+Number(frame.points_price).toLocaleString()+" "+fw("points")));
   const button=document.createElement("button");button.type="button";
@@ -6587,6 +6590,7 @@ function oxideRenderProfileFrames(){
   else{button.textContent=fw("watch")+" "+progress+"/"+frame.ads_required;button.className="oxide-dragon-equip";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
   const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);return card;
  };
+ if(featuredList){if(!featured.length)featuredList.textContent=emptyText;else featured.forEach(frame=>featuredList.append(makeCard(frame)));}
  if(!frames.length)list.textContent=emptyText;else frames.forEach(frame=>list.append(makeCard(frame)));
  if(animatedList){if(!animated.length)animatedList.textContent=emptyText;else animated.forEach(frame=>animatedList.append(makeCard(frame)));}
  const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" "+fw("points");
