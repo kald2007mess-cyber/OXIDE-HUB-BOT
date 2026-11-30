@@ -829,6 +829,8 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <div id="svgFrameInfoPage" class="hidden"><div class="card">
 <button class="back" type="button" onclick="closeSvgFrameInfo()">⬅ العودة إلى الإطارات</button>
 <h3 id="svgFrameInfoTitle">معلومات الإطار</h3>
+<button type="button" id="svgFrameRevokeAll" class="danger" onclick="revokeSvgFrameFromAll()" style="display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(255,110,125,.55);background:linear-gradient(135deg,#ef334f,#a90f2d);box-shadow:0 0 16px rgba(239,51,79,.22)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg> سحب الإطار من جميع المستخدمين</button>
+<p class="note">سيُسحب الإطار من كل من يملكه، وسيبقى معروضًا في المتجر ليتم فتحه مجددًا بالإعلانات أو النقاط.</p>
 <p class="note">أنشئ كود هدية؛ كل مستخدم يستعمله يحصل على إشعار، ويجب عليه الضغط على «استلام الإطار» لإضافته إلى حسابه.</p>
 <div class="task-form">
 <div class="field"><label>عدد مرات استخدام الكود</label><input id="svgFrameGiftMaxUses" type="number" min="1" max="1000000" value="100"></div>
@@ -2174,6 +2176,14 @@ async function loadSvgFrameInfo(){
   holders.replaceChildren();if(!data.holders?.length){holders.textContent="لا يوجد مستخدمون يملكون هذا الإطار بعد.";}else data.holders.forEach(user=>{const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px solid rgba(150,140,220,.16);";if(user.photoUrl){const img=document.createElement("img");img.src=user.photoUrl;img.style.cssText="width:36px;height:36px;border-radius:50%;object-fit:cover";row.append(img);}const info=document.createElement("div");info.style.cssText="display:flex;flex-direction:column;min-width:0;";const name=document.createElement("strong");name.textContent=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||user.id;const sub=document.createElement("small");sub.textContent=(user.username?"@"+user.username+" • ":"")+"ID: "+user.id;info.append(name,sub);row.append(info);if(user.telegramUrl){const link=document.createElement("a");link.href=user.telegramUrl;link.target="_blank";link.rel="noopener";link.textContent="فتح";link.style.cssText="margin-inline-start:auto;color:#8fcaff";row.append(link);}holders.append(row);});
   document.getElementById("svgFrameGiftStatus").textContent="عدد المالكين الحاليين: "+(data.holders?.length||0);
  }catch(e){codes.textContent="تعذر تحميل المعلومات: "+e.message;holders.textContent="";document.getElementById("svgFrameGiftStatus").textContent="تعذر تحميل المعلومات.";}
+}
+async function revokeSvgFrameFromAll(){
+ const frame=svgFrameRows.find(x=>x.id===svgFrameInfoId);if(!frame)return;
+ if(!confirm("تأكيد سحب إطار «"+frame.name+"» من جميع المستخدمين الذين يملكونه؟\n\nسيُزال من حساباتهم ويجب عليهم فتحه من جديد بالإعلانات أو النقاط. سيبقى الإطار في المتجر."))return;
+ const button=document.getElementById("svgFrameRevokeAll"),status=document.getElementById("svgFrameGiftStatus");button.disabled=true;status.textContent="جارٍ سحب الإطار من المستخدمين...";
+ try{const result=await svgFrameRequest({action:"revoke_owners",id:svgFrameInfoId});status.textContent="تم سحب الإطار من "+Number(result.revoked||0)+" مستخدم. الإطار ما زال متاحًا في المتجر.";await loadSvgFrameInfo();}
+ catch(e){status.textContent="تعذر سحب الإطار: "+e.message;}
+ finally{button.disabled=false;}
 }
 async function createSvgFrameGiftCode(){
  const maxUses=Number(document.getElementById("svgFrameGiftMaxUses").value);if(!Number.isSafeInteger(maxUses)||maxUses<1||maxUses>1000000){alert("أدخل عدد استخدامات بين 1 و1,000,000.");return;}
