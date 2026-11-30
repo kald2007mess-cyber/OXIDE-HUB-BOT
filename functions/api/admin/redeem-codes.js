@@ -6,9 +6,9 @@ export async function onRequestPost({request,env}){
  try{
   if(!env.DB)return json({success:false,error:"DATABASE_NOT_CONFIGURED"},500);
   const body=await request.json().catch(()=>({}));
-  const auth=await authorizeAdmin(String(body.initData||""),env,"security");
+  const auth=await authorizeAdmin(String(body.initData||""),env,"redeem_codes");
   if(!auth.ok)return adminAuthResponse(auth);
-  if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+  
   const code=String(body.code||"").trim().toUpperCase();
   const giftCount=Number(body.giftCount);
   const coins=Number(body.coins);
@@ -46,9 +46,9 @@ export async function onRequestGet({request,env}){
  try{
   if(!env.DB)return json({success:false,error:"DATABASE_NOT_CONFIGURED"},500);
   const url=new URL(request.url);
-  const auth=await authorizeAdmin(url.searchParams.get("initData")||"",env,"security");
+  const auth=await authorizeAdmin(url.searchParams.get("initData")||"",env,"redeem_codes");
   if(!auth.ok)return adminAuthResponse(auth);
-  if(!auth.owner)return json({success:false,error:"OWNER_ONLY"},403);
+  
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_redeem_codes(
    id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT NOT NULL UNIQUE,
    gift_count INTEGER NOT NULL,coins INTEGER NOT NULL,benefit_type TEXT NOT NULL DEFAULT 'coins',used_count INTEGER NOT NULL DEFAULT 0,
