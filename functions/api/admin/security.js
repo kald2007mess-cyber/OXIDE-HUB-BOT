@@ -17,7 +17,8 @@ const ALLOWED_PERMISSIONS = [
   "redemption_offers",
   "broadcast",
   "reviews",
-  "activity_log"
+  "activity_log",
+  "ads_stats"
 ];
 
 function json(data, status = 200) {
