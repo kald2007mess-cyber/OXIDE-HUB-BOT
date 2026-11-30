@@ -134,9 +134,13 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const isOwnerPrivateChat = String(message.from.id) === String(env.TELEGRAM_ADMIN_ID) &&
+    const configuredOwnerIds = [
+      env.OXIDE_OWNER_TELEGRAM_ID,
+      env.TELEGRAM_ADMIN_ID
+    ].filter(Boolean).map(value => String(value).trim());
+    const isOwnerPrivateChat = configuredOwnerIds.includes(String(message.from.id)) &&
       String(message.chat.type) === "private" &&
-      String(message.chat.id) === String(env.TELEGRAM_ADMIN_ID);
+      String(message.chat.id) === String(message.from.id);
 
     // When maintenance is enabled in the admin panel, pause bot replies for everyone
     // except the owner's private chat. The existing site maintenance switch controls this.
