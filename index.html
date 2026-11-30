@@ -2432,8 +2432,6 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
  </div>
  <div id="oxideFramePanel1" class="oxide-frame-tab-panel">
   <div class="oxide-frame-section-heading"><b>العروض المتوفرة حاليًا</b><span>إطارات الحساب المنشورة</span></div>
-  <div class="oxide-frame-gift-redeem" style="display:flex;gap:8px;margin:12px 0;padding:10px;border:1px solid rgba(118,151,255,.25);border-radius:13px;background:rgba(23,31,65,.45)"><input id="oxideFrameGiftCodeInput" type="text" maxlength="16" placeholder="أدخل كود هدية الإطار" autocomplete="off" style="flex:1;min-width:0;border:1px solid rgba(130,160,255,.3);border-radius:9px;background:rgba(5,10,30,.65);color:#fff;padding:10px;font-weight:800;text-transform:uppercase"><button type="button" onclick="oxideRedeemFrameGiftCode()" style="border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#246ed5,#694bd0);color:#fff;font-weight:900;white-space:nowrap">استخدام الكود</button></div>
-  <div id="oxideFrameGiftRedeemStatus" class="oxide-frame-shop-footer" role="status"></div>
   <div class="oxide-frame-section-heading" style="margin-top:18px"><b>🟦 الإطارات العادية</b><span>الإطارات المتوفرة للجميع</span></div>
   <div id="oxideDynamicFramesList" class="oxide-frame-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
   <div id="oxideDynamicFramesStatus" class="oxide-frame-shop-footer" role="status"></div>
@@ -5037,13 +5035,13 @@ async function submitRedeemCode(){
  button.disabled=true;status.textContent=msg.checking;
  try{
   if(typeof loadUserId==="function"&&!userIdLoaded){const ready=await loadUserId();if(!ready)throw new Error("سجّل الدخول إلى تيليجرام أولاً.");}
-  const response=await fetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({code})});
+  const isFrameCode=/^OXF-[A-Z0-9]{12}$/.test(code);const response=await fetch(isFrameCode?"/api/redeem-frame-code":"/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({code})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.success){
-   const messages={CODE_NOT_FOUND:msg.notFound,CODE_ALREADY_REDEEMED:msg.used,CODE_EXHAUSTED:msg.exhausted,CODE_EXPIRED:msg.expired,CODE_NOT_AVAILABLE:msg.unavailable,NO_TELEGRAM_SESSION:msg.login};
+   const messages={CODE_NOT_FOUND:msg.notFound,CODE_ALREADY_REDEEMED:msg.used,CODE_EXHAUSTED:msg.exhausted,CODE_EXPIRED:msg.expired,CODE_NOT_AVAILABLE:msg.unavailable,CODE_ALREADY_USED:msg.used,FRAME_ALREADY_OWNED:lang==="ru"?"Эта рамка у вас уже есть.":lang==="en"?"You already own this frame.":"أنت تملك هذا الإطار بالفعل.",FRAME_NOT_FOUND:msg.notFound,NO_TELEGRAM_SESSION:msg.login};
    throw new Error(messages[result.error]||msg.failed);
   }
-  status.textContent=result.goAccess?msg.go:msg.coins.replace("{n}",Number(result.coins||0).toLocaleString("en"));
+  status.textContent=isFrameCode?(lang==="ru"?"Код рамки активирован! Откройте уведомления, чтобы получить рамку.":lang==="en"?"Frame code redeemed! Open notifications to claim your frame.":"تم استرداد رمز الإطار! افتح الإشعارات لاستلام إطارك."):result.goAccess?msg.go:msg.coins.replace("{n}",Number(result.coins||0).toLocaleString("en"));
   input.value="";
   if(result.goAccess)await loadPlatformAdProgress();
   await loadNotifications(false);
@@ -7252,5 +7250,26 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 #framesPage .oxide-dragon-actions button:disabled{opacity:.55!important;animation:none!important}
 #framesPage .oxide-frame-live-avatar img{object-fit:contain}
 @keyframes oxideFrameButtonPulse{0%,100%{filter:brightness(1);box-shadow:0 0 8px rgba(35,135,255,.25),0 0 16px rgba(147,65,232,.18),inset 0 1px 0 rgba(255,255,255,.2)}50%{filter:brightness(1.16);box-shadow:0 0 15px rgba(35,135,255,.55),0 0 27px rgba(147,65,232,.42),inset 0 1px 0 rgba(255,255,255,.3)}}
+@media(prefers-reduced-motion:reduce){#framesPage .oxide-dragon-actions button{animation:none!important}}
+</style>
+
+
+<style id="oxide-frame-shop-blue-violet-final">
+#framesPage .oxide-dragon-actions button,
+#framesPage .oxide-dragon-actions button.oxide-dragon-equip,
+#framesPage .oxide-dragon-actions button.oxide-dragon-cancel{
+ background:linear-gradient(115deg,#147de8 0%,#5264e8 48%,#963fe0 100%)!important;
+ border:1px solid rgba(165,190,255,.72)!important;
+ color:#fff!important;
+ box-shadow:0 0 10px rgba(35,135,255,.32),0 0 22px rgba(147,65,232,.24),inset 0 1px 0 rgba(255,255,255,.22)!important;
+ animation:oxideFrameButtonPulse 2.4s ease-in-out infinite!important;
+}
+#framesPage .oxide-dragon-actions button:active{transform:scale(.97)!important;filter:brightness(1.18)!important}
+#framesPage .oxide-dragon-actions button:disabled{opacity:.55!important;animation:none!important}
+#oxideRedeemSubmit,.oxide-redeem-submit{
+ background:linear-gradient(115deg,#147de8 0%,#5264e8 48%,#963fe0 100%)!important;
+ border:1px solid rgba(165,190,255,.72)!important;
+ box-shadow:0 0 10px rgba(35,135,255,.3),0 0 20px rgba(147,65,232,.22)!important;
+}
 @media(prefers-reduced-motion:reduce){#framesPage .oxide-dragon-actions button{animation:none!important}}
 </style>
