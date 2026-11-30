@@ -2135,12 +2135,9 @@ let svgFrameAdminTab="featured";
 function setSvgFrameAdminTab(tab){svgFrameAdminTab=tab==="normal"?"normal":"featured";document.querySelectorAll("[data-frame-tab]").forEach(b=>b.classList.toggle("active",b.dataset.frameTab===svgFrameAdminTab));renderSvgFrames();}
 function renderSvgFrames(){
 const list=document.getElementById("svgFramesList");list.replaceChildren();
-const builtin=svgFrameAdminTab==="featured"?[
-{name:"التنين الأزرق",image_url:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif",note:"إطار متحرك موجود مسبقًا في البوت"},
-{name:"OXIDE DRAGON",image_url:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif",note:"إطار متحرك موجود مسبقًا في البوت"}
-]:[];
+const builtin=[];
 const rows=svgFrameRows.filter(x=>x.type===svgFrameAdminTab);
-if(!rows.length&&!builtin.length){list.textContent=svgFrameAdminTab==="featured"?"لا توجد إطارات مميزة منشورة حاليًا.":"لا توجد إطارات عادية منشورة حاليًا.";return;}
+if(!rows.length){list.textContent=svgFrameAdminTab==="featured"?"لا توجد إطارات مميزة منشورة حاليًا.":"لا توجد إطارات عادية منشورة حاليًا.";return;}
 const grid=document.createElement("div");
 grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;";
 for(const frame of [...builtin,...rows]){
@@ -2151,15 +2148,13 @@ const title=document.createElement("strong");title.textContent=frame.name;title.
 const meta=document.createElement("small");meta.style.cssText="display:block;min-height:18px;color:#b7a8d2;font-size:11px;line-height:1.6;margin-bottom:10px;";
 meta.textContent=frame.note||(frame.type==="featured"?"⭐ إطار مميز":"إطار عادي")+" • "+(frame.unlock_method==="ads"?"📺 "+frame.ads_required+" إعلان":"✦ "+Number(frame.points_price||0).toLocaleString("en-US")+" نقطة");
 card.append(img,title,meta);
-if(frame.id){
+{
 const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:auto;";
 const del=document.createElement("button");del.type="button";del.textContent="حذف";del.style.cssText="width:100%;min-height:40px;background:linear-gradient(135deg,#e33b55,#b91f43);color:#fff;border:1px solid rgba(255,140,160,.25);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";
 del.onclick=()=>deleteSvgFrame(frame.id);
 const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";edit.style.cssText="width:100%;min-height:40px;background:linear-gradient(135deg,#2385ed,#3154b8);color:#fff;border:1px solid rgba(125,185,255,.28);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";
 edit.onclick=()=>editSvgFrame(frame.id);
 const info=document.createElement("button");info.type="button";info.textContent="معلومات";info.style.cssText="grid-column:1/-1;width:100%;min-height:40px;background:linear-gradient(135deg,#6546c7,#3479d8);color:#fff;border:1px solid rgba(174,157,255,.35);border-radius:11px;padding:9px 5px;font-size:12px;font-weight:900;";info.onclick=()=>openSvgFrameInfo(frame.id);actions.append(del,edit,info);card.append(actions);
-}else{
-const note=document.createElement("small");note.textContent="إطار أساسي في البوت";note.style.cssText="display:block;color:#7fc9ff;font-size:10px;margin-top:auto;padding-top:8px;";card.append(note);
 }
 grid.append(card);
 }
