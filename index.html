@@ -1894,7 +1894,7 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 .oxide-frame-preview h3{position:relative;margin:0 0 18px;font-size:15px;color:#d9c0ff}
 .oxide-frame-preview-avatar{position:relative;width:116px;height:116px;margin:0 auto 17px;border-radius:50%;background:linear-gradient(145deg,#29345e,#151a38);border:2px solid rgba(143,190,255,.5);box-shadow:0 0 28px rgba(74,126,255,.22)}
 .oxide-frame-preview-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.oxide-frame-preview-avatar:after{content:"";position:absolute;inset:-31px;background:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif") center/100% 100% no-repeat;mix-blend-mode:screen;pointer-events:none}
+.oxide-frame-preview-avatar:after{content:"";position:absolute;inset:-31px;background-image:var(--oxide-preview-frame-url,none);background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen;pointer-events:none}
 .oxide-frame-preview-name{position:relative;font-weight:900;font-size:16px}
 .oxide-frame-preview-note{position:relative;color:#b7a8d2;font-size:11px;margin-top:5px}
 .oxide-frame-section-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}
@@ -1956,10 +1956,10 @@ body.oxide-frame-mode nav.navigation{display:none!important}
 .oxide-frame-soon h3{margin:0 0 8px;color:#eee2ff;font-size:18px}
 .oxide-frame-soon p{margin:0;color:#b4a6cf;font-size:11px;line-height:1.8}
 .oxide-frame-soon-label{margin-top:17px;padding:7px 18px;border:1px solid rgba(151,121,255,.36);border-radius:30px;background:rgba(98,62,174,.16);color:#d9c4ff;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 0 13px rgba(135,89,255,.16)}
-.oxide-frame-animated-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.oxide-frame-animated-grid .oxide-frame-item{min-height:156px}
-.oxide-frame-animated-grid .oxide-frame-item.current{border-color:rgba(73,190,255,.7);box-shadow:0 0 20px rgba(67,157,255,.17)}
-.oxide-frame-animated-grid .oxide-frame-item.soon{opacity:.78}
+.oxide-frame-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.oxide-frame-grid .oxide-frame-item{min-height:156px}
+.oxide-frame-grid .oxide-frame-item.current{border-color:rgba(73,190,255,.7);box-shadow:0 0 20px rgba(67,157,255,.17)}
+.oxide-frame-grid .oxide-frame-item.soon{opacity:.78}
 .oxide-frame-empty-square{width:68px;height:68px;margin:0 auto 9px;border-radius:19px;border:1px dashed rgba(160,146,210,.4);display:grid;place-items:center;color:#9f8ec3;font-size:25px;background:linear-gradient(145deg,rgba(79,58,131,.12),rgba(39,77,125,.1))}
 .oxide-frame-item.current .oxide-frame-art{margin-bottom:9px}
 .oxide-frame-back{flex:0 0 auto}
@@ -2032,83 +2032,83 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
 </style>
 <style id="oxide-frame-card-size-unify">
 /* توحيد مقاسات بطاقات الإطارات في القسمين */
-#oxideFramePanel2 .oxide-frame-animated-grid{grid-auto-rows:1fr;align-items:stretch}
-#oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+#oxideFramePanel2 .oxide-frame-grid{grid-auto-rows:1fr;align-items:stretch}
+#oxideFramePanel2 .oxide-frame-grid>.oxide-frame-item{
  box-sizing:border-box!important;min-height:264px!important;height:100%!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  justify-content:flex-start!important;padding:14px 9px 12px!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-live-avatar,
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-soon-visual{
  width:112px!important;height:112px!important;min-height:112px!important;
  flex:0 0 112px!important;margin:0 auto 9px!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar img{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-live-avatar img{
  max-width:none!important;max-height:none!important;object-fit:contain!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual svg{width:100%!important;height:100%!important}
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item strong{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-soon-visual svg{width:100%!important;height:100%!important}
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item strong{
  min-height:18px!important;display:flex!important;align-items:center!important;justify-content:center!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item small{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item small{
  min-height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button,
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item>button,
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions{
  margin-top:auto!important;width:100%!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions button{width:100%!important}
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions button{width:100%!important}
 @media(max-width:380px){
- #oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{min-height:254px!important}
+ #oxideFramePanel2 .oxide-frame-grid>.oxide-frame-item{min-height:254px!important}
 }
 </style>
 <style id="oxide-frame-layout-refine-v2">
 /* Balanced spacing and matching frame cards in both sections */
-#oxideFramePanel2 .oxide-frame-animated-grid{
+#oxideFramePanel2 .oxide-frame-grid{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
  grid-auto-rows:1fr!important;align-items:stretch!important;gap:12px!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+#oxideFramePanel2 .oxide-frame-grid>.oxide-frame-item{
  box-sizing:border-box!important;min-width:0!important;width:100%!important;
  min-height:270px!important;height:100%!important;
  padding:15px 10px 12px!important;margin:0!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  justify-content:flex-start!important;gap:0!important;overflow:visible!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-live-avatar,
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-soon-visual{
  position:relative!important;width:116px!important;height:116px!important;
  min-width:116px!important;min-height:116px!important;flex:0 0 116px!important;
  margin:0 auto 12px!important;display:grid!important;place-items:center!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar img{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-live-avatar img{
  position:absolute!important;inset:-8px!important;width:calc(100% + 16px)!important;
  height:calc(100% + 16px)!important;max-width:none!important;max-height:none!important;
  object-fit:contain!important;object-position:center!important;display:block!important;
  transform:none!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual svg{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-soon-visual svg{
  width:100%!important;height:100%!important;max-width:100%!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item strong{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item strong{
  box-sizing:border-box!important;min-height:24px!important;margin:0 0 5px!important;
  padding:0 2px!important;display:flex!important;align-items:center!important;
  justify-content:center!important;text-align:center!important;line-height:1.45!important;
  font-size:12px!important;overflow-wrap:anywhere!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item small{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item small{
  box-sizing:border-box!important;min-height:30px!important;margin:0!important;
  padding:0 2px!important;display:flex!important;align-items:center!important;
  justify-content:center!important;text-align:center!important;line-height:1.5!important;
  font-size:10px!important;overflow-wrap:anywhere!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button,
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item>button,
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions{
  box-sizing:border-box!important;width:100%!important;margin-top:auto!important;
  padding-top:9px!important;flex:0 0 auto!important;
 }
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions button,
-#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button{
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions button,
+#oxideFramePanel2 .oxide-frame-grid .oxide-frame-item>button{
  box-sizing:border-box!important;width:100%!important;min-height:40px!important;
  margin:0!important;padding:9px 5px!important;line-height:1.35!important;
  white-space:normal!important;
@@ -2122,12 +2122,12 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  max-width:52%;text-align:left!important;line-height:1.5!important;
 }
 @media(max-width:380px){
- #oxideFramePanel2 .oxide-frame-animated-grid{gap:9px!important}
- #oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+ #oxideFramePanel2 .oxide-frame-grid{gap:9px!important}
+ #oxideFramePanel2 .oxide-frame-grid>.oxide-frame-item{
   min-height:258px!important;padding:13px 8px 10px!important;
  }
- #oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
- #oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+ #oxideFramePanel2 .oxide-frame-grid .oxide-frame-live-avatar,
+ #oxideFramePanel2 .oxide-frame-grid .oxide-frame-soon-visual{
   width:106px!important;height:106px!important;min-width:106px!important;
   min-height:106px!important;flex-basis:106px!important;
  }
@@ -2135,51 +2135,51 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
 </style>
 <style id="oxide-normal-frame-layout-match">
 /* Balanced spacing and matching frame cards in both sections */
-#oxideFramePanel1 .oxide-frame-animated-grid{
+#oxideFramePanel1 .oxide-frame-grid{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
  grid-auto-rows:1fr!important;align-items:stretch!important;gap:12px!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid>.oxide-frame-item{
+#oxideFramePanel1 .oxide-frame-grid>.oxide-frame-item{
  box-sizing:border-box!important;min-width:0!important;width:100%!important;
  min-height:270px!important;height:100%!important;
  padding:15px 10px 12px!important;margin:0!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  justify-content:flex-start!important;gap:0!important;overflow:visible!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-live-avatar,
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-live-avatar,
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-soon-visual{
  position:relative!important;width:116px!important;height:116px!important;
  min-width:116px!important;min-height:116px!important;flex:0 0 116px!important;
  margin:0 auto 12px!important;display:grid!important;place-items:center!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-live-avatar img{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-live-avatar img{
  position:absolute!important;inset:-8px!important;width:calc(100% + 16px)!important;
  height:calc(100% + 16px)!important;max-width:none!important;max-height:none!important;
  object-fit:contain!important;object-position:center!important;display:block!important;
  transform:none!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-soon-visual svg{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-soon-visual svg{
  width:100%!important;height:100%!important;max-width:100%!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item strong{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item strong{
  box-sizing:border-box!important;min-height:24px!important;margin:0 0 5px!important;
  padding:0 2px!important;display:flex!important;align-items:center!important;
  justify-content:center!important;text-align:center!important;line-height:1.45!important;
  font-size:12px!important;overflow-wrap:anywhere!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item small{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item small{
  box-sizing:border-box!important;min-height:30px!important;margin:0!important;
  padding:0 2px!important;display:flex!important;align-items:center!important;
  justify-content:center!important;text-align:center!important;line-height:1.5!important;
  font-size:10px!important;overflow-wrap:anywhere!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item>button,
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item>button,
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions{
  box-sizing:border-box!important;width:100%!important;margin-top:auto!important;
  padding-top:9px!important;flex:0 0 auto!important;
 }
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions button,
-#oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-item>button{
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item .oxide-dragon-actions button,
+#oxideFramePanel1 .oxide-frame-grid .oxide-frame-item>button{
  box-sizing:border-box!important;width:100%!important;min-height:40px!important;
  margin:0!important;padding:9px 5px!important;line-height:1.35!important;
  white-space:normal!important;
@@ -2193,12 +2193,12 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  max-width:52%;text-align:left!important;line-height:1.5!important;
 }
 @media(max-width:380px){
- #oxideFramePanel1 .oxide-frame-animated-grid{gap:9px!important}
- #oxideFramePanel1 .oxide-frame-animated-grid>.oxide-frame-item{
+ #oxideFramePanel1 .oxide-frame-grid{gap:9px!important}
+ #oxideFramePanel1 .oxide-frame-grid>.oxide-frame-item{
   min-height:258px!important;padding:13px 8px 10px!important;
  }
- #oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-live-avatar,
- #oxideFramePanel1 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+ #oxideFramePanel1 .oxide-frame-grid .oxide-frame-live-avatar,
+ #oxideFramePanel1 .oxide-frame-grid .oxide-frame-soon-visual{
   width:106px!important;height:106px!important;min-width:106px!important;
   min-height:106px!important;flex-basis:106px!important;
  }
@@ -2420,13 +2420,10 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(1,this)">
    <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="7.3" stroke-dasharray="2 2"/><path d="m10 8 2-3 2 2M22 24l-2 3-2-2"/></svg><span>إطار عادي</span>
   </button>
-  <button class="oxide-frame-tab active" type="button" role="tab" aria-selected="true" onclick="switchOxideFrameTab(2,this)">
-   <svg viewBox="0 0 32 32"><path d="M16 3 19 8l6-1-1 6 5 3-5 4 1 6-6-1-3 5-4-5-6 1 1-6-5-4 5-3-1-6 6 1z"/><circle cx="16" cy="16" r="5"/><path d="M16 1v4M31 16h-4M16 31v-4M1 16h4"/></svg><span>إطار متحرك</span>
-  </button>
   <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(3,this)">
    <svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg><span>صورة شخصية</span>
   </button>
-  <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(4,this)">
+  <button class="oxide-frame-tab" type="button" role="tab" aria-selected="false" onclick="switchOxideFrameTab(3,this)">
    <svg viewBox="0 0 32 32"><path d="M5 24 13 6h6l8 18M9 17h14"/><path d="M4 28h24"/><circle cx="25" cy="7" r="2"/><path d="m24 3 1-2 1 2"/></svg><span>ألوان الاسم</span>
   </button>
  </div>
@@ -2434,25 +2431,15 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <div class="oxide-frame-section-heading"><b>العروض المتوفرة حاليًا</b><span>إطارات الحساب المنشورة</span></div>
   <div class="oxide-frame-gift-redeem" style="display:flex;gap:8px;margin:12px 0;padding:10px;border:1px solid rgba(118,151,255,.25);border-radius:13px;background:rgba(23,31,65,.45)"><input id="oxideFrameGiftCodeInput" type="text" maxlength="16" placeholder="أدخل كود هدية الإطار" autocomplete="off" style="flex:1;min-width:0;border:1px solid rgba(130,160,255,.3);border-radius:9px;background:rgba(5,10,30,.65);color:#fff;padding:10px;font-weight:800;text-transform:uppercase"><button type="button" onclick="oxideRedeemFrameGiftCode()" style="border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#246ed5,#694bd0);color:#fff;font-weight:900;white-space:nowrap">استخدام الكود</button></div>
   <div id="oxideFrameGiftRedeemStatus" class="oxide-frame-shop-footer" role="status"></div>
-  <div id="oxideDynamicFramesList" class="oxide-frame-animated-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
+  <div id="oxideDynamicFramesList" class="oxide-frame-grid"><div class="oxide-frame-shop-footer">جارٍ تحميل الإطارات المتوفرة...</div></div>
   <div id="oxideDynamicFramesStatus" class="oxide-frame-shop-footer" role="status"></div>
   <div class="oxide-frame-shop-footer">🟣🔵 سيتم إضافة إطارات عادية جديدة قريباً.</div>
  </div>
- <div id="oxideFramePanel2" class="oxide-frame-tab-panel active">
-  <div class="oxide-frame-section-heading"><b>الإطارات المتاحة</b><span>إطارات الحساب الحالية والجديدة</span></div>
-  <div class="oxide-frame-animated-grid">
-   <article class="oxide-frame-item current" data-oxide-builtin-frame="builtin-dragon-blue"><div class="oxide-frame-live-avatar dragon"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif" alt=""></div><strong>التنين الأزرق</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" id="oxideDragonToggle" class="oxide-dragon-cancel" hidden>إلغاء التجهيز</button></div></article>
-   <article class="oxide-frame-item oxide-frame-current" data-oxide-frame="oxide" data-oxide-builtin-frame="builtin-oxide-dragon"><div class="oxide-frame-live-avatar oxide-dragon-new"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif" alt="OXIDE DRAGON"></div><strong>OXIDE DRAGON</strong><small>إطار متحرك</small><div class="oxide-dragon-actions"><button type="button" id="oxideDragonNewToggle" class="oxide-dragon-equip" hidden>تجهيز</button></div></article>
 
-   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientB)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientB)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
-   <article class="oxide-frame-item oxide-frame-coming-soon"><div class="oxide-frame-soon-visual"><svg viewBox="0 0 160 100" role="img" aria-label="SOON"><defs><linearGradient id="oxideSoonGradientC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c05cff"/><stop offset="1" stop-color="#36c9ff"/></linearGradient></defs><path d="M18 50C32 8 128 8 142 50S32 92 18 50Z" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="2" opacity=".8"/><circle cx="80" cy="50" r="34" fill="none" stroke="url(#oxideSoonGradientC)" stroke-width="1.5" stroke-dasharray="4 6"/><text x="80" y="56" text-anchor="middle" font-size="20" font-weight="900" letter-spacing="2" fill="url(#oxideSoonGradientC)">SOON</text></svg></div><strong>تصميم جديد</strong><small>قيد التجهيز</small><button type="button" disabled>SOON</button></article>
-  </div>
-
- </div>
- <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
+ <div id="oxideFramePanel2" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="5"/><circle cx="16" cy="13" r="4"/><path d="M8 25c1.7-4 4.3-6 8-6s6.3 2 8 6"/></svg></div><h3>صور الملف الشخصي</h3><p>خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.</p><div class="oxide-frame-soon-label">SOON</div></div>
  </div>
- <div id="oxideFramePanel4" class="oxide-frame-tab-panel">
+ <div id="oxideFramePanel3" class="oxide-frame-tab-panel">
   <div class="oxide-frame-soon"><div class="oxide-frame-soon-icon"><svg viewBox="0 0 32 32"><path d="M5 24 13 6h6l8 18M9 17h14M4 28h24"/></svg></div><h3>ألوان الاسم</h3><p>قريباً ستتمكن من اختيار لون مميز لاسم حسابك.</p><div class="oxide-frame-soon-label">SOON</div></div>
  </div>
 </section>
@@ -6516,7 +6503,7 @@ function openOxideFrameShop(){
 
 <script id="oxide-frame-tabs-script">
 function switchOxideFrameTab(number,button){
- for(let i=1;i<=4;i++){
+ for(let i=1;i<=3;i++){
   const panel=document.getElementById("oxideFramePanel"+i);
   if(panel)panel.classList.toggle("active",i===number);
  }
@@ -6546,67 +6533,30 @@ function setOxideFrameLayer(layer){
  setOxideFrameLayer(layer);
 })();
 
-const OXIDE_ANIMATED_FRAMES={dragon:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif",oxide:"https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/f5746db62fc31fc59905d97d89047683d2508d45/assets/frames/oxide_dragon_transparent_075x.gif"};
-function setOxideAnimatedFrame(frame){
- const selected=frame==="dragon"||frame==="oxide"?frame:"";
- const avatar=document.querySelector("#accountPage .oxide-profile-avatar");
- const preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");
- const dragonCard=document.querySelector('#oxideFramePanel2 .oxide-frame-item.current');
- const oxideCard=document.querySelector('#oxideFramePanel2 [data-oxide-frame="oxide"]');
- [[dragonCard,"dragon"],[oxideCard,"oxide"]].forEach(([card,key])=>{if(card)card.classList.toggle("active",selected===key);});
- if(avatar){if(selected)avatar.style.setProperty("--oxide-profile-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else avatar.style.removeProperty("--oxide-profile-frame-url");avatar.classList.toggle("oxide-dragon-disabled",!selected);}
- if(preview){if(selected)preview.style.setProperty("--oxide-preview-frame-url",'url("'+OXIDE_ANIMATED_FRAMES[selected]+'")');else preview.style.removeProperty("--oxide-preview-frame-url");preview.classList.toggle("oxide-no-frame",!selected);}
- try{localStorage.setItem("oxideEquippedAnimatedFrame",selected);localStorage.setItem("oxideDragonFrameEquipped",selected==="dragon"?"true":"false");}catch(e){}
- if(typeof oxideSyncBuiltinFrameControls==="function")oxideSyncBuiltinFrameControls();
-}
-function selectOxideAnimatedFrame(frame){const id=frame==="dragon"?"builtin-dragon-blue":"builtin-oxide-dragon";const equipped=oxideProfileFramesState.equipped===id;oxideEquipProfileFrame(id,equipped);}
-function toggleOxideDragonFrame(){selectOxideAnimatedFrame("dragon");}
+function setOxideAnimatedFrame(){const avatar=document.querySelector("#accountPage .oxide-profile-avatar"),preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");[avatar,preview].forEach(el=>{if(el){el.style.removeProperty("--oxide-profile-frame-url");el.style.removeProperty("--oxide-preview-frame-url");el.classList.remove("oxide-dragon-disabled","oxide-no-frame");}});try{localStorage.removeItem("oxideEquippedAnimatedFrame");localStorage.removeItem("oxideDragonFrameEquipped");}catch(e){}}
 </script>
 <script id="oxide-dynamic-profile-frames">
 let oxideProfileFramesState={frames:[],owned:[],revoked:[],equipped:"",points:0,adProgress:{}};
 let oxideFrameAdBusy=false;
 async function oxideLoadProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;
- try{const response=await fetch("/api/profile-frames",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");oxideProfileFramesState=data;oxideRenderProfileFrames();oxideSyncBuiltinFrameControls();oxideApplyEquippedProfileFrame();}
+ try{const response=await fetch("/api/profile-frames",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"LOAD_FAILED");oxideProfileFramesState=data;oxideRenderProfileFrames();oxideApplyEquippedProfileFrame();}
  catch(error){list.textContent=(window.oxideFrameWord?window.oxideFrameWord("loadError"):"تعذر تحميل الإطارات: ")+error.message;}
 }
 function oxideApplyEquippedProfileFrame(){
- const id=oxideProfileFramesState.equipped,frame=oxideProfileFramesState.frames.find(x=>x.id===id);
- const builtin=id==="builtin-dragon-blue"?"dragon":id==="builtin-oxide-dragon"?"oxide":"";
- if(builtin){setOxideAnimatedFrame(builtin);window.__oxideDynamicFrameWasApplied=false;return;}
- setOxideAnimatedFrame("");
+ const frame=oxideProfileFramesState.frames.find(x=>x.id===oxideProfileFramesState.equipped);
  const avatar=document.querySelector("#accountPage .oxide-profile-avatar"),preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");
- if(!frame?.image_url){
-  if(window.__oxideDynamicFrameWasApplied){let legacy="";try{legacy=localStorage.getItem("oxideEquippedAnimatedFrame")||"";}catch(e){}if(legacy!=="dragon"&&legacy!=="oxide")legacy="";if(typeof setOxideAnimatedFrame==="function")setOxideAnimatedFrame(legacy);window.__oxideDynamicFrameWasApplied=false;}
-  return;
- }
- window.__oxideDynamicFrameWasApplied=true;
- [avatar,preview].forEach(el=>{if(!el)return;el.style.setProperty("--oxide-profile-frame-url",'url("'+frame.image_url.replace(/["\\]/g,"")+'")');el.style.setProperty("--oxide-preview-frame-url",'url("'+frame.image_url.replace(/["\\]/g,"")+'")');el.classList.remove("oxide-no-frame");});
+ [avatar,preview].forEach(el=>{if(!el)return;el.style.removeProperty("--oxide-profile-frame-url");el.style.removeProperty("--oxide-preview-frame-url");});
+ if(!frame?.image_url){setOxideAnimatedFrame();return;}
+ const safeUrl=String(frame.image_url).replace(/["\\]/g,"");
+ [avatar,preview].forEach(el=>{if(!el)return;el.style.setProperty("--oxide-profile-frame-url",'url("'+safeUrl+'")');el.style.setProperty("--oxide-preview-frame-url",'url("'+safeUrl+'")');el.classList.remove("oxide-no-frame","oxide-dragon-disabled");});
 }
-function oxideSyncBuiltinFrameControls(){
- const items=[["builtin-dragon-blue","oxideDragonToggle"],["builtin-oxide-dragon","oxideDragonNewToggle"]];
- const fw=window.oxideFrameWord||((k)=>k);
- for(const [id,buttonId] of items){
-  const button=document.getElementById(buttonId);if(!button)continue;
-  const frame=(oxideProfileFramesState.frames||[]).find(x=>x.id===id);
-  const card=document.querySelector('[data-oxide-builtin-frame="'+id+'"]');
-  if(card)card.style.display=frame?"":"none";
-  if(!frame){button.hidden=true;continue;}
-  button.hidden=false;button.disabled=false;button.onclick=null;
-  const revoked=(oxideProfileFramesState.revoked||[]).includes(id);
-  const owned=(oxideProfileFramesState.owned||[]).includes(id);
-  const equipped=oxideProfileFramesState.equipped===id;
-  if(revoked){button.textContent=currentLanguage==="ru"?"Отозвана":currentLanguage==="en"?"Revoked":"تم سحب الإطار";button.disabled=true;button.className="oxide-dragon-cancel";}
-  else if(owned){button.textContent=equipped?fw("unequip"):fw("equip");button.className=equipped?"oxide-dragon-cancel":"oxide-dragon-equip";button.onclick=()=>oxideEquipProfileFrame(id,equipped);}
-  else if(frame.unlock_method==="points"){button.textContent=fw("buy");button.className="oxide-dragon-equip";button.onclick=()=>oxideBuyProfileFrame(id);}
-  else if(Number(frame.ads_required)===0){button.textContent=fw("claim");button.className="oxide-dragon-equip";button.onclick=()=>oxideClaimFreeProfileFrame(id);}
-  else{button.textContent=fw("watch");button.className="oxide-dragon-equip";button.onclick=()=>oxideWatchFrameAd(id);}
- }
-}
+
+
 function oxideRenderProfileFrames(){
  const list=document.getElementById("oxideDynamicFramesList");if(!list)return;list.replaceChildren();
  const fw=window.oxideFrameWord||((k)=>k);
- const frames=oxideProfileFramesState.frames||[];
+ const frames=(oxideProfileFramesState.frames||[]).filter(frame=>!String(frame.image_url||"").toLowerCase().includes(".gif"));
  if(!frames.length){list.textContent=currentLanguage==="ru"?"Новые рамки пока не опубликованы.":currentLanguage==="en"?"No new frames have been published yet.":"لا توجد إطارات جديدة منشورة حاليًا.";return;}
  for(const frame of frames){
   const owned=(oxideProfileFramesState.owned||[]).includes(frame.id),equipped=oxideProfileFramesState.equipped===frame.id,progress=Number(oxideProfileFramesState.adProgress?.[frame.id]||0);
@@ -6650,8 +6600,6 @@ async function oxideWatchFrameAd(id){
 }
 const oxideOriginalOpenFrameShop=window.openOxideFrameShop;
 window.openOxideFrameShop=function(){if(typeof oxideOriginalOpenFrameShop==="function")oxideOriginalOpenFrameShop();oxideLoadProfileFrames();};
-const oxideLegacySelectAnimatedFrame=window.selectOxideAnimatedFrame;
-window.selectOxideAnimatedFrame=function(frame){if(typeof oxideLegacySelectAnimatedFrame==="function")oxideLegacySelectAnimatedFrame(frame);const equipped=oxideProfileFramesState.equipped;if(equipped)oxideFramePost({action:"unequip",id:equipped}).then(()=>{oxideProfileFramesState.equipped="";window.__oxideDynamicFrameWasApplied=false;}).catch(()=>{});};
 oxideLoadProfileFrames();
 </script>
 
@@ -6659,9 +6607,9 @@ oxideLoadProfileFrames();
 <script id="oxide-frames-language-patch">
 (function(){
 const W={
-ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصورة",back:"رجوع ↩",title:"مركز التخصيص",wallet:"✦ إطاراتي",tabs:["إطار عادي","إطار متحرك","صورة شخصية","ألوان الاسم"],offers:"العروض المتوفرة حاليًا",published:"إطارات الحساب المنشورة",code:"أدخل كود هدية الإطار",use:"استخدام الكود",available:"الإطارات المتاحة",current:"إطارات الحساب الحالية والجديدة",dragon:"التنين الأزرق",animated:"إطار متحرك",equip:"تجهيز",unequip:"إلغاء التجهيز",new:"تصميم جديد",preparing:"قيد التجهيز",photos:"صور الملف الشخصي",photosDesc:"خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.",colors:"ألوان الاسم",colorsDesc:"قريباً ستتمكن من اختيار لون مميز لاسم حسابك.",soon:"قريباً",eyebrow:"OXIDE HUB • أسلوبك الشخصي"},
-en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Animated Frame","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",animated:"Animated frame",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon",eyebrow:"OXIDE HUB • PERSONAL STYLE"},
-ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Анимированная рамка","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",animated:"Анимированная рамка",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро",eyebrow:"OXIDE HUB • ЛИЧНЫЙ СТИЛЬ"}
+ar:{above:"الإطار فوق الصورة",below:"الإطار خلف الصورة",back:"رجوع ↩",title:"مركز التخصيص",wallet:"✦ إطاراتي",tabs:["إطار عادي","صورة شخصية","ألوان الاسم"],offers:"العروض المتوفرة حاليًا",published:"إطارات الحساب المنشورة",code:"أدخل كود هدية الإطار",use:"استخدام الكود",available:"الإطارات المتاحة",current:"إطارات الحساب الحالية والجديدة",dragon:"التنين الأزرق",equip:"تجهيز",unequip:"إلغاء التجهيز",new:"تصميم جديد",preparing:"قيد التجهيز",photos:"صور الملف الشخصي",photosDesc:"خيارات وتنسيقات جديدة لصورة حسابك قيد التجهيز.",colors:"ألوان الاسم",colorsDesc:"قريباً ستتمكن من اختيار لون مميز لاسم حسابك.",soon:"قريباً",eyebrow:"OXIDE HUB • أسلوبك الشخصي"},
+en:{above:"Frame above picture",below:"Frame behind picture",back:"Back ↩",title:"Customization Center",wallet:"✦ My Frames",tabs:["Regular Frame","Profile Picture","Name Colors"],offers:"Currently Available Offers",published:"Published profile frames",code:"Enter frame gift code",use:"Redeem Code",available:"Available Frames",current:"Current and new profile frames",dragon:"Blue Dragon",equip:"Equip",unequip:"Unequip",new:"New Design",preparing:"In preparation",photos:"Profile Pictures",photosDesc:"New options and layouts for your profile picture are in preparation.",colors:"Name Colors",colorsDesc:"Soon you will be able to choose a special color for your account name.",soon:"Coming soon",eyebrow:"OXIDE HUB • PERSONAL STYLE"},
+ru:{above:"Рамка поверх фото",below:"Рамка за фото",back:"Назад ↩",title:"Центр персонализации",wallet:"✦ Мои рамки",tabs:["Обычная рамка","Фото профиля","Цвет имени"],offers:"Доступные предложения",published:"Опубликованные рамки профиля",code:"Введите код подарочной рамки",use:"Активировать код",available:"Доступные рамки",current:"Текущие и новые рамки профиля",dragon:"Синий дракон",equip:"Надеть рамку",unequip:"Снять рамку",new:"Новый дизайн",preparing:"В разработке",photos:"Фотографии профиля",photosDesc:"Новые варианты оформления фотографии профиля находятся в разработке.",colors:"Цвета имени",colorsDesc:"Скоро вы сможете выбрать особый цвет имени аккаунта.",soon:"Скоро",eyebrow:"OXIDE HUB • ЛИЧНЫЙ СТИЛЬ"}
 };
 Object.assign(W.ar,{featured:"⭐ إطار مميز",normal:"إطار عادي",owned:"مملوك لك",free:"مجاني",ads:"إعلانات: ",price:"السعر: ",points:"نقطة",buy:"شراء بالنقاط",claim:"استلام مجانًا",watch:"▶ مشاهدة إعلان (",noFrames:"لا توجد إطارات جديدة منشورة حاليًا.",loadError:"تعذر تحميل الإطارات: ",codeInvalid:"تحقق من كود الهدية وحاول مجددًا.",checking:"جارٍ التحقق من الكود...",codeSuccess:"تم تفعيل الكود! ستجد إشعارًا لاستلام الإطار يدويًا.",codeError:"تعذر استخدام الكود: ",soonNormal:"🟣🔵 سيتم إضافة إطارات عادية جديدة قريباً."});
 Object.assign(W.en,{featured:"⭐ Featured frame",normal:"Regular frame",owned:"Owned by you",free:"Free",ads:"Ads: ",price:"Price: ",points:"points",buy:"Buy with points",claim:"Claim for free",watch:"▶ Watch ad (",noFrames:"No new frames have been published yet.",loadError:"Could not load frames: ",codeInvalid:"Check the gift code and try again.",checking:"Checking code...",codeSuccess:"Code activated! You will receive a notification to claim the frame manually.",codeError:"Could not use code: ",soonNormal:"🟣🔵 New regular frames will be added soon."});
