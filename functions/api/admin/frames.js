@@ -28,6 +28,7 @@ if(action==="revoke_owners"){
   env.DB.prepare("INSERT INTO oxide_frame_revocations(user_uuid,frame_id,revoked_at) SELECT user_uuid,frame_id,? FROM oxide_user_frames WHERE frame_id=? ON CONFLICT(user_uuid,frame_id) DO UPDATE SET revoked_at=excluded.revoked_at").bind(Date.now(),id),
   env.DB.prepare("DELETE FROM oxide_user_frames WHERE frame_id=?").bind(id),
   env.DB.prepare("DELETE FROM oxide_user_frame_ad_progress WHERE frame_id=?").bind(id),
+  env.DB.prepare("UPDATE oxide_frame_gift_codes SET active=0 WHERE frame_id=?").bind(id),
   env.DB.prepare("UPDATE oxide_user_frame_settings SET equipped_frame_id=NULL,updated_at=? WHERE equipped_frame_id=?").bind(Math.floor(Date.now()/1000),id)
  ]);
  return json({success:true,revoked:Number(count?.total||0)});
