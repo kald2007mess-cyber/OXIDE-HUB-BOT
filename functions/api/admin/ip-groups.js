@@ -37,11 +37,23 @@ export async function onRequestPost({request,env}){
         WHERE a.ip_hash=?
         ORDER BY a.last_seen_at DESC
       `).bind(group.ip_hash).all();
+      // A profile join can return more than one row for the same account.
+      // Keep one entry per stable user UUID so the admin view never repeats users.
+      const uniqueUsers=new Map();
+      for(const user of rows.results||[]){
+        const key=String(user.userUuid||user.telegramId||"");
+        if(!key) continue;
+        const existing=uniqueUsers.get(key);
+        if(!existing || Number(user.lastSeenAt||0)>Number(existing.lastSeenAt||0)){
+          uniqueUsers.set(key,{...user,requestCount:0});
+        }
+      }
+      const users=[...uniqueUsers.values()];
       output.push({
         fingerprintLabel:"IP-"+String(group.ip_hash).slice(0,8).toUpperCase(),
-        userCount:Number(group.user_count||0),
+        userCount:users.length,
         lastSeenAt:Number(group.last_seen_at||0),
-        users:(rows.results||[]).map(user=>({...user,requestCount:0}))
+        users
       });
     }
     return json({success:true,groups:output,totalGroups:output.length});
