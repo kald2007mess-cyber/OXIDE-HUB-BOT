@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }) {
     const successfulReferrals = Number(referralStats?.total || 0);
     const grantedRows = await env.DB.prepare("SELECT achievement_id,granted_at FROM oxide_user_achievements WHERE user_uuid=?").bind(userUuid).all().catch(() => ({results:[]}));
     const grantedAchievements = Object.fromEntries((grantedRows.results||[]).map(x => [x.achievement_id, Number(x.granted_at||0)]));
-    const achievementCatalogRows = await env.DB.prepare("SELECT id,name,description,image_url,metric,target,sort_order FROM oxide_achievements WHERE active=1 ORDER BY sort_order,id").all().catch(() => ({results:[]}));
+    const achievementCatalogRows = await env.DB.prepare("SELECT id,name,description,image_url,metric,target,sort_order FROM oxide_achievements WHERE active=1 ORDER BY sort_order,id").all().catch(() => ({results:null}));
 
     return json({
       success: true,
@@ -61,7 +61,8 @@ export async function onRequestGet({ request, env }) {
         legend: completedMissions >= 10
       },
       grantedAchievements,
-      achievementCatalog: achievementCatalogRows.results || []
+      achievementCatalog: achievementCatalogRows.results || [],
+      achievementCatalogReady: Array.isArray(achievementCatalogRows.results)
     });
   } catch {
     return json({ success: false, error: "COULD_NOT_LOAD_USER_PROFILE" }, 500);
