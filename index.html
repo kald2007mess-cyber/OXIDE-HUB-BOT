@@ -1901,6 +1901,59 @@ body.oxide-frame-mode nav.navigation{display:none!important}
 .oxide-frame-item.current .oxide-frame-art{margin-bottom:9px}
 .oxide-frame-back{flex:0 0 auto}
 @media(max-width:350px){.oxide-frame-tabs{gap:4px}.oxide-frame-tab{min-height:78px}.oxide-frame-tab span{font-size:8px}}
+
+/* Bottom dock + full-screen frame center */
+body.oxide-frame-mode{
+  min-height:100dvh!important;
+  padding:0 12px!important;
+  padding-bottom:0!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(74,55,151,.25),transparent 55%),
+    radial-gradient(ellipse at 100% 65%,rgba(24,95,170,.13),transparent 52%),
+    linear-gradient(180deg,#08091e 0%,#050b1d 52%,#030816 100%)!important;
+}
+body.oxide-frame-mode .container{
+  min-height:100dvh!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body.oxide-frame-mode #framesPage{
+  flex:1 0 auto!important;
+  width:100%!important;
+  min-height:100dvh!important;
+  padding:16px 0 calc(112px + env(safe-area-inset-bottom))!important;
+  margin:0!important;
+  background:transparent!important;
+}
+body.oxide-frame-mode .oxide-frame-tabs{
+  position:fixed!important;
+  z-index:99999!important;
+  left:50%!important;
+  bottom:calc(9px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(406px,calc(100vw - 24px))!important;
+  margin:0!important;
+  padding:7px!important;
+  gap:6px!important;
+  border:1px solid rgba(133,132,255,.38)!important;
+  border-radius:19px!important;
+  background:rgba(5,9,29,.94)!important;
+  box-shadow:0 0 22px rgba(78,102,255,.22),0 9px 28px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.08)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+  backdrop-filter:blur(18px)!important;
+}
+body.oxide-frame-mode .oxide-frame-tab{
+  min-height:65px!important;
+  padding:7px 2px!important;
+  border-radius:13px!important;
+}
+body.oxide-frame-mode .oxide-frame-tab span{font-size:8.5px!important}
+body.oxide-frame-mode .oxide-frame-tab svg{width:27px!important;height:27px!important}
+body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:calc(100dvh - 245px)}
+@media(max-width:360px){
+  body.oxide-frame-mode .oxide-frame-tabs{width:calc(100vw - 16px)!important;gap:4px!important;padding:5px!important}
+  body.oxide-frame-mode .oxide-frame-tab span{font-size:7.5px!important}
+}
 </style>
 </head>
 <body>
