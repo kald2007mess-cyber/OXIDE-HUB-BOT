@@ -901,15 +901,15 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-profile-card,.oxide-account-stat-card,.oxide-account-menu{background:linear-gradient(145deg,rgba(39,25,61,.96),rgba(15,14,36,.97));border:1px solid rgba(174,111,230,.28);border-radius:19px;box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04)}
 .oxide-profile-card{padding:16px;margin-bottom:21px;position:relative;overflow:hidden}
 .oxide-profile-card:before{content:"";position:absolute;width:150px;height:150px;left:-65px;top:-80px;border-radius:50%;background:rgba(155,75,235,.12);filter:blur(5px)}
-.oxide-profile-top{display:flex;align-items:center;gap:13px;position:relative}
-.oxide-profile-avatar{width:68px;height:68px;flex:0 0 68px;border-radius:20px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#543078,#261638);border:2px solid #a966e5;box-shadow:0 0 19px rgba(166,92,231,.25)}
-.oxide-profile-identity{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px}
+.oxide-profile-top{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;flex-direction:column;text-align:center}
+.oxide-profile-avatar{width:102px;height:102px;flex:0 0 102px;border-radius:20px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#543078,#261638);border:2px solid #a966e5;box-shadow:0 0 19px rgba(166,92,231,.25)}
+.oxide-profile-identity{display:flex;flex:0 0 auto;width:100%;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}
 .oxide-account-stat-icon{font-size:30px!important;line-height:1.2}.tap-balance::before,.skills-wallet::before{font-size:36px}
 .oxide-profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
 /* OXIDE BLUE DRAGON PROFILE FRAME */
 .oxide-profile-avatar{position:relative;overflow:visible;z-index:1}
 .oxide-profile-avatar img{position:relative;z-index:1}
-.oxide-profile-avatar:after{content:"";position:absolute;inset:-19px;background-color:transparent!important;background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif");background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
+.oxide-profile-avatar:after{content:"";position:absolute;inset:-28px;background-color:transparent!important;background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/fc609aa74fca23138b24d0905b41593cf6e3c453/assets/frames/dragon_frame_sticker_transparent.gif");background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
 .oxide-profile-identity strong{font-size:18px;color:#fff;max-width:100%;overflow-wrap:anywhere}
 .oxide-profile-identity>span{font-size:11px;color:#ad96c2}
 .oxide-profile-identity .oxide-account-status{color:#9ee5b8;font-size:10px;display:flex;align-items:center;gap:5px}
@@ -1972,10 +1972,7 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
    <div class="oxide-profile-avatar" aria-hidden="true">👤</div>
    <div class="oxide-profile-identity">
     <strong id="accountDisplayName">مستخدم OXIDE</strong>
-    <span>عضو في OXIDE HUB</span>
-    <span class="oxide-account-status"><i></i> حساب نشط</span>
    </div>
-   <div class="oxide-profile-mark">✦</div>
   </div>
   <div class="oxide-profile-id">
    <div><span>رقم حسابك</span><strong id="userIdValue">—</strong></div>
@@ -2846,8 +2843,7 @@ function renderAccountProfile(){
  if(name){const fullName=[profile.firstName||tgUser?.first_name,profile.lastName||tgUser?.last_name].filter(Boolean).join(" ");name.textContent=fullName||(profile.username?"@"+profile.username:(currentLanguage==="ru"?"Пользователь OXIDE":currentLanguage==="ar"?"مستخدم OXIDE":"OXIDE User"));}
  const avatar=document.querySelector(".oxide-profile-avatar");
  const avatarUrl=profile.photoUrl||tgUser?.photo_url||"/api/avatar";if(avatar){avatar.innerHTML="";const image=document.createElement("img");image.src=avatarUrl;image.alt="Telegram profile";image.referrerPolicy="no-referrer";image.onerror=()=>{avatar.textContent="👤"};avatar.appendChild(image);}
- const identity=document.querySelector(".oxide-profile-identity");
- if(identity&&profile.telegramUrl&&!identity.querySelector(".oxide-telegram-link")){const link=document.createElement("a");link.className="oxide-telegram-link";link.href=profile.telegramUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent=profile.username?"@"+profile.username:(currentLanguage==="ru"?"Открыть профиль Telegram":currentLanguage==="ar"?"فتح ملف Telegram":"Open Telegram profile");identity.appendChild(link);}
+
  const balance=document.getElementById("accountBalanceValue"),earned=document.getElementById("accountEarnedValue"),ads=document.getElementById("accountAdsValue"),refs=document.getElementById("accountReferralsValue");
  const shard=document.getElementById("referralShardBalance"),earnedSource=document.getElementById("referralEarned"),refSource=document.getElementById("referralCount");
  if(balance&&shard)balance.textContent=shard.textContent.trim()||"—";
