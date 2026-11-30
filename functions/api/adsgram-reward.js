@@ -314,7 +314,7 @@ export async function onRequestGet({ request, env }) {
           env.DB.prepare("UPDATE oxide_user_frame_ad_progress SET completed_ads=completed_ads+1,updated_at=? WHERE user_uuid=? AND frame_id=? AND completed_ads<? AND changes()=1").bind(now,identity.user_uuid,frameId,Number(frame.ads_required)),
           env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT ?,?,? WHERE changes()=1 AND (SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?)>=?").bind(identity.user_uuid,frameId,now,identity.user_uuid,frameId,Number(frame.ads_required))
         ]);
-        if (Number(results?.[0]?.meta?.changes || 0)!==1 || Number(results?.[2]?.meta?.changes || 0)!==1) return json({success:false,error:"FRAME_AD_ALREADY_USED"},409);
+        if (Number(results?.[0]?.meta?.changes || 0)!==1 || Number(results?.[1]?.meta?.changes || 0)!==1) return json({success:false,error:"FRAME_AD_ALREADY_USED"},409);
         const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         const completedAds = Number(progress?.completed_ads || 0);
         await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(identity.user_uuid,pendingOffer,"completion",now).run();
