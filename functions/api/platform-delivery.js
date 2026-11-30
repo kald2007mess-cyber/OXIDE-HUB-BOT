@@ -7,7 +7,7 @@ function out(data,status=200){return new Response(JSON.stringify(data),{status,h
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS platform_delivery_config (offer TEXT PRIMARY KEY, message TEXT NOT NULL DEFAULT '', files_json TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)").run();
  const cols=await DB.prepare("PRAGMA table_info(platform_delivery_config)").all();
- if(!(cols.results||[]).some(c=>c.name==="published"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN published INTEGER NOT NULL DEFAULT 1").run();
+ if(!(cols.results||[]).some(c=>c.name==="published"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN published INTEGER NOT NULL DEFAULT 1").run();if(!(cols.results||[]).some(c=>c.name==="delivery_mode"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN delivery_mode TEXT NOT NULL DEFAULT 'file'").run();if(!(cols.results||[]).some(c=>c.name==="delivery_url"))await DB.prepare("ALTER TABLE platform_delivery_config ADD COLUMN delivery_url TEXT NOT NULL DEFAULT ''").run();
  await DB.prepare("CREATE TABLE IF NOT EXISTS beta_delivery_config (id INTEGER PRIMARY KEY CHECK(id=1), message TEXT NOT NULL DEFAULT '', files_json TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)").run();
  await DB.prepare("INSERT OR IGNORE INTO platform_delivery_config(offer,message,files_json,updated_at) SELECT 'beta',message,files_json,updated_at FROM beta_delivery_config WHERE id=1").run();
  const legacy=await DB.prepare("SELECT message,files_json,updated_at FROM beta_delivery_config WHERE id=1").first();
@@ -80,8 +80,10 @@ export async function onRequestGet({request,env}){
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_yoto_unlocks (user_uuid TEXT NOT NULL,offer TEXT NOT NULL,completed_at INTEGER NOT NULL,task_ids_json TEXT NOT NULL DEFAULT '[]',PRIMARY KEY(user_uuid,offer))").run();
   const yotoUnlock=await env.DB.prepare("SELECT 1 AS allowed FROM oxide_yoto_unlocks WHERE user_uuid=? AND offer=?").bind(auth.user,offer).first();
   if(YOTO_GATE_ENABLED&&!yotoUnlock)return out({success:true,yotoRequired:true,offer});
-  const row=await env.DB.prepare("SELECT message,files_json,published FROM platform_delivery_config WHERE offer=?").bind(offer).first();
+  const row=await env.DB.prepare("SELECT message,files_json,published,delivery_mode,delivery_url FROM platform_delivery_config WHERE offer=?").bind(offer).first();
   if(!row||Number(row.published??1)!==1)return out({success:false,error:"CONTENT_NOT_PUBLISHED"},404);
+  const deliveryMode=String(row.delivery_mode||"file"),deliveryUrl=String(row.delivery_url||"");
+  if(deliveryMode==="link"&&/^https?:\/\//i.test(deliveryUrl))return out({success:true,offer,message:String(row.message||""),deliveryMode:"link",deliveryUrl,files:[],media:[]});
   let files=[];try{files=JSON.parse(row?.files_json||"[]");}catch{}
   const fileIndex=url.searchParams.get("file");
   if(fileIndex!==null){
