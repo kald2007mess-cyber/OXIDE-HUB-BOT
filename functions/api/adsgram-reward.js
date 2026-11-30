@@ -294,9 +294,25 @@ export async function onRequestGet({ request, env }) {
         return json({ success: true, offer: "wheel", wheelAds: Math.min(10, Number(wheelCount?.completed_ads || 0)) });
       }
       const pending = await env.DB.prepare(
-        "SELECT offer FROM adsgram_pending_offer WHERE user_id=?"
+        "SELECT offer,created_at FROM adsgram_pending_offer WHERE user_id=?"
       ).bind(identity.user_uuid).first();
-      const offer = PLATFORM_OFFERS.includes(String(pending?.offer || "")) ? String(pending.offer) : "island";
+      const pendingOffer = String(pending?.offer || "");
+      if (pendingOffer.startsWith("frame:")) {
+        const frameId = pendingOffer.slice(6);
+        if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
+        const frame = await env.DB.prepare("SELECT id FROM oxide_profile_frames WHERE id=? AND active=1 AND unlock_method='ads'").bind(frameId).first();
+        if (!frame) return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
+        const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
+        if (owned) { await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run(); return json({success:true,offer:pendingOffer,alreadyOwned:true}); }
+        const result = await env.DB.batch([
+          env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer=? AND created_at=?").bind(identity.user_uuid,pendingOffer,Number(pending.created_at)),
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_frames(user_uuid,frame_id,acquired_at) SELECT ?,?,? WHERE changes()=1").bind(identity.user_uuid,frameId,now),
+          env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) SELECT ?,?,'completion',? WHERE changes()=1").bind(identity.user_uuid,pendingOffer,now)
+        ]);
+        if (Number(result?.[0]?.meta?.changes || 0)!==1 || Number(result?.[1]?.meta?.changes || 0)!==1) return json({success:false,error:"FRAME_AD_ALREADY_USED"},409);
+        return json({success:true,offer:pendingOffer,frameId,unlocked:true});
+      }
+      const offer = PLATFORM_OFFERS.includes(pendingOffer) ? pendingOffer : "island";
       const result = await awardVerifiedAd(env.DB, identity.user_uuid, now, offer);
       if (result.success) await notifyAdminAdWatch(env, env.DB, identity.user_uuid, result, offer, now);
       return json(result, result.success ? 200 : result.error === "REWARD_COOLDOWN" ? 429 : 409);
@@ -340,6 +356,17 @@ export async function onRequestPost({ request, env }) {
       if (Number(progress?.completed_ads || 0) >= 10) return json({ success: false, error: "WHEEL_ADS_MAX" }, 409);
       await env.DB.prepare("INSERT INTO oxide_wheel_ad_pending(user_id,created_at,consumed_at) VALUES(?,?,NULL) ON CONFLICT(user_id) DO UPDATE SET created_at=excluded.created_at,consumed_at=NULL").bind(userId, now).run();
       return json({ success: true, offer: "wheel", wheelAds: Number(progress?.completed_ads || 0) });
+    }
+    const frameMatch = /^frame:([a-f0-9-]{20,40})$/i.exec(offer);
+    if (frameMatch) {
+      const frameId = frameMatch[1];
+      const frame = await env.DB.prepare("SELECT id,unlock_method FROM oxide_profile_frames WHERE id=? AND active=1").bind(frameId).first();
+      if (!frame || frame.unlock_method !== "ads") return json({success:false,error:"FRAME_NOT_AVAILABLE"},404);
+      const owned = await env.DB.prepare("SELECT 1 AS yes FROM oxide_user_frames WHERE user_uuid=? AND frame_id=?").bind(userId,frameId).first();
+      if (owned) return json({success:false,error:"FRAME_ALREADY_OWNED"},409);
+      const now = Math.floor(Date.now()/1000);
+      await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,offer,now).run();
+      return json({success:true,offer,frameId});
     }
     if (offer !== "island" && !PLATFORM_OFFERS.includes(offer)) return json({ success: false, error: "INVALID_OFFER" }, 400);
     const now = Math.floor(Date.now() / 1000);
