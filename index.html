@@ -2189,8 +2189,7 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="oxideFrameIconGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d36bff"/><stop offset=".52" stop-color="#8b7bff"/><stop offset="1" stop-color="#42c7ff"/></linearGradient></defs></svg>
  <div class="oxide-frame-profile-preview">
   <div class="oxide-frame-preview-avatar"><img id="oxideFramePreviewAvatar" src="/api/avatar" alt="صورة الملف الشخصي"></div>
-  <strong id="oxideFramePreviewName">مستخدم OXIDE</strong>
-  <small id="oxideFramePreviewUsername">@username</small>
+  <small id="oxideFramePreviewUsername">اسم المستخدم</small>
  </div>
  <div class="oxide-frame-shop-top">
   <button class="oxide-frame-back" type="button" onclick="showPage('account')">رجوع ↩</button>
@@ -3062,11 +3061,9 @@ function updateOxideFrameProfilePreview(){
  const tgUser=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;
  const profile=telegramProfileData||{};
  const image=document.getElementById("oxideFramePreviewAvatar");
- const name=document.getElementById("oxideFramePreviewName");
  const username=document.getElementById("oxideFramePreviewUsername");
  if(image){image.src=profile.photoUrl||tgUser?.photo_url||"/api/avatar";}
- if(name){const fullName=[profile.firstName||tgUser?.first_name,profile.lastName||tgUser?.last_name].filter(Boolean).join(" ");name.textContent=fullName||profile.username||tgUser?.username||"مستخدم OXIDE";}
- if(username){const handle=profile.username||tgUser?.username;username.textContent=handle?"@"+handle:"OXIDE HUB";}
+ if(username){const handle=profile.username||tgUser?.username;username.textContent=handle||"اسم المستخدم";}
 }
 function renderAccountProfile(){
  const tgUser=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;
