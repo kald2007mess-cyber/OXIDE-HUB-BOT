@@ -5,13 +5,14 @@ const READ_ACTIONS = new Set([
   "fetch","refresh","count","summary","proof","messages","completed"
 ]);
 const MUTATING_ENDPOINTS = new Set([
-  "beta-delivery-upload","beta-delivery","broadcast","downloads","download-conditions",
+  "beta-delivery-upload","beta-delivery","broadcast","downloads","download-conditions","frames",
   "maintenance","news","redeem-codes","redemption-offers","reset-ads",
   "reset-data","reviews","rewards","security","support","tasks",
   "platform-delivery","platform-unlock","platform-visibility"
 ]);
 const LABELS = {
   "beta-delivery-upload":"رفع ملف تسليم تجريبي",
+  "frames":"إدارة إطارات الحساب",
   "downloads":"إدارة التنزيلات والملفات",
   "beta-delivery":"إدارة التسليم التجريبي",
   "broadcast":"إرسال منشور / إذاعة",
