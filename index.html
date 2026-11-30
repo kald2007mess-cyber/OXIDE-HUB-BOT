@@ -6585,11 +6585,11 @@ function oxideRenderProfileFrames(){
   const title=document.createElement("strong");title.textContent=frame.name;
   const detail=document.createElement("small");detail.textContent=(frame.type==="featured"?"⭐ إطار مميز":"إطار عادي")+" • "+(owned?"مملوك لك":frame.unlock_method==="ads"?(frame.ads_required===0?"مجاني":("إعلانات: "+progress+"/"+frame.ads_required)):("السعر: "+Number(frame.points_price).toLocaleString()+" نقطة"));
   const button=document.createElement("button");button.type="button";
-  if(owned){button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.onclick=()=>oxideEquipProfileFrame(frame.id,!equipped);}
+  if(owned){button.textContent=equipped?"إلغاء التجهيز":"تجهيز";button.className=equipped?"oxide-dragon-cancel":"oxide-dragon-equip";button.onclick=()=>oxideEquipProfileFrame(frame.id,equipped);}
   else if(frame.unlock_method==="points"){button.textContent="شراء بالنقاط";button.onclick=()=>oxideBuyProfileFrame(frame.id);}
   else if(Number(frame.ads_required)===0){button.textContent="استلام مجانًا";button.onclick=()=>oxideClaimFreeProfileFrame(frame.id);}
   else{button.textContent="▶ مشاهدة إعلان ("+progress+"/"+frame.ads_required+")";button.disabled=oxideFrameAdBusy;button.onclick=()=>oxideWatchFrameAd(frame.id);}
-  card.append(art,title,detail,button);list.append(card);
+  const actions=document.createElement("div");actions.className="oxide-dragon-actions";actions.append(button);card.append(art,title,detail,actions);list.append(card);
  }
  const wallet=document.querySelector(".oxide-frame-wallet");if(wallet)wallet.textContent="✦ "+Number(oxideProfileFramesState.points||0).toLocaleString()+" نقطة";
 }
