@@ -6662,6 +6662,9 @@ const newer=q("#oxideDragonNewToggle");if(newer)newer.textContent=w(localStorage
 r.querySelectorAll(".oxide-frame-coming-soon strong").forEach(n=>n.textContent=w("new"));r.querySelectorAll(".oxide-frame-coming-soon small").forEach(n=>n.textContent=w("preparing"));
 const panels=r.querySelectorAll(".oxide-frame-soon");if(panels[0]){panels[0].querySelector("h3").textContent=w("photos");panels[0].querySelector("p").textContent=w("photosDesc")}if(panels[1]){panels[1].querySelector("h3").textContent=w("colors");panels[1].querySelector("p").textContent=w("colorsDesc")}
 r.querySelectorAll(".oxide-frame-soon-label").forEach(n=>n.textContent=w("soon"));
+const normalFooter=q("#oxideFramePanel1 > .oxide-frame-shop-footer:last-child");if(normalFooter)normalFooter.textContent=w("soonNormal");
+const loading=q("#oxideDynamicFramesList .oxide-frame-shop-footer");if(loading&&loading.textContent.includes("جارٍ تحميل"))loading.textContent=w("loading");
+
 if(typeof oxideRenderProfileFrames==="function")oxideRenderProfileFrames();
 };
 window.applyOxideDailyStreakLanguage=function(){
