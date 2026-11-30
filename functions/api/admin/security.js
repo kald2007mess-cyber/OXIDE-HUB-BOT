@@ -10,7 +10,14 @@ const ALLOWED_PERMISSIONS = [
   "ios",
   "platform_files",
   "maintenance",
-  "stats"
+  "stats",
+  "frames",
+  "redeem_codes",
+  "rewards",
+  "redemption_offers",
+  "broadcast",
+  "reviews",
+  "activity_log"
 ];
 
 function json(data, status = 200) {
