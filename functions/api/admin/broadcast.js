@@ -142,7 +142,8 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
    .bind("BROADCAST_WORKER_ERROR: "+reason,Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
  }
 }
-export async function onRequestPost({request,env,context}){
+export async function onRequestPost(context){
+ const {request,env}=context;
  try{
   if(!env.DB||!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_ADMIN_ID)return json({success:false,error:"SERVER_CONFIGURATION_MISSING"},500);
   const contentType=request.headers.get("Content-Type")||"";
