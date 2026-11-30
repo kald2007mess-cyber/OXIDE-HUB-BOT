@@ -1922,7 +1922,9 @@ body.oxide-frame-mode nav.navigation{display:none!important}
 
 /* Bottom dock + full-screen frame center */
 body.oxide-frame-mode{
+  height:100dvh!important;
   min-height:100dvh!important;
+  overflow:hidden!important;
   padding:0 12px!important;
   padding-bottom:0!important;
   background-color:#030816!important;
@@ -1935,15 +1937,21 @@ body.oxide-frame-mode{
   background-attachment:fixed,fixed!important;
 }
 body.oxide-frame-mode .container{
-  min-height:100dvh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
   display:flex!important;
   flex-direction:column!important;
 }
 body.oxide-frame-mode #framesPage{
-  flex:1 0 auto!important;
+  flex:1 1 auto!important;
   width:100%!important;
-  min-height:100dvh!important;
-  padding:16px 0 calc(112px + env(safe-area-inset-bottom))!important;
+  height:100dvh!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  padding:10px 0 calc(94px + env(safe-area-inset-bottom))!important;
   margin:0!important;
   background:transparent!important;
 }
@@ -1971,7 +1979,7 @@ body.oxide-frame-mode .oxide-frame-tab{
 }
 body.oxide-frame-mode .oxide-frame-tab span{font-size:8.5px!important}
 body.oxide-frame-mode .oxide-frame-tab svg{width:27px!important;height:27px!important}
-body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:calc(100dvh - 245px)}
+body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
 @media(max-width:360px){
   body.oxide-frame-mode .oxide-frame-tabs{width:calc(100vw - 16px)!important;gap:4px!important;padding:5px!important}
   body.oxide-frame-mode .oxide-frame-tab span{font-size:7.5px!important}
