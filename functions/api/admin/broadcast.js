@@ -230,9 +230,14 @@ export async function onRequestPost(context){
    .bind(body,mediaType,fileId,JSON.stringify(safeChannelIds),now).run();
   const jobId=Number(created.meta?.last_row_id||0);
   if(!jobId)return json({success:false,error:"BROADCAST_JOB_CREATE_FAILED"},500);
-  const task=runBroadcast(env,jobId,body,mediaType,fileId,safeChannelIds);
-  if(typeof context?.waitUntil==="function")context.waitUntil(task);
-  else await task;
+  // Cloudflare Pages must run delivery in the background; never hold the admin fetch open
+  // while Telegram messages are sent to every user.
+  if(typeof context?.waitUntil!=="function"){
+   await env.DB.prepare("UPDATE oxide_broadcast_jobs SET status='failed',error_details=? WHERE id=?")
+    .bind("BACKGROUND_EXECUTION_UNAVAILABLE",jobId).run();
+   return json({success:false,error:"BACKGROUND_EXECUTION_UNAVAILABLE",jobId},503);
+  }
+  context.waitUntil(runBroadcast(env,jobId,body,mediaType,fileId,safeChannelIds));
   const total=await env.DB.prepare("SELECT COUNT(DISTINCT ti.telegram_user_id) AS total FROM telegram_identities ti INNER JOIN users u ON u.user_uuid=ti.user_uuid WHERE u.status='active'").first();
   let channelTotal=0;
   if(safeChannelIds.length){const marks=safeChannelIds.map(()=>"?").join(",");const selected=await env.DB.prepare(`SELECT COUNT(*) AS total FROM oxide_broadcast_channels WHERE enabled=1 AND id IN (${marks})`).bind(...safeChannelIds).first();channelTotal=Number(selected?.total||0);}

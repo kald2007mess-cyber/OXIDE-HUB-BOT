@@ -112,8 +112,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "delete") {
-      const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM mission_submissions WHERE mission_id=?").bind(id).first();
-      if (Number(count?.total || 0) > 0) return json({success:false,error:"TASK_HAS_SUBMISSIONS"},409);
+      // Keep mission_submissions as historical records; deleting the task must not erase user submissions.
       const result = await env.DB.prepare("DELETE FROM oxide_admin_missions WHERE id=?").bind(id).run();
       if (Number(result.meta?.changes || 0) !== 1) return json({success:false,error:"TASK_NOT_FOUND"},404);
       return json({success:true});
