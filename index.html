@@ -2030,6 +2030,38 @@ body.oxide-frame-mode #framesPage .oxide-frame-tab-panel{min-height:0!important}
   body.oxide-frame-mode .oxide-frame-tab span{font-size:7.5px!important}
 }
 </style>
+<style id="oxide-frame-card-size-unify">
+/* توحيد مقاسات بطاقات الإطارات في القسمين */
+#oxideFramePanel2 .oxide-frame-animated-grid{grid-auto-rows:1fr;align-items:stretch}
+#oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{
+ box-sizing:border-box!important;min-height:264px!important;height:100%!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;padding:14px 9px 12px!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar,
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual{
+ width:112px!important;height:112px!important;min-height:112px!important;
+ flex:0 0 112px!important;margin:0 auto 9px!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-live-avatar img{
+ max-width:none!important;max-height:none!important;object-fit:contain!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-soon-visual svg{width:100%!important;height:100%!important}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item strong{
+ min-height:18px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item small{
+ min-height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item>button,
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions{
+ margin-top:auto!important;width:100%!important;
+}
+#oxideFramePanel2 .oxide-frame-animated-grid .oxide-frame-item .oxide-dragon-actions button{width:100%!important}
+@media(max-width:380px){
+ #oxideFramePanel2 .oxide-frame-animated-grid>.oxide-frame-item{min-height:254px!important}
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
