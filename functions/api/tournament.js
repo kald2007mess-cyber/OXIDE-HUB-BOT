@@ -1,19 +1,59 @@
 import { getVisitor, json } from "./_lib/session.js";
 
-function currentWeek(nowSeconds){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(nowSeconds*1000));
- const v={};for(const p of parts)if(p.type!=="literal")v[p.type]=p.value;
- const localMidnight=Date.UTC(Number(v.year),Number(v.month)-1,Number(v.day))-3600000;
- const mondayOffset=(new Date(localMidnight+3600000).getUTCDay()+6)%7;
- const start=Math.floor((localMidnight-mondayOffset*86400000)/1000);
- return {key:new Date((start+3600)*1000).toISOString().slice(0,10),start,end:start+7*86400};
-}
+const LIMIT=10;
 async function ensure(DB){
- await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_tournament_ad_events(id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,week_key TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
- await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_tournament_week ON oxide_tournament_ad_events(week_key,user_uuid,created_at)").run();
- await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_tournament_migrations(migration_key TEXT PRIMARY KEY,applied_at INTEGER NOT NULL)").run();
- const reset=await DB.prepare("INSERT OR IGNORE INTO oxide_tournament_migrations(migration_key,applied_at) VALUES('leaderboard_reset_2026_12_01',?)").bind(Math.floor(Date.now()/1000)).run();
- if(Number(reset?.meta?.changes || 0)===1) await DB.prepare("DELETE FROM oxide_tournament_ad_events").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_admin_contests (id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT NOT NULL,type TEXT NOT NULL CHECK(type IN ('ads','referrals')),starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'upcoming',created_at INTEGER NOT NULL,finished_at INTEGER)").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_admin_contest_winners (contest_id INTEGER NOT NULL,rank_no INTEGER NOT NULL,user_uuid TEXT NOT NULL,oxide_id TEXT NOT NULL DEFAULT '',username TEXT NOT NULL DEFAULT '',display_name TEXT NOT NULL DEFAULT '',score INTEGER NOT NULL,first_at INTEGER NOT NULL,PRIMARY KEY(contest_id,rank_no),UNIQUE(contest_id,user_uuid))").run();
+}
+async function rankContest(DB,c){
+ let result;
+ if(c.type==="ads"){
+  result=await DB.prepare(`
+   WITH events AS (
+    SELECT user_id AS user_uuid,created_at FROM adsgram_ad_analytics WHERE event_type='completion' AND created_at>=? AND created_at<?
+    UNION ALL
+    SELECT user_uuid,created_at FROM oxide_tournament_ad_events WHERE created_at>=? AND created_at<?
+   ), totals AS (
+    SELECT user_uuid,COUNT(*) AS score,MIN(created_at) AS first_at FROM events GROUP BY user_uuid
+   )
+   SELECT t.user_uuid,t.score,t.first_at,
+    COALESCE(NULLIF(TRIM(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')),''),NULLIF(p.username,''),u.public_id,'OX User') AS display_name,
+    COALESCE(u.public_id,p.public_id,'') AS oxide_id,COALESCE(p.username,'') AS username,p.photo_url
+   FROM totals t JOIN users u ON u.user_uuid=t.user_uuid AND u.status='active'
+   LEFT JOIN oxide_profiles p ON p.user_uuid=t.user_uuid
+   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC LIMIT ${LIMIT}
+  `).bind(Number(c.starts_at),Number(c.ends_at),Number(c.starts_at),Number(c.ends_at)).all();
+ }else{
+  result=await DB.prepare(`
+   WITH qualified AS (
+    SELECT r.referrer_id AS user_uuid,
+     MIN(
+      COALESCE((SELECT MIN(s.created_at) FROM mission_submissions s WHERE s.user_id=r.referred_id AND s.status='approved'),9223372036854775807),
+      COALESCE((SELECT MIN(tc.claimed_at) FROM telegram_channel_claims tc WHERE tc.user_id=r.referred_id),9223372036854775807),
+      COALESCE((SELECT MIN(pl.created_at) FROM point_ledger pl WHERE pl.user_uuid=r.referred_id AND pl.reason='mission_approved' AND pl.delta>0),9223372036854775807),
+      COALESCE((SELECT MIN(ad.created_at) FROM point_ledger ad WHERE ad.user_uuid=r.referred_id AND ad.reason='adsgram_ad_reward' AND ad.delta>0),9223372036854775807)
+     ) AS qualified_at
+    FROM referrals r
+    WHERE COALESCE(r.risk_score,0)<70 AND r.referrer_id<>r.referred_id
+     AND EXISTS(SELECT 1 FROM users ur WHERE ur.user_uuid=r.referrer_id AND ur.status='active')
+     AND EXISTS(SELECT 1 FROM users uu WHERE uu.user_uuid=r.referred_id AND uu.status='active')
+     AND EXISTS(SELECT 1 FROM telegram_identities ti WHERE ti.user_uuid=r.referrer_id)
+     AND EXISTS(SELECT 1 FROM telegram_identities ti WHERE ti.user_uuid=r.referred_id)
+     AND (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid=r.referrer_id LIMIT 1)
+       <>(SELECT telegram_user_id FROM telegram_identities WHERE user_uuid=r.referred_id LIMIT 1)
+   ), totals AS (
+    SELECT user_uuid,COUNT(*) AS score,MIN(qualified_at) AS first_at FROM qualified
+    WHERE qualified_at>=? AND qualified_at<? GROUP BY user_uuid
+   )
+   SELECT t.user_uuid,t.score,t.first_at,
+    COALESCE(NULLIF(TRIM(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')),''),NULLIF(p.username,''),u.public_id,'OX User') AS display_name,
+    COALESCE(u.public_id,p.public_id,'') AS oxide_id,COALESCE(p.username,'') AS username,p.photo_url
+   FROM totals t JOIN users u ON u.user_uuid=t.user_uuid AND u.status='active'
+   LEFT JOIN oxide_profiles p ON p.user_uuid=t.user_uuid
+   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC LIMIT ${LIMIT}
+  `).bind(Number(c.starts_at),Number(c.ends_at)).all();
+ }
+ return (result.results||[]).map((x,i)=>({rank:i+1,name:String(x.display_name||"OX User").slice(0,40),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
 }
 export async function onRequestGet({request,env}){
  try{
@@ -21,28 +61,25 @@ export async function onRequestGet({request,env}){
   const userUuid=await getVisitor(request,env);
   if(!userUuid)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
   await ensure(env.DB);
-  const now=Math.floor(Date.now()/1000),week=currentWeek(now);
-  const result=await env.DB.prepare(`
-   WITH totals AS (
-    SELECT e.user_uuid,COUNT(*) AS ad_count,MIN(e.created_at) AS first_ad_at
-    FROM oxide_tournament_ad_events e
-    WHERE e.week_key=?
-    GROUP BY e.user_uuid
-   ), ranked AS (
-    SELECT t.user_uuid,t.ad_count,t.first_ad_at,
-     ROW_NUMBER() OVER(ORDER BY t.ad_count DESC,t.first_ad_at ASC,t.user_uuid ASC) AS rank_no
-    FROM totals t
-   )
-   SELECT r.user_uuid,r.ad_count,r.rank_no,
-    COALESCE(NULLIF(TRIM(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')),''),NULLIF(p.username,''),NULLIF(p.public_id,''),'مشارك OXIDE') AS display_name,
-    p.photo_url,p.public_id AS oxide_id
-   FROM ranked r LEFT JOIN oxide_profiles p ON p.user_uuid=r.user_uuid
-   WHERE r.rank_no<=20 OR r.user_uuid=?
-   ORDER BY r.rank_no
-  `).bind(week.key,userUuid).all();
-  const rows=result.results||[];
-  const leaderboard=rows.filter(x=>Number(x.rank_no)<=20).map(x=>({rank:Number(x.rank_no),name:String(x.display_name||"مشارك OXIDE").slice(0,40),oxideId:String(x.oxide_id||""),ads:Number(x.ad_count||0),photoUrl:String(x.photo_url||""),isMe:x.user_uuid===userUuid}));
-  const me=rows.find(x=>x.user_uuid===userUuid);
-  return json({success:true,week:{key:week.key,startsAt:week.start,endsAt:week.end,remainingSeconds:Math.max(0,week.end-now)},leaderboard,myAds:Number(me?.ad_count||0),myRank:Number(me?.rank_no||0),participants:await env.DB.prepare("SELECT COUNT(DISTINCT user_uuid) AS total FROM oxide_tournament_ad_events WHERE week_key=?").bind(week.key).first().then(x=>Number(x?.total||0))});
+  const now=Math.floor(Date.now()/1000);
+  const active=await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE starts_at<=? AND ends_at>? ORDER BY starts_at DESC,id DESC LIMIT 1").bind(now,now).first();
+  const upcoming=active?null:await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE starts_at>? ORDER BY starts_at ASC,id ASC LIMIT 1").bind(now).first();
+  const finished=(!active&&!upcoming)?await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE ends_at<=? ORDER BY ends_at DESC,id DESC LIMIT 1").bind(now).first():null;
+  const contest=active||upcoming||finished;
+  if(!contest)return json({success:true,contest:null,week:{startsAt:0,endsAt:0},leaderboard:[],myAds:0,myRank:0,participants:0});
+  let leaderboard=[];
+  if(contest===finished){
+   const saved=await env.DB.prepare(`
+    SELECT w.rank_no AS rank,w.user_uuid,w.oxide_id,w.username,w.display_name,w.score,w.first_at,p.photo_url
+    FROM oxide_admin_contest_winners w LEFT JOIN oxide_profiles p ON p.user_uuid=w.user_uuid
+    WHERE w.contest_id=? ORDER BY w.rank_no LIMIT ${LIMIT}
+   `).bind(contest.id).all();
+   leaderboard=(saved.results||[]).map(x=>({rank:Number(x.rank),name:String(x.display_name||"OX User"),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
+  }else if(active){
+   leaderboard=await rankContest(env.DB,contest);
+  }
+  const mine=leaderboard.find(x=>x.user_uuid===userUuid)||null;
+  const myRank=mine?mine.rank:0,myAds=mine?mine.ads:0;
+  return json({success:true,contest:{id:Number(contest.id),title:String(contest.title),type:String(contest.type),status:active?"active":upcoming?"upcoming":"finished"},week:{startsAt:Number(contest.starts_at),endsAt:Number(contest.ends_at)},leaderboard:leaderboard.map(x=>({...x,isMe:x.user_uuid===userUuid})),myAds,myRank,participants:leaderboard.length});
  }catch(error){console.error("OXIDE tournament API:",error);return json({success:false,error:"TOURNAMENT_LOAD_FAILED"},500);}
 }
