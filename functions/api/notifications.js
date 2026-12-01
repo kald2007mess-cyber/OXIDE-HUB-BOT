@@ -1,39 +1,51 @@
 import { getVisitor, json } from "./_lib/session.js";
 
+const NOTIFICATION_SCHEMA_READY = new WeakMap();
+
 async function ensureTable(DB) {
-  await DB.prepare(`
-    CREATE TABLE IF NOT EXISTS oxide_notifications (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id TEXT NOT NULL,
-      type TEXT NOT NULL,
-      title TEXT NOT NULL,
-      body TEXT NOT NULL DEFAULT '',
-      reward_points INTEGER NOT NULL DEFAULT 0,
-      created_at INTEGER NOT NULL,
-      read_at INTEGER,
-      claimed_at INTEGER,
-      claim_token TEXT
-    )
-  `).run();
-  await DB.prepare(`CREATE INDEX IF NOT EXISTS idx_oxide_notifications_user ON oxide_notifications(user_id, created_at DESC)`).run();
-  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
-  try { await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run(); } catch (error) { if (!/duplicate column/i.test(String(error?.message || ""))) throw error; }
-  await DB.prepare(`
-    CREATE TABLE IF NOT EXISTS point_ledger (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_uuid TEXT NOT NULL,
-      delta INTEGER NOT NULL,
-      balance_after INTEGER NOT NULL,
-      reason TEXT NOT NULL,
-      reference_type TEXT NOT NULL,
-      reference_id TEXT NOT NULL,
-      created_at INTEGER NOT NULL
-    )
-  `).run();
-  await DB.prepare(`
-    CREATE INDEX IF NOT EXISTS idx_point_ledger_user
-    ON point_ledger(user_uuid, created_at DESC, id DESC)
-  `).run();
+  let setup = NOTIFICATION_SCHEMA_READY.get(DB);
+  if (!setup) {
+    setup = (async () => {
+    await DB.prepare(`
+      CREATE TABLE IF NOT EXISTS oxide_notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL DEFAULT '',
+        reward_points INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        read_at INTEGER,
+        claimed_at INTEGER,
+        claim_token TEXT
+      )
+    `).run();
+    await DB.prepare(`CREATE INDEX IF NOT EXISTS idx_oxide_notifications_user ON oxide_notifications(user_id, created_at DESC)`).run();
+    await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_frame_revocations (user_uuid TEXT NOT NULL,frame_id TEXT NOT NULL,revoked_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,frame_id))").run();
+    try { await DB.prepare("ALTER TABLE oxide_notifications ADD COLUMN frame_id TEXT").run(); } catch (error) { if (!/duplicate column/i.test(String(error?.message || ""))) throw error; }
+    await DB.prepare(`
+      CREATE TABLE IF NOT EXISTS point_ledger (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_uuid TEXT NOT NULL,
+        delta INTEGER NOT NULL,
+        balance_after INTEGER NOT NULL,
+        reason TEXT NOT NULL,
+        reference_type TEXT NOT NULL,
+        reference_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )
+    `).run();
+    await DB.prepare(`
+      CREATE INDEX IF NOT EXISTS idx_point_ledger_user
+      ON point_ledger(user_uuid, created_at DESC, id DESC)
+    `).run();
+    })();
+    NOTIFICATION_SCHEMA_READY.set(DB, setup);
+  }
+  try { await setup; } catch (error) {
+    NOTIFICATION_SCHEMA_READY.delete(DB);
+    throw error;
+  }
 }
 
 export async function onRequestGet({ request, env }) {
