@@ -3,7 +3,7 @@ import { json } from "./_lib/session.js";
 import { authorizeAdmin } from "./_lib/admin-auth.js";
 
 const DEFAULT_MESSAGE =
-  "نعتذر عن الإزعاج، الموقع تحت الصيانة حالياً. سنعود قريباً.";
+  "نعتذر عن الإزعاج، بوت OXIDE HUB تحت الصيانة حالياً. سنعود قريباً.";
 
 async function ensureSiteSettingsTable(DB) {
   await DB.prepare(`
