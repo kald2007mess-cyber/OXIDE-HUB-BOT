@@ -9,6 +9,7 @@ async function authorize(request,env,initData=""){
 }
 async function ensure(DB){
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_characters (id TEXT PRIMARY KEY,name TEXT NOT NULL,health INTEGER NOT NULL DEFAULT 100,defense INTEGER NOT NULL DEFAULT 100,strength INTEGER NOT NULL DEFAULT 100,image_key TEXT,image_url TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
+  try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN rarity TEXT NOT NULL DEFAULT 'common'").run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_character_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
   const seeded=await DB.prepare("SELECT value FROM oxide_warrior_character_meta WHERE key='default_seeded'").first();
   if(!seeded){
@@ -19,10 +20,9 @@ async function ensure(DB){
 }
 export async function onRequestGet({request,env}){
   try{
-    const denied=await authorize(request,env);if(denied)return denied;
     if(!env.DB)return json({success:false,error:"DATABASE_MISSING"},500);
     await ensure(env.DB);
-    const rows=await env.DB.prepare("SELECT id,name,health,defense,strength,image_url AS imageUrl,created_at AS createdAt,updated_at AS updatedAt FROM oxide_warrior_characters ORDER BY created_at ASC").all();
+    const rows=await env.DB.prepare("SELECT id,name,health,defense,strength,rarity,image_url AS imageUrl,created_at AS createdAt,updated_at AS updatedAt FROM oxide_warrior_characters ORDER BY CASE WHEN id='default-warrior' THEN 1 ELSE 0 END,created_at DESC").all();
     return json({success:true,characters:rows.results||[]});
   }catch(e){console.error("skin characters list",e);return json({success:false,error:"LOAD_FAILED"},500);}
 }
@@ -49,6 +49,9 @@ export async function onRequestPost({request,env}){
       const name=String(form.get("name")||"").trim().slice(0,60);
       const health=Number(form.get("health")),defense=Number(form.get("defense")),strength=Number(form.get("strength"));
       const imageKey=String(form.get("imageKey")||"").trim();
+      const allowedRarities=["common","uncommon","rare","legendary","epic","diamond"];
+      const rarity=String(form.get("rarity")||"common");
+      if(!allowedRarities.includes(rarity))return json({success:false,error:"INVALID_RARITY"},400);
       if(!name||![health,defense,strength].every(v=>Number.isInteger(v)&&v>=0&&v<=100000))return json({success:false,error:"INVALID_CHARACTER_DATA"},400);
       if(imageKey&&!/^warrior-characters\/[a-f0-9-]+\.(png|jpg|webp|gif)$/i.test(imageKey))return json({success:false,error:"INVALID_IMAGE"},400);
       const old=id?await env.DB.prepare("SELECT id,image_key,image_url FROM oxide_warrior_characters WHERE id=?").bind(id).first():null;
@@ -57,12 +60,12 @@ export async function onRequestPost({request,env}){
       const key=imageKey||old?.image_key||null;
       const url=imageKey?"/api/skin-character-media?key="+encodeURIComponent(imageKey):(old?.image_url||"/character.gif");
       if(id){
-        await env.DB.prepare("UPDATE oxide_warrior_characters SET name=?,health=?,defense=?,strength=?,image_key=?,image_url=?,updated_at=? WHERE id=?").bind(name,health,defense,strength,key,url,now,id).run();
+        await env.DB.prepare("UPDATE oxide_warrior_characters SET name=?,health=?,defense=?,strength=?,rarity=?,image_key=?,image_url=?,updated_at=? WHERE id=?").bind(name,health,defense,strength,rarity,key,url,now,id).run();
         if(imageKey&&old?.image_key&&old.image_key!==imageKey&&env.PLATFORM_MEDIA)await env.PLATFORM_MEDIA.delete(old.image_key).catch(()=>{});
         return json({success:true,id});
       }
       const newId=crypto.randomUUID();
-      await env.DB.prepare("INSERT INTO oxide_warrior_characters(id,name,health,defense,strength,image_key,image_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(newId,name,health,defense,strength,key,url,now,now).run();
+      await env.DB.prepare("INSERT INTO oxide_warrior_characters(id,name,health,defense,strength,rarity,image_key,image_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(newId,name,health,defense,strength,rarity,key,url,now,now).run();
       return json({success:true,id:newId});
     }
     if(action==="delete"){
