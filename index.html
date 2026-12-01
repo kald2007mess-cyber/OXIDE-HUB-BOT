@@ -7611,7 +7611,8 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 (async function(){try{
 const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.characters))return;
 const styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
-const base=d.characters.find(x=>x.id==="default-warrior");
+const equippedId=d.equippedCharacterId||"default-warrior";
+const base=d.characters.find(x=>x.id===equippedId)||d.characters.find(x=>x.id==="default-warrior");
 if(base){
  const st=styles[base.rarity]||styles.common;
  const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
@@ -7619,11 +7620,11 @@ if(base){
  const home=document.querySelector(".oxide-warrior-card");
  if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",st[1]);home.style.setProperty("--oxide-rarity-border",st[2]);home.style.setProperty("--oxide-rarity-glow",st[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];info.insertBefore(tag,info.querySelector("h2"));}}
 }
-const extras=d.characters.filter(x=>x.id!=="default-warrior");const owned=new Set(d.owned||[]);const adProgress=d.adProgress||{};const equippedId=d.equippedCharacterId||"default-warrior";
+const extras=d.characters.filter(x=>x.id!=="default-warrior");const owned=new Set(d.owned||[]);const adProgress=d.adProgress||{};
 const host=document.getElementById("oxidePublishedWarriors");
 if(host){host.replaceChildren();extras.forEach(c=>{
  const st=styles[c.rarity]||styles.common;
- const card=document.createElement("article");card.className="oxide-published-warrior";card.style.setProperty("--oxide-rarity-bg",st[1]);card.style.setProperty("--oxide-rarity-border",st[2]);card.style.setProperty("--oxide-rarity-glow",st[3]);
+ const card=document.createElement("article");card.className="oxide-published-warrior";card.dataset.characterId=c.id;card.style.setProperty("--oxide-rarity-bg",st[1]);card.style.setProperty("--oxide-rarity-border",st[2]);card.style.setProperty("--oxide-rarity-glow",st[3]);
  const layout=document.createElement("div");layout.className="oxide-warrior-character-layout";
  const character=document.createElement("div");character.className="oxide-warrior-character-side";
  const img=document.createElement("img");img.src=c.imageUrl;img.alt=c.name||"شخصية محارب";img.loading="lazy";
@@ -7650,7 +7651,51 @@ if(host){host.replaceChildren();extras.forEach(c=>{
  }
  actions.append(button);vitals.append(actions);layout.append(character,vitals);card.append(layout);host.appendChild(card);
 });}
-window.oxideSetWarrior=async function(id,mode){try{const f=new FormData();f.append("action",mode);f.append("id",id);const r=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error==="CHARACTER_NOT_OWNED"?"هذه الشخصية غير مقتناة":d.error==="NOT_EQUIPPED"?"هذه الشخصية ليست مجهزة الآن":d.error||"تعذر تحديث الشخصية");location.reload();}catch(e){alert(e.message);}};
+function oxideApplyEquippedCharacter(id,characters){
+ const selected=characters.find(x=>x.id===id)||characters.find(x=>x.id==="default-warrior");
+ if(!selected)return;
+ const st=styles[selected.rarity]||styles.common;
+ const targets=[
+  {root:document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side"),image:"img",name:"h3"},
+  {root:document.querySelector(".oxide-warrior-card"),image:".oxide-warrior-character img",name:".oxide-warrior-info h2"}
+ ];
+ targets.forEach(t=>{
+  if(!t.root)return;
+  const img=t.root.querySelector(t.image),name=t.root.querySelector(t.name);
+  if(img)img.src=selected.imageUrl;
+  if(name)name.textContent=selected.name;
+  t.root.classList.add("oxide-rarity-surface");
+  t.root.style.setProperty("--oxide-rarity-bg",st[1]);
+  t.root.style.setProperty("--oxide-rarity-border",st[2]);
+  t.root.style.setProperty("--oxide-rarity-glow",st[3]);
+  const info=t.root.querySelector(".oxide-warrior-info")||t.root;
+  let tag=info.querySelector(".oxide-rarity-label");
+  if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.before(tag);}
+  tag.textContent=st[0];
+ });
+ document.querySelectorAll("#oxidePublishedWarriors .oxide-published-warrior").forEach(card=>{
+  const button=card.querySelector(".oxide-published-warrior-actions button");
+  const characterId=card.dataset.characterId;
+  if(!button)return;
+  if(characterId===id){button.textContent="إلغاء التجهيز";button.className="oxide-warrior-unequip";button.onclick=()=>window.oxideSetWarrior(characterId,"unequip");}
+  else{button.textContent="تجهيز";button.className="oxide-warrior-equip";button.onclick=()=>window.oxideSetWarrior(characterId,"equip");}
+ });
+}
+window.oxideSetWarrior=async function(id,mode){
+ const buttons=document.querySelectorAll("#oxidePublishedWarriors .oxide-published-warrior-actions button");
+ const clicked=Array.from(buttons).find(b=>b.onclick&&b.closest(".oxide-published-warrior")?.dataset.characterId===id);
+ try{
+  if(clicked){clicked.disabled=true;clicked.textContent="جارٍ الحفظ...";}
+  const f=new FormData();f.append("action",mode);f.append("id",id);
+  const r=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});
+  const result=await r.json();
+  if(!r.ok||!result.success)throw new Error(result.error==="CHARACTER_NOT_OWNED"?"هذه الشخصية غير مقتناة":result.error==="NOT_EQUIPPED"?"هذه الشخصية ليست مجهزة الآن":result.error||"تعذر تحديث الشخصية");
+  const q=await fetch("/api/skin-characters",{cache:"no-store",credentials:"same-origin"});
+  const latest=await q.json();
+  if(!q.ok||!latest.success)throw new Error("تم حفظ التجهيز لكن تعذر تحديث العرض");
+  oxideApplyEquippedCharacter(latest.equippedCharacterId||"default-warrior",latest.characters||[]);
+ }catch(e){alert(e.message);if(clicked){clicked.disabled=false;clicked.textContent=mode==="equip"?"تجهيز":"إلغاء التجهيز";}}
+};
 window.oxideBuyWarrior=async function(id,name){if(!confirm("شراء "+name+"؟"))return;try{const f=new FormData();f.append("action","buy");f.append("id",id);const r=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error==="INSUFFICIENT_BALANCE"?"رصيد OXIDE COINS غير كافٍ":d.error||"تعذر الشراء");alert("تم شراء الشخصية بنجاح 💜");location.reload();}catch(e){alert(e.message);}};
 window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("نظام الإعلانات غير متاح");const f=new FormData();f.append("action","start-ad");f.append("id",id);const s=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});const sd=await s.json();if(!s.ok||!sd.success)throw new Error(sd.error||"تعذر بدء الإعلان");if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});const shown=await window.oxideAdsgramController.show();if(!shown||shown.done!==true)throw new Error("لم يكتمل الإعلان");let unlocked=false;for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,1500));const q=await fetch("/api/skin-characters",{cache:"no-store",credentials:"same-origin"});const x=await q.json();if((x.owned||[]).includes(id)){unlocked=true;break;}}if(!unlocked)throw new Error("لم يصل تأكيد AdsGram بعد");alert("تم فتح الشخصية 🎉");location.reload();}catch(e){alert(e.message);}};
 }catch(e){console.warn("warrior characters load",e);}})();
