@@ -32,9 +32,6 @@ async function rankContest(DB, contest) {
   if (contest.type === "ads") {
     result = await DB.prepare(`
       WITH events AS (
-        SELECT user_id AS user_uuid,created_at FROM adsgram_ad_analytics
-        WHERE event_type='completion' AND created_at>=? AND created_at<?
-        UNION ALL
         SELECT user_uuid,created_at FROM oxide_tournament_ad_events
         WHERE created_at>=? AND created_at<?
       ), totals AS (
