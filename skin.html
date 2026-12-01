@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>OXIDE HUB | SKIN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at 50% 0%,#26336a 0%,#10172f 48%,#070b18 100%);color:#fff;font-family:Tahoma,Arial,sans-serif}
+main{width:min(100%,620px);margin:auto}.hero{text-align:center;padding:28px 12px 22px}.mark{width:66px;height:66px;margin:auto;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#45308a,#172e5a);border:1px solid #a78bfa;box-shadow:0 0 28px #8b5cf655;font-size:32px}
+h1{margin:15px 0 6px;letter-spacing:3px;color:#e5d8ff}.sub{color:#a9b6d4;font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}.tile{min-height:190px;padding:20px 12px;border:1px solid #6d5aa7;border-radius:19px;background:linear-gradient(145deg,#22254aee,#111a32ee);box-shadow:inset 0 1px #ffffff14,0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.tile .icon{font-size:48px;filter:drop-shadow(0 0 12px #a78bfa)}.tile strong{font-size:18px}.tile small{color:#aab8d6;line-height:1.7}
+.status{margin-top:20px;padding:13px;border:1px solid #34466c;border-radius:12px;background:#0b1428;color:#aab8d6;text-align:center;font-size:12px;line-height:1.8}
+.denied{min-height:70vh;display:grid;place-items:center;text-align:center;color:#ffb4b4;line-height:1.9}
+@media(max-width:360px){body{padding:14px}.grid{gap:8px}.tile{min-height:165px;padding:14px 7px}.tile .icon{font-size:40px}}
+</style>
+</head>
+<body><main id="app"><section class="hero"><div class="mark">⚔️</div><h1>SKIN CONTROL</h1><div class="sub">لوحة إدارة مظهر المحارب في OXIDE HUB</div></section>
+<div class="grid"><section class="tile"><div class="icon">🛡️</div><strong>الملابس</strong><small>إدارة أزياء ودروع المحارب</small></section><section class="tile"><div class="icon">⚔️</div><strong>الأسلحة</strong><small>إدارة أسلحة المحارب</small></section></div>
+<div class="status" id="status">جارٍ التحقق من حساب المالك…</div></main>
+<script>
+(async()=>{const status=document.getElementById("status");try{const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.initData)throw new Error("denied");tg.ready();tg.expand();const r=await fetch("/api/skin-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});const data=await r.json();if(!r.ok||!data.authorized)throw new Error("denied");status.textContent="تم التحقق بنجاح — لوحة SKIN خاصة بالمالك."; }catch(e){document.getElementById("app").innerHTML='<section class="denied"><div><h2>🔒 دخول غير مصرح</h2><p>هذه اللوحة متاحة لحساب المالك فقط.<br>افتحها من الأمر /SKIN داخل المحادثة الخاصة مع البوت.</p></div></section>';}})();
+</script></body></html>
