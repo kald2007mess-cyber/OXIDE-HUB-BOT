@@ -2622,6 +2622,24 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 @media(max-width:360px){.oxide-warrior-character{height:330px}.oxide-warrior-heading h1{font-size:22px}.oxide-warrior-battle{font-size:14px}.oxide-warrior-option{min-height:105px;padding:10px 8px}}
 @media(prefers-reduced-motion:reduce){.oxide-warrior-center,.oxide-warrior-chevron{animation:none;transition:none}}
 </style>
+
+<style id="oxide-warrior-breathing-animation">
+/* Free CSS breathing loop for the warrior artwork in Home and Warrior Center. */
+@keyframes oxideWarriorBreathing{
+  0%,100%{transform:translate3d(0,0,0) scaleY(1)}
+  50%{transform:translate3d(0,-2px,0) scaleY(1.018)}
+}
+.oxide-warrior-character>img,
+#oxideWarriorCenter .oxide-warrior-character-side>img{
+  transform-origin:50% 82%;
+  animation:oxideWarriorBreathing 4.2s ease-in-out infinite;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  .oxide-warrior-character>img,
+  #oxideWarriorCenter .oxide-warrior-character-side>img{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
