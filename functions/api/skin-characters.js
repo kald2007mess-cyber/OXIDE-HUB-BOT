@@ -1,4 +1,5 @@
 import { authorizeAdmin, adminAuthResponse } from "./_lib/admin-auth.js";
+import { getVisitor } from "./_lib/session.js";
 
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function authorize(request,env,initData=""){
@@ -10,6 +11,9 @@ async function authorize(request,env,initData=""){
 async function ensure(DB){
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_characters (id TEXT PRIMARY KEY,name TEXT NOT NULL,health INTEGER NOT NULL DEFAULT 100,defense INTEGER NOT NULL DEFAULT 100,strength INTEGER NOT NULL DEFAULT 100,image_key TEXT,image_url TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
   try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN rarity TEXT NOT NULL DEFAULT 'common'").run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}
+  for(const [column,definition] of [["unlock_method","TEXT NOT NULL DEFAULT 'points'"],["points_price","INTEGER NOT NULL DEFAULT 0"],["ads_required","INTEGER NOT NULL DEFAULT 3"]]){try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN "+column+" "+definition).run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}}
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_characters(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_ad_progress(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,completed_ads INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_character_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
   const seeded=await DB.prepare("SELECT value FROM oxide_warrior_character_meta WHERE key='default_seeded'").first();
   if(!seeded){
@@ -22,8 +26,15 @@ export async function onRequestGet({request,env}){
   try{
     if(!env.DB)return json({success:false,error:"DATABASE_MISSING"},500);
     await ensure(env.DB);
-    const rows=await env.DB.prepare("SELECT id,name,health,defense,strength,rarity,image_url AS imageUrl,created_at AS createdAt,updated_at AS updatedAt FROM oxide_warrior_characters ORDER BY CASE WHEN id='default-warrior' THEN 1 ELSE 0 END,created_at DESC").all();
-    return json({success:true,characters:rows.results||[]});
+    const rows=await env.DB.prepare("SELECT id,name,health,defense,strength,rarity,unlock_method AS unlockMethod,points_price AS pointsPrice,ads_required AS adsRequired,image_url AS imageUrl,created_at AS createdAt,updated_at AS updatedAt FROM oxide_warrior_characters ORDER BY CASE WHEN id='default-warrior' THEN 1 ELSE 0 END,created_at DESC").all();
+    const userId=await getVisitor(request,env);
+    if(!userId)return json({success:true,characters:rows.results||[],owned:[],adProgress:{},points:0});
+    const [ownedRows,progressRows,balance]=await Promise.all([
+      env.DB.prepare("SELECT character_id FROM oxide_user_warrior_characters WHERE user_uuid=?").bind(userId).all(),
+      env.DB.prepare("SELECT character_id,completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=?").bind(userId).all(),
+      env.DB.prepare("SELECT points FROM users WHERE user_uuid=? AND status='active'").bind(userId).first()
+    ]);
+    return json({success:true,characters:rows.results||[],owned:(ownedRows.results||[]).map(x=>x.character_id),adProgress:Object.fromEntries((progressRows.results||[]).map(x=>[x.character_id,Number(x.completed_ads||0)])),points:Number(balance?.points||0)});
   }catch(e){console.error("skin characters list",e);return json({success:false,error:"LOAD_FAILED"},500);}
 }
 export async function onRequestPost({request,env}){
@@ -31,9 +42,23 @@ export async function onRequestPost({request,env}){
   try{
     if(!env.DB)return json({success:false,error:"DATABASE_MISSING"},500);
     const form=await request.formData();
-    const denied=await authorize(request,env,String(form.get("initData")||""));if(denied)return denied;
-    await ensure(env.DB);
     const action=String(form.get("action")||"");
+    await ensure(env.DB);
+    if(action==="buy"){
+      const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
+      const id=String(form.get("id")||"");const character=await env.DB.prepare("SELECT id,points_price,unlock_method FROM oxide_warrior_characters WHERE id=? AND id<>'default-warrior'").bind(id).first();
+      if(!character||character.unlock_method!=="points")return json({success:false,error:"CHARACTER_NOT_FOR_SALE"},404);
+      const owned=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_characters WHERE user_uuid=? AND character_id=?").bind(userId,id).first();if(owned)return json({success:true,alreadyOwned:true});
+      const now=Math.floor(Date.now()/1000),cost=Math.max(0,Number(character.points_price||0)),ref=crypto.randomUUID();
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO oxide_user_warrior_characters(user_uuid,character_id,acquired_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM users WHERE user_uuid=? AND status='active' AND points>=?)").bind(userId,id,now,userId,cost),
+        env.DB.prepare("UPDATE users SET points=points-?,updated_at=? WHERE user_uuid=? AND status='active' AND points>=? AND changes()=1").bind(cost,now,userId,cost),
+        env.DB.prepare("INSERT INTO point_ledger(user_uuid,delta,balance_after,reason,reference_type,reference_id,created_at) SELECT user_uuid,?,points,'warrior_character_purchase','warrior_character',?,? FROM users WHERE user_uuid=? AND changes()=1").bind(-cost,ref,now,userId)
+      ]);
+      if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1||Number(results?.[2]?.meta?.changes||0)!==1)return json({success:false,error:"INSUFFICIENT_BALANCE"},409);
+      const balance=await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();return json({success:true,owned:true,points:Number(balance?.points||0)});
+    }
+    const denied=await authorize(request,env,String(form.get("initData")||""));if(denied)return denied;
     if(action==="upload"){
       if(!env.PLATFORM_MEDIA)return json({success:false,error:"R2_BINDING_MISSING"},500);
       const file=form.get("file");
@@ -51,6 +76,8 @@ export async function onRequestPost({request,env}){
       const imageKey=String(form.get("imageKey")||"").trim();
       const allowedRarities=["common","uncommon","rare","legendary","epic","diamond"];
       const rarity=String(form.get("rarity")||"common");
+      const unlockMethod=String(form.get("unlockMethod")||"points"),pointsPrice=Math.floor(Number(form.get("pointsPrice")||0)),adsRequired=Math.floor(Number(form.get("adsRequired")||3));
+      if(!["points","ads"].includes(unlockMethod)||!Number.isInteger(pointsPrice)||pointsPrice<0||pointsPrice>100000000||!Number.isInteger(adsRequired)||adsRequired<1||adsRequired>100)return json({success:false,error:"INVALID_UNLOCK_SETTINGS"},400);
       if(!allowedRarities.includes(rarity))return json({success:false,error:"INVALID_RARITY"},400);
       if(!name||![health,defense,strength].every(v=>Number.isInteger(v)&&v>=0&&v<=100000))return json({success:false,error:"INVALID_CHARACTER_DATA"},400);
       if(imageKey&&!/^warrior-characters\/[a-f0-9-]+\.(png|jpg|webp|gif)$/i.test(imageKey))return json({success:false,error:"INVALID_IMAGE"},400);
@@ -60,12 +87,12 @@ export async function onRequestPost({request,env}){
       const key=imageKey||old?.image_key||null;
       const url=imageKey?"/api/skin-character-media?key="+encodeURIComponent(imageKey):(old?.image_url||"/character.gif");
       if(id){
-        await env.DB.prepare("UPDATE oxide_warrior_characters SET name=?,health=?,defense=?,strength=?,rarity=?,image_key=?,image_url=?,updated_at=? WHERE id=?").bind(name,health,defense,strength,rarity,key,url,now,id).run();
+        await env.DB.prepare("UPDATE oxide_warrior_characters SET name=?,health=?,defense=?,strength=?,rarity=?,unlock_method=?,points_price=?,ads_required=?,image_key=?,image_url=?,updated_at=? WHERE id=?").bind(name,health,defense,strength,rarity,unlockMethod,pointsPrice,adsRequired,key,url,now,id).run();
         if(imageKey&&old?.image_key&&old.image_key!==imageKey&&env.PLATFORM_MEDIA)await env.PLATFORM_MEDIA.delete(old.image_key).catch(()=>{});
         return json({success:true,id});
       }
       const newId=crypto.randomUUID();
-      await env.DB.prepare("INSERT INTO oxide_warrior_characters(id,name,health,defense,strength,rarity,image_key,image_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(newId,name,health,defense,strength,rarity,key,url,now,now).run();
+      await env.DB.prepare("INSERT INTO oxide_warrior_characters(id,name,health,defense,strength,rarity,unlock_method,points_price,ads_required,image_key,image_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(newId,name,health,defense,strength,rarity,unlockMethod,pointsPrice,adsRequired,key,url,now,now).run();
       return json({success:true,id:newId});
     }
     if(action==="delete"){
