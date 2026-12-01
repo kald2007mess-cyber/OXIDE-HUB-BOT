@@ -1,6 +1,20 @@
 import { authorizeAdmin, adminAuthResponse } from "./_lib/admin-auth.js";
 import { getVisitor } from "./_lib/session.js";
 
+async function notifyAdminAcquisition(env,DB,userUuid,itemName,itemType,method,now){
+  if(!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_ADMIN_ID)return;
+  try{
+    const profile=await DB.prepare("SELECT telegram_user_id,username,first_name,last_name,public_id FROM oxide_profiles WHERE user_uuid=? LIMIT 1").bind(userUuid).first();
+    const name=[profile?.first_name,profile?.last_name].filter(Boolean).join(" ")||"بدون اسم";
+    const username=profile?.username?"@"+profile.username:"غير محدد";
+    const time=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date(now*1000));
+    const message=["🎉 اكتساب جديد — OXIDE HUB","","🎁 النوع: "+itemType,"🏷️ العنصر: "+itemName,"🔓 طريقة الحصول: "+method,"👤 اللاعب: "+name,"🔗 المستخدم: "+username,"🆔 Telegram ID: "+String(profile?.telegram_user_id||"غير متوفر"),"🪪 OX: "+String(profile?.public_id||userUuid),"🕒 الوقت: "+time].join("\n");
+    const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:env.TELEGRAM_ADMIN_ID,text:message,disable_web_page_preview:true})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)console.error("OXIDE acquisition notification failed:",data.description||response.status);
+  }catch(error){console.error("OXIDE acquisition notification failed:",error);}
+}
+
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function authorize(request,env,initData=""){
   const auth=await authorizeAdmin(String(initData||request.headers.get("X-Telegram-Init-Data")||""),env);
@@ -69,7 +83,9 @@ export async function onRequestPost({request,env}){
         env.DB.prepare("INSERT INTO point_ledger(user_uuid,delta,balance_after,reason,reference_type,reference_id,created_at) SELECT user_uuid,?,points,'warrior_character_purchase','warrior_character',?,? FROM users WHERE user_uuid=? AND changes()=1").bind(-cost,ref,now,userId)
       ]);
       if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1||Number(results?.[2]?.meta?.changes||0)!==1)return json({success:false,error:"INSUFFICIENT_BALANCE"},409);
-      const balance=await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();return json({success:true,owned:true,points:Number(balance?.points||0)});
+      const balance=await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();
+      await notifyAdminAcquisition(env,env.DB,userId,(await env.DB.prepare("SELECT name FROM oxide_warrior_characters WHERE id=?").bind(id).first())?.name||id,"شخصية","شراء بعملة OXIDE COINS",now);
+      return json({success:true,owned:true,points:Number(balance?.points||0)});
     }
     if(action==="equip"||action==="unequip"){
       const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
