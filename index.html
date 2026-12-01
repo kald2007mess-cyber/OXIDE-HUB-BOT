@@ -2700,8 +2700,8 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   </button>
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
 
-  <button class="oxide-warrior-toggle" id="oxideWarriorToggle" type="button" aria-expanded="false" aria-controls="oxideWarriorCenter">
-    <span>مركز المحارب</span><span class="oxide-warrior-chevron" aria-hidden="true">⌄</span>
+  <button class="oxide-warrior-edge-toggle" id="oxideWarriorEdgeToggle" type="button" aria-label="فتح مركز المحارب" aria-expanded="false" aria-controls="oxideWarriorCenter">
+    <span aria-hidden="true">➜</span>
   </button>
 
   <section class="oxide-warrior-center" id="oxideWarriorCenter" hidden>
@@ -7449,16 +7449,47 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 })();
 </script>
 
+<style id="oxide-warrior-edge-drawer">
+.oxide-warrior-edge-toggle{
+ position:fixed!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;
+ z-index:100050!important;width:39px!important;height:66px!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid rgba(177,150,255,.72)!important;border-left:0!important;
+ border-radius:0 13px 13px 0!important;background:linear-gradient(160deg,#6544d7,#253e9b)!important;
+ color:#fff!important;font-size:27px!important;font-weight:900!important;
+ box-shadow:0 0 14px rgba(111,74,255,.48),4px 0 20px rgba(0,0,0,.28)!important;
+ cursor:pointer!important;transition:filter .2s ease!important;
+}
+.oxide-warrior-edge-toggle:active{filter:brightness(1.25)!important}
+.oxide-warrior-edge-toggle span{display:block;line-height:1;transition:transform .25s ease}
+.oxide-warrior-edge-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+#oxideWarriorCenter.oxide-warrior-center{
+ position:fixed!important;z-index:100040!important;left:0!important;top:0!important;bottom:0!important;
+ width:min(88vw,390px)!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
+ margin:0!important;padding:20px 15px 30px!important;border-radius:0 20px 20px 0!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ box-shadow:12px 0 45px rgba(0,0,0,.55),inset -1px 0 rgba(177,150,255,.3)!important;
+ transform:translateX(-105%)!important;opacity:0!important;visibility:hidden!important;
+ transition:transform .32s ease,opacity .25s ease,visibility .32s ease!important;
+}
+#oxideWarriorCenter.oxide-warrior-center.is-drawer-open{
+ transform:translateX(0)!important;opacity:1!important;visibility:visible!important;
+}
+#oxideWarriorCenter.oxide-warrior-center[hidden]{display:block!important}
+@media(prefers-reduced-motion:reduce){.oxide-warrior-edge-toggle span,#oxideWarriorCenter.oxide-warrior-center{transition:none!important}}
+</style>
 <script id="oxideWarriorHomeScript">
 (function(){
- const toggle=document.getElementById("oxideWarriorToggle");
+ const toggle=document.getElementById("oxideWarriorEdgeToggle");
  const center=document.getElementById("oxideWarriorCenter");
  const battle=document.getElementById("oxideWarriorBattle");
  const message=document.getElementById("oxideWarriorMessage");
  if(toggle&&center)toggle.addEventListener("click",function(){
    const open=toggle.getAttribute("aria-expanded")==="true";
    toggle.setAttribute("aria-expanded",String(!open));
-   center.hidden=open;
+   toggle.setAttribute("aria-label",open?"فتح مركز المحارب":"إغلاق مركز المحارب");
+   center.classList.toggle("is-drawer-open",!open);
+   center.hidden=false;
  });
  if(battle&&message)battle.addEventListener("click",function(){
    message.textContent="نظام المواجهات قيد التجهيز وسيكون متاحاً قريباً.";
