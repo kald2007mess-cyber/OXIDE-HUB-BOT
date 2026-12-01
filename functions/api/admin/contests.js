@@ -14,9 +14,15 @@ async function ensureTables(DB) {
   await DB.prepare("CREATE TABLE IF NOT EXISTS referrals (id INTEGER PRIMARY KEY AUTOINCREMENT,referrer_id TEXT NOT NULL,referred_id TEXT NOT NULL UNIQUE,points_awarded INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)").run();
   const columns = await DB.prepare("PRAGMA table_info(referrals)").all();
   const names = new Set((columns.results || []).map(x => x.name));
-  for (const [name, definition] of [["status","TEXT NOT NULL DEFAULT 'pending'"],["risk_score","INTEGER NOT NULL DEFAULT 0"]]) {
-    if (!names.has(name)) await DB.prepare("ALTER TABLE referrals ADD COLUMN " + name + " " + definition).run();
+  for (const [name, definition] of [["referrer_id","TEXT"],["referred_id","TEXT"],["status","TEXT NOT NULL DEFAULT 'pending'"],["risk_score","INTEGER NOT NULL DEFAULT 0"]]) {
+    if (!names.has(name)) { await DB.prepare("ALTER TABLE referrals ADD COLUMN " + name + " " + definition).run(); names.add(name); }
   }
+  if (names.has("referrer_uuid")) await DB.prepare("UPDATE referrals SET referrer_id=referrer_uuid WHERE referrer_id IS NULL OR referrer_id=''").run();
+  if (names.has("referred_uuid")) await DB.prepare("UPDATE referrals SET referred_id=referred_uuid WHERE referred_id IS NULL OR referred_id=''").run();
+  await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_contest_referrer ON referrals(referrer_id,status,created_at)").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS mission_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,mission_id INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,reviewed_at INTEGER)").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS telegram_channel_claims (user_id TEXT NOT NULL,mission_id INTEGER NOT NULL,claimed_at INTEGER NOT NULL,PRIMARY KEY(user_id,mission_id))").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS point_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,delta INTEGER NOT NULL,balance_after INTEGER NOT NULL,reason TEXT NOT NULL,reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
 }
 
 async function rankContest(DB, contest) {
@@ -53,7 +59,7 @@ async function rankContest(DB, contest) {
             COALESCE((SELECT MIN(ad.created_at) FROM point_ledger ad WHERE ad.user_uuid=r.referred_id AND ad.reason='adsgram_ad_reward' AND ad.delta>0),9223372036854775807)
           ) AS qualified_at
         FROM referrals r
-        WHERE r.status='rewarded' AND COALESCE(r.risk_score,0)<70
+        WHERE COALESCE(r.risk_score,0)<70
           AND r.referrer_id<>r.referred_id
           AND EXISTS(SELECT 1 FROM users ur WHERE ur.user_uuid=r.referrer_id AND ur.status='active')
           AND EXISTS(SELECT 1 FROM users uu WHERE uu.user_uuid=r.referred_id AND uu.status='active')
