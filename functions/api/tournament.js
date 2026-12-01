@@ -70,7 +70,7 @@ export async function onRequestGet({request,env}){
   if(active||finished){
    leaderboard=await rankContest(env.DB,contest);
   }
-  const mine=leaderboard.find(x=>x.user_uuid===userUuid)||null;
+  const mine=leaderboard.find(x=>x.userUuid===userUuid)||null;
   const myRank=mine?mine.rank:0,myAds=mine?mine.ads:0;
   return json({success:true,contest:{id:Number(contest.id),title:String(contest.title),type:String(contest.type),status:active?"active":upcoming?"upcoming":"finished"},week:{startsAt:Number(contest.starts_at),endsAt:Number(contest.ends_at)},leaderboard:leaderboard.slice(0,LIMIT).map(x=>({...x,isMe:x.user_uuid===userUuid})),myAds,myRank,participants:leaderboard.length});
  }catch(error){console.error("OXIDE tournament API:",error);return json({success:false,error:"TOURNAMENT_LOAD_FAILED"},500);}
