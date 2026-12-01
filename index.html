@@ -2299,6 +2299,43 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 #framesPage .oxide-frame-profile-preview{gap:7px!important;padding:16px 12px 14px!important;text-align:center!important}
 </style>
+
+<style id="oxide-competition-style">
+#oxideCompetitionOverlay{display:none;position:fixed;inset:0;z-index:99999;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px calc(env(safe-area-inset-bottom,0px) + 26px);background:radial-gradient(ellipse at 50% 12%,rgba(115,35,255,.34),transparent 42%),radial-gradient(ellipse at 10% 65%,rgba(0,118,255,.22),transparent 38%),linear-gradient(155deg,#07051b 0%,#10072d 48%,#03091c 100%);color:#fff;overscroll-behavior:contain;touch-action:pan-y}
+#oxideCompetitionOverlay.is-open{display:block;animation:oxideCompetitionIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes oxideCompetitionIn{from{opacity:0;transform:translateX(12%)}to{opacity:1;transform:translateX(0)}}
+#oxideCompetitionOverlay:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#8c68ff 1px,transparent 1.6px);background-size:57px 57px,91px 91px;background-position:0 0,24px 31px}
+.oxide-competition-inner{position:relative;max-width:760px;margin:0 auto}
+.oxide-competition-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.oxide-competition-back{width:43px;height:43px;border:1px solid rgba(173,124,255,.55);border-radius:14px;background:linear-gradient(145deg,#32116c,#071b54);color:#fff;font-size:25px;box-shadow:0 0 18px rgba(136,60,255,.35)}
+.oxide-competition-kicker{flex:1;text-align:center;color:#bca7ff;font-size:10px;font-weight:900;letter-spacing:2px}
+.oxide-competition-live{padding:7px 10px;border:1px solid rgba(64,220,255,.4);border-radius:20px;background:rgba(0,160,255,.12);color:#80eaff;font-size:10px;font-weight:900}
+.oxide-competition-title{text-align:center;margin:10px 0 5px;font-size:clamp(25px,7vw,38px);font-weight:1000;line-height:1.2;text-shadow:0 0 18px #a04bff,0 0 35px #255dff}
+.oxide-competition-subtitle{text-align:center;margin:0 auto 22px;color:#d5caff;font-size:12px;line-height:1.8}
+.oxide-competition-cup{text-align:center;font-size:48px;filter:drop-shadow(0 0 15px #ffbc42);margin:0 auto -2px}
+.oxide-competition-podium{display:grid;grid-template-columns:1fr 1.13fr 1fr;align-items:end;gap:8px;margin:10px 0 20px}
+.oxide-competition-place{position:relative;min-width:0;text-align:center;padding:13px 7px 12px;border:1px solid rgba(152,119,255,.55);border-radius:19px 19px 12px 12px;background:linear-gradient(160deg,rgba(25,17,60,.96),rgba(6,12,35,.98));box-shadow:inset 0 0 22px rgba(106,62,255,.16),0 0 18px rgba(68,56,255,.14)}
+.oxide-competition-place.first{padding-top:19px;border-color:#ffd36a;box-shadow:inset 0 0 28px rgba(255,185,38,.18),0 0 24px rgba(255,176,38,.25)}
+.oxide-competition-place.second{border-color:#ff626c}
+.oxide-competition-place.third{border-color:#44baff}
+.oxide-competition-dragon{height:clamp(72px,22vw,132px);display:grid;place-items:center;font-size:clamp(43px,13vw,75px);line-height:1;filter:drop-shadow(0 0 13px currentColor)}
+.first .oxide-competition-dragon{color:#ffd34e}.second .oxide-competition-dragon{color:#ff4b4b}.third .oxide-competition-dragon{color:#38aaff}
+.oxide-competition-medal{width:39px;height:39px;display:grid;place-items:center;margin:-4px auto 5px;border-radius:50%;font-size:22px;font-weight:1000;background:linear-gradient(145deg,#fff0a6,#d88b18);color:#492000;box-shadow:0 0 15px rgba(255,190,40,.5)}
+.second .oxide-competition-medal{background:linear-gradient(145deg,#fff,#8497b8);color:#14213b}.third .oxide-competition-medal{background:linear-gradient(145deg,#ffe0bd,#ad5930);color:#351508}
+.oxide-competition-place strong{display:block;font-size:clamp(11px,3vw,15px);font-weight:1000;line-height:1.4}
+.oxide-competition-place small{display:block;color:#c9c0e8;font-size:10px;line-height:1.5;margin-top:5px}
+.oxide-competition-reward-band{margin:16px 0;padding:15px 13px;border:1px solid rgba(153,90,255,.75);border-radius:17px;text-align:center;background:linear-gradient(100deg,rgba(31,10,87,.94),rgba(5,37,94,.95));box-shadow:0 0 22px rgba(111,52,255,.24)}
+.oxide-competition-reward-band strong{display:block;font-size:clamp(17px,5vw,25px);font-weight:1000;text-shadow:0 0 13px #8b4cff}
+.oxide-competition-reward-band span{display:block;margin-top:4px;color:#ffe48c;font-size:13px;font-weight:900}
+.oxide-competition-info{display:grid;gap:10px;margin-top:12px}
+.oxide-competition-info article{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(112,125,255,.35);border-radius:14px;background:rgba(10,15,48,.8)}
+.oxide-competition-info article>span{font-size:24px;flex-shrink:0}
+.oxide-competition-info p{margin:0;color:#eee8ff;font-size:12px;line-height:1.7}
+.oxide-competition-info b{color:#fff}
+.oxide-competition-note{text-align:center;margin:14px 4px 0;color:#a99bc9;font-size:10px;line-height:1.8}
+@media(max-width:380px){#oxideCompetitionOverlay{padding-left:9px;padding-right:9px}.oxide-competition-podium{gap:5px}.oxide-competition-place{padding-left:4px;padding-right:4px}.oxide-competition-place small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#oxideCompetitionOverlay.is-open{animation:none}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2391,6 +2428,31 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     <footer class="tap-home-footer">OXIDE HUB © 2026<br>Created by SKIMI_17</footer>
   </div>
 </div>
+
+<section id="oxideCompetitionOverlay" aria-label="واجهة مسابقة OXIDE" aria-hidden="true">
+ <div class="oxide-competition-inner">
+  <div class="oxide-competition-top">
+   <button class="oxide-competition-back" type="button" onclick="closeOxideCompetition()" aria-label="رجوع">›</button>
+   <div class="oxide-competition-kicker">OXIDE HUB • TOURNAMENT</div>
+   <span class="oxide-competition-live">🏆 EVENT</span>
+  </div>
+  <div class="oxide-competition-cup">🏆</div>
+  <h2 class="oxide-competition-title">بطولة OXIDE</h2>
+  <p class="oxide-competition-subtitle">مسابقة الترتيب • اجمع نقاطك ونافس على المراكز الأولى</p>
+  <div class="oxide-competition-podium">
+   <article class="oxide-competition-place second"><div class="oxide-competition-dragon">🐉</div><div class="oxide-competition-medal">2</div><strong>المركز الثاني</strong><small>إطار التنين الأحمر<br>النار</small></article>
+   <article class="oxide-competition-place first"><div class="oxide-competition-dragon">🐉</div><div class="oxide-competition-medal">1</div><strong>المركز الأول</strong><small>إطار الظلام والنور<br>الذهبي والبنفسجي</small></article>
+   <article class="oxide-competition-place third"><div class="oxide-competition-dragon">🐉</div><div class="oxide-competition-medal">3</div><strong>المركز الثالث</strong><small>إطار التنين الأزرق<br>الكهربائي</small></article>
+  </div>
+  <div class="oxide-competition-reward-band"><strong>المراكز 4 إلى 9</strong><span>+50 OXIDE COINS لكل فائز</span></div>
+  <div class="oxide-competition-info">
+   <article><span>📊</span><p><b>طريقة احتساب الترتيب</b><br>يُحدَّد الترتيب حسب عدد الإعلانات المكتملة.</p></article>
+   <article><span>🎁</span><p><b>استلام الجوائز</b><br>تُرسل الجوائز عبر الإشعارات خلال أقل من ساعتين بعد انتهاء المسابقة.</p></article>
+   <article><span>⚡</span><p><b>استعد للمنافسة</b><br>أكمل المهام والإعلانات المؤهلة لرفع ترتيبك.</p></article>
+  </div>
+  <p class="oxide-competition-note">اسحب إلى اليمين للعودة إلى الصفحة السابقة • OXIDE HUB © 2026</p>
+ </div>
+</section>
 <nav class="navigation" aria-label="Main navigation">
 <button class="nav-item active" id="homeTab" type="button" onclick="showPage('home')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span class="nav-label" id="navHome">الرئيسية</span></button>
 <button class="nav-item" id="missionsTab" type="button" onclick="showPage('missions')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="nav-label">المهمات</span></button>
@@ -3455,11 +3517,12 @@ let oxideSwipePage="home";
  style.textContent="@keyframes oxideCubeNext{0%{opacity:.12;transform:perspective(900px) rotateY(-88deg) scale(.94);transform-origin:left center;filter:brightness(.42);box-shadow:inset 28px 0 45px rgba(0,0,0,.7)}35%{opacity:.8;transform:perspective(900px) rotateY(-48deg) scale(.97);transform-origin:left center;filter:brightness(.68)}70%{opacity:1;transform:perspective(900px) rotateY(8deg) scale(1.005);transform-origin:left center;filter:brightness(1.08)}100%{opacity:1;transform:perspective(900px) rotateY(0deg) scale(1);transform-origin:left center;filter:brightness(1);box-shadow:none}}@keyframes oxideCubePrev{0%{opacity:.12;transform:perspective(900px) rotateY(88deg) scale(.94);transform-origin:right center;filter:brightness(.42);box-shadow:inset -28px 0 45px rgba(0,0,0,.7)}35%{opacity:.8;transform:perspective(900px) rotateY(48deg) scale(.97);transform-origin:right center;filter:brightness(.68)}70%{opacity:1;transform:perspective(900px) rotateY(-8deg) scale(1.005);transform-origin:right center;filter:brightness(1.08)}100%{opacity:1;transform:perspective(900px) rotateY(0deg) scale(1);transform-origin:right center;filter:brightness(1);box-shadow:none}}.oxide-swipe-enter-next,.oxide-swipe-enter-prev{position:relative;backface-visibility:hidden;transform-style:preserve-3d;will-change:transform,opacity;animation-duration:.62s;animation-timing-function:cubic-bezier(.2,.72,.18,1);animation-fill-mode:both}.oxide-swipe-enter-next{animation-name:oxideCubeNext}.oxide-swipe-enter-prev{animation-name:oxideCubePrev}@media(prefers-reduced-motion:reduce){.oxide-swipe-enter-next,.oxide-swipe-enter-prev{animation:none!important;will-change:auto}}";
  document.head.appendChild(style);
  let startX=0,startY=0,startTime=0,eligible=false;
+ let oxideCompetitionOpen=false;
  document.addEventListener("touchstart",event=>{
-  if(event.touches.length!==1||!OXIDE_SWIPE_TABS.includes(oxideSwipePage)){eligible=false;return}
+  if(event.touches.length!==1||(!OXIDE_SWIPE_TABS.includes(oxideSwipePage)&&!oxideCompetitionOpen)){eligible=false;return}
   const target=event.target;
   if(target.closest("button,a,input,textarea,select,[contenteditable='true'],.navigation,[data-no-swipe]")){eligible=false;return}
-  const active=document.getElementById(({home:"homePage",missions:"missionsPage",rewards:"rewardsPage",referral:"referralPage",account:"accountPage"})[oxideSwipePage]);
+  const active=oxideCompetitionOpen?document.getElementById("oxideCompetitionOverlay"):document.getElementById(({home:"homePage",missions:"missionsPage",rewards:"rewardsPage",referral:"referralPage",account:"accountPage"})[oxideSwipePage]);
   if(!active||!active.contains(target)){eligible=false;return}
   let node=target;
   while(node&&node!==active){
@@ -3474,6 +3537,9 @@ let oxideSwipePage="home";
   eligible=false;
   const dx=event.changedTouches[0].clientX-startX,dy=event.changedTouches[0].clientY-startY;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25||Date.now()-startTime>900)return;
+  if(!oxideCompetitionOpen&&dx<0){openOxideCompetition();return;}
+  if(oxideCompetitionOpen&&dx>0){closeOxideCompetition();return;}
+  if(oxideCompetitionOpen)return;
   const index=OXIDE_SWIPE_TABS.indexOf(oxideSwipePage);
   const next=index+(dx<0?1:-1);
   if(next<0||next>=OXIDE_SWIPE_TABS.length)return;
@@ -3496,6 +3562,17 @@ let oxideSwipePage="home";
  },{passive:true});
  document.addEventListener("touchcancel",()=>{eligible=false;},{passive:true});
 })();
+function openOxideCompetition(){
+ const panel=document.getElementById("oxideCompetitionOverlay");if(!panel)return;
+ oxideCompetitionOpen=true;panel.classList.add("is-open");panel.setAttribute("aria-hidden","false");
+ panel.scrollTop=0;document.body.classList.add("oxide-competition-open");
+}
+function closeOxideCompetition(){
+ const panel=document.getElementById("oxideCompetitionOverlay");if(!panel)return;
+ oxideCompetitionOpen=false;panel.classList.remove("is-open");panel.setAttribute("aria-hidden","true");
+ document.body.classList.remove("oxide-competition-open");
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&oxideCompetitionOpen)closeOxideCompetition();});
 function showPage(page){
  if(page!=="missions")document.querySelectorAll("#oxideMissionIconTabs .oxide-mission-icon-tab").forEach(item=>{item.classList.remove("active");item.setAttribute("aria-pressed","false");});
  if(OXIDE_SWIPE_TABS.includes(page))oxideSwipePage=page;else oxideSwipePage=null;
