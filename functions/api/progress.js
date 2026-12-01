@@ -47,31 +47,33 @@ export async function onRequestGet({ request, env }) {
 
     const now = Math.floor(Date.now() / 1000);
 
-    const inserted = await env.DB.prepare(`
-      INSERT OR IGNORE INTO visitors
-      (user_id, progress, cycle_started_at, created_at)
-      VALUES (?, 0, ?, ?)
-    `).bind(userId, now, now).run();
-
-    if (inserted.meta?.changes > 0) {
-      await notifyTelegram(
-        env,
-        "🆕 New OXIDE HUB visitor!\nVisitor ID: " + userId
-      );
-    }
-
-    await env.DB.prepare(`
-      UPDATE visitors
-      SET created_at = ?
-      WHERE user_id = ?
-      AND created_at IS NULL
-    `).bind(now, userId).run();
-
     let row = await env.DB.prepare(`
       SELECT progress, cycle_started_at
       FROM visitors
       WHERE user_id = ?
     `).bind(userId).first();
+
+    // Only initialize a visitor row once; normal GET requests stay read-only.
+    if (!row) {
+      const inserted = await env.DB.prepare(`
+        INSERT OR IGNORE INTO visitors
+        (user_id, progress, cycle_started_at, created_at)
+        VALUES (?, 0, ?, ?)
+      `).bind(userId, now, now).run();
+
+      if (inserted.meta?.changes > 0) {
+        await notifyTelegram(
+          env,
+          "🆕 New OXIDE HUB visitor!\\nVisitor ID: " + userId
+        );
+      }
+
+      row = await env.DB.prepare(`
+        SELECT progress, cycle_started_at
+        FROM visitors
+        WHERE user_id = ?
+      `).bind(userId).first();
+    }
 
     let startedAt = Number(row?.cycle_started_at) || 0;
 
