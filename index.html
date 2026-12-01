@@ -1854,6 +1854,17 @@ body:has(#homePage[style*="display: block"]) .top-actions .oxide-home-tools,body
 #oxideCompetitionOverlay .oxide-tournament-section-title button{display:grid;place-items:center}
 #oxideCompetitionOverlay .oxide-tournament-section-title button svg{display:block;width:16px;height:16px}
 #oxideCompetitionOverlay .oxide-tournament-inline-icon{width:14px;height:14px;max-width:14px;max-height:14px}
+
+/* Tournament podium medals and visible custom background */
+#oxideCompetitionOverlay .oxide-tournament-player.first{border:1.5px solid #f5c84b!important;background:linear-gradient(145deg,rgba(92,65,12,.82),rgba(22,18,43,.94))!important;box-shadow:0 0 18px rgba(255,202,65,.30),inset 0 0 20px rgba(255,210,80,.12)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.first .oxide-tournament-rank{color:#ffd75e!important;text-shadow:0 0 10px rgba(255,199,54,.65)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.first .oxide-tournament-avatar-wrap{border-color:#f5c84b!important;box-shadow:0 0 0 4px rgba(255,204,64,.16),0 0 22px rgba(255,193,45,.38)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.second{border:1.5px solid #c8d2df!important;background:linear-gradient(145deg,rgba(67,80,99,.78),rgba(17,22,42,.95))!important;box-shadow:0 0 16px rgba(197,211,229,.22),inset 0 0 18px rgba(210,225,245,.10)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.second .oxide-tournament-rank{color:#e2eaf4!important;text-shadow:0 0 9px rgba(205,220,238,.55)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.second .oxide-tournament-avatar-wrap{border-color:#c8d2df!important;box-shadow:0 0 0 4px rgba(203,218,235,.13),0 0 18px rgba(190,207,229,.28)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.third{border:1.5px solid #c47b4c!important;background:linear-gradient(145deg,rgba(91,48,24,.78),rgba(25,17,39,.95))!important;box-shadow:0 0 16px rgba(196,123,76,.23),inset 0 0 18px rgba(214,143,91,.10)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-rank{color:#e5a477!important;text-shadow:0 0 9px rgba(204,125,75,.55)!important}
+#oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-avatar-wrap{border-color:#c47b4c!important;box-shadow:0 0 0 4px rgba(196,123,76,.13),0 0 18px rgba(196,123,76,.28)!important}
 </style>
 <style id="oxide-dragon-frame-switching">
 /* OXIDE DRAGON FRAME SWITCHING */
@@ -2396,7 +2407,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 @media(prefers-reduced-motion:reduce){#oxideCompetitionOverlay.is-open{animation:none}}
 
 /* Tournament interface: unified premium blue-violet glass and neon frame */
-#oxideCompetitionOverlay{padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;background-image:linear-gradient(rgba(2,7,22,.78),rgba(2,7,22,.86)),radial-gradient(ellipse at 8% 12%,rgba(0,132,255,.30),transparent 38%),radial-gradient(ellipse at 92% 32%,rgba(137,55,255,.30),transparent 42%),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/64322cc909f44d42ce1093dc9281f073f33454fe/file_0000000005e882469e55b5721385efa2.png")!important;background-position:center,center,center,center!important;background-size:cover,cover,cover,cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-color:#030817!important}
+#oxideCompetitionOverlay{padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;background-image:linear-gradient(rgba(2,7,22,.43),rgba(2,7,22,.58)),radial-gradient(ellipse at 8% 12%,rgba(0,132,255,.20),transparent 38%),radial-gradient(ellipse at 92% 32%,rgba(137,55,255,.20),transparent 42%),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png")!important;background-position:center,center,center,center!important;background-size:cover,cover,cover,cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;background-color:#030817!important}
 #oxideCompetitionOverlay:before{display:block;opacity:.16!important}
 .oxide-tournament-shell{position:relative;max-width:540px;margin:0 auto;padding:14px;border:1px solid rgba(99,157,255,.58);border-radius:25px;background:linear-gradient(145deg,rgba(8,21,53,.88),rgba(12,9,39,.94));box-shadow:0 0 0 1px rgba(148,78,255,.22),0 0 26px rgba(22,111,255,.16),0 0 42px rgba(137,55,255,.12),inset 0 1px rgba(255,255,255,.12)}
 .oxide-tournament-heading{text-align:center;padding:8px 4px 14px}
