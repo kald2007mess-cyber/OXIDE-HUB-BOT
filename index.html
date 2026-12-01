@@ -7584,6 +7584,21 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  selectWarriorTab("character");
 })();
 </script>
+<style id="oxide-character-rarity-tint">
+.oxide-rarity-surface{border:1px solid var(--oxide-rarity-border)!important;background:linear-gradient(145deg,var(--oxide-rarity-bg),rgba(5,13,34,.55))!important;box-shadow:0 0 18px var(--oxide-rarity-glow),inset 0 1px rgba(255,255,255,.035)!important;border-radius:16px;padding:9px}
+.oxide-rarity-label{display:inline-block;margin-top:5px;padding:3px 8px;border:1px solid var(--oxide-rarity-border);border-radius:20px;background:var(--oxide-rarity-bg);font-size:10px;color:#fff}
+</style>
+<script id="oxide-load-selected-warrior">
+(async function(){try{
+const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!d.characters||!d.characters.length)return;
+const c=d.characters[0],styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
+const s=styles[c.rarity]||styles.common;
+const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
+if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=c.imageUrl;if(name)name.textContent=c.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",s[1]);center.style.setProperty("--oxide-rarity-border",s[2]);center.style.setProperty("--oxide-rarity-glow",s[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=s[0];}
+const home=document.querySelector(".oxide-warrior-card");
+if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=c.imageUrl;if(name)name.textContent=c.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",s[1]);home.style.setProperty("--oxide-rarity-border",s[2]);home.style.setProperty("--oxide-rarity-glow",s[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=s[0];info.insertBefore(tag,info.querySelector("h2"));}}
+}catch(e){console.warn("warrior rarity load",e);}})();
+</script>
 </body>
 </html>
 
