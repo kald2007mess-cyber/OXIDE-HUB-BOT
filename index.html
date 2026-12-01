@@ -1801,6 +1801,15 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 #accountPage .oxide-profile-avatar:after{inset:-50%!important;width:200%!important;height:200%!important;background-size:100% 100%!important;background-position:center!important;border-radius:0!important;mix-blend-mode:normal!important;z-index:2!important;pointer-events:none!important}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image img{z-index:1!important}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image:after{z-index:2!important}
+
+/* Match the smooth purple-blue moving glow of the profile settings gear. */
+#accountPage .oxide-profile-avatar:before{
+ content:"";position:absolute;inset:-15px;border-radius:50%;z-index:0;pointer-events:none;
+ background:conic-gradient(from 0deg,rgba(70,145,255,0) 0deg,rgba(75,145,255,.9) 65deg,rgba(155,75,255,.95) 145deg,rgba(70,145,255,.9) 225deg,rgba(155,75,255,.8) 300deg,rgba(70,145,255,0) 360deg);
+ filter:blur(8px);opacity:.82;animation:oxideGearSpin 9s linear infinite;
+}
+#accountPage .oxide-profile-avatar{animation:none!important}
+@media(prefers-reduced-motion:reduce){#accountPage .oxide-profile-avatar:before{animation:none!important}}
 </style>
 <style id="oxide-dragon-frame-switching">
 /* OXIDE DRAGON FRAME SWITCHING */
