@@ -44,6 +44,16 @@ export async function onRequestPost({request,env}){
     const form=await request.formData();
     const action=String(form.get("action")||"");
     await ensure(env.DB);
+    if(action==="start-ad"){
+      const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
+      const id=String(form.get("id")||"");const character=await env.DB.prepare("SELECT id,unlock_method,ads_required FROM oxide_warrior_characters WHERE id=? AND id<>'default-warrior'").bind(id).first();
+      if(!character||character.unlock_method!=="ads")return json({success:false,error:"CHARACTER_NOT_AVAILABLE"},404);
+      const owned=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_characters WHERE user_uuid=? AND character_id=?").bind(userId,id).first();if(owned)return json({success:false,error:"ALREADY_OWNED"},409);
+      const progress=await env.DB.prepare("SELECT completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=? AND character_id=?").bind(userId,id).first();
+      if(Number(progress?.completed_ads||0)>=Number(character.ads_required))return json({success:false,error:"ADS_COMPLETE"},409);
+      const now=Math.floor(Date.now()/1000);await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,"warrior:"+id,now).run();
+      return json({success:true,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(character.ads_required)});
+    }
     if(action==="buy"){
       const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
       const id=String(form.get("id")||"");const character=await env.DB.prepare("SELECT id,points_price,unlock_method FROM oxide_warrior_characters WHERE id=? AND id<>'default-warrior'").bind(id).first();
