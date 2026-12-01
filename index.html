@@ -3950,7 +3950,7 @@ function renderRanking(targetId,items,metric){
  const createRow=(item,index)=>{
   const row=document.createElement("div");row.className="ranking-row oxide-ranking-profile"+(index<3?" oxide-podium-card oxide-podium-"+(index+1):"");
   const place=document.createElement("span");place.className="ranking-place";place.textContent="#"+(index+1);
-  const avatar=document.createElement("img");avatar.className="oxide-ranking-avatar";avatar.alt="";if(item.photoUrl)avatar.src=item.photoUrl;avatar.onerror=()=>{avatar.style.visibility="hidden"};
+  const avatarWrap=document.createElement("span");avatarWrap.className="oxide-ranking-avatar-wrap";const avatar=document.createElement("img");avatar.className="oxide-ranking-avatar";avatar.alt="";if(item.photoUrl)avatar.src=item.photoUrl;avatar.onerror=()=>{avatar.style.visibility="hidden"};avatarWrap.appendChild(avatar);if(item.frameUrl){const frame=document.createElement("img");frame.className="oxide-ranking-frame";frame.alt="";frame.src=item.frameUrl;frame.onerror=()=>frame.remove();avatarWrap.appendChild(frame)}
   const identity=document.createElement("span");identity.className="oxide-ranking-identity";
   const id=document.createElement("strong");id.className="ranking-id";id.textContent=item.displayId||safeRankingId(item);identity.appendChild(id);
   if(item.username){const username=document.createElement("small");username.textContent="@"+item.username;identity.appendChild(username)}
@@ -3958,7 +3958,7 @@ function renderRanking(targetId,items,metric){
   const score=document.createElement("span");score.className="ranking-score";score.append(document.createTextNode(Number(item[metric]||0).toLocaleString()));
   if(metric==="points"){const coin=document.createElement("img");coin.className="ranking-coin-icon";coin.src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/310dd0f2a34b8406cb9733bcfec4afc2f94dcd4a/file_00000000233481f4bc72d013007183a5.png";coin.alt="عملة OXIDE";coin.width=35;coin.height=35;score.appendChild(coin)}
   else{const suffix=document.createElement("small");suffix.textContent=metric==="ads"?(currentLanguage==="en"?" ads":currentLanguage==="ru"?" реклам":" إعلان"):(currentLanguage==="en"?" invites":currentLanguage==="ru"?" приглашений":" دعوة");score.appendChild(suffix)}
-  row.append(place,avatar,identity,score);return row;
+  row.append(place,avatarWrap,identity,score);return row;
  };
  const top=items.slice(0,3),rest=items.slice(3,10);
  if(top.length){const podium=document.createElement("div");podium.className="oxide-top-three";top.forEach((item,index)=>podium.appendChild(createRow(item,index)));target.appendChild(podium)}
@@ -7415,5 +7415,25 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 .oxide-ranking-rest .ranking-place{grid-column:3;grid-row:1;color:#c5c5cb!important;font-size:18px;text-align:right;justify-self:end}
 .oxide-ranking-rest .ranking-coin-icon{width:19px;height:19px;vertical-align:middle}
 @media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:250px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar{width:116px;height:116px;flex-basis:116px}.oxide-top-three .oxide-podium-2,.oxide-top-three .oxide-podium-3{min-height:185px}.oxide-top-three .oxide-ranking-avatar{width:78px;height:78px;flex-basis:78px}.oxide-ranking-rest .ranking-row{grid-template-columns:minmax(65px,1fr) minmax(0,2fr) 36px;padding:8px}.oxide-ranking-rest .ranking-id{font-size:12px}}
+
+
+/* Balanced square leaderboard cards and visible equipped profile frames. */
+.oxide-leaderboard-content .oxide-top-three{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"first first" "second third";gap:10px;align-items:stretch;margin-bottom:16px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-card{box-sizing:border-box;min-width:0;min-height:0;padding:12px 9px;gap:7px;border-radius:16px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{width:100%;min-height:230px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:170px}
+.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap{width:100px;height:100px}
+.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:72px;height:72px}
+.oxide-ranking-avatar-wrap{position:relative;display:block;width:38px;height:38px;flex:0 0 38px;isolation:isolate}
+.oxide-ranking-avatar-wrap .oxide-ranking-avatar{position:absolute;inset:12%;width:76%;height:76%;max-width:none;max-height:none;object-fit:cover;border:0;border-radius:50%;z-index:1}
+.oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
+.oxide-ranking-rest .oxide-ranking-avatar-wrap{display:none}
+.oxide-top-three .oxide-podium-1 .ranking-place{background:linear-gradient(145deg,#ffe99b,#c68a16)!important;color:#4b3000!important}
+.oxide-top-three .oxide-podium-2 .ranking-place{background:linear-gradient(145deg,#f5f7fa,#8e9aa8)!important;color:#26313d!important}
+.oxide-top-three .oxide-podium-3 .ranking-place{background:linear-gradient(145deg,#e9a77c,#8b4d2d)!important;color:#3c1d10!important}
+.oxide-top-three .oxide-podium-1{border-color:rgba(255,210,83,.88)!important;box-shadow:0 0 18px rgba(245,190,45,.15)!important}
+.oxide-top-three .oxide-podium-2{border-color:rgba(215,225,235,.82)!important;box-shadow:0 0 14px rgba(205,218,230,.1)!important}
+.oxide-top-three .oxide-podium-3{border-color:rgba(203,132,91,.86)!important;box-shadow:0 0 14px rgba(190,111,67,.1)!important}
+@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:205px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap{width:88px;height:88px}.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:62px;height:62px}.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:155px}}
 
 </style>
