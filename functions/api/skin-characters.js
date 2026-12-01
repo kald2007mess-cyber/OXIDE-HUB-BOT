@@ -13,6 +13,7 @@ async function ensure(DB){
   try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN rarity TEXT NOT NULL DEFAULT 'common'").run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}
   for(const [column,definition] of [["unlock_method","TEXT NOT NULL DEFAULT 'points'"],["points_price","INTEGER NOT NULL DEFAULT 0"],["ads_required","INTEGER NOT NULL DEFAULT 3"]]){try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN "+column+" "+definition).run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}}
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_characters(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_equipped(user_uuid TEXT PRIMARY KEY,character_id TEXT NOT NULL,updated_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_ad_progress(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,completed_ads INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_pending_offer(user_id TEXT PRIMARY KEY,offer TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_character_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
@@ -29,13 +30,14 @@ export async function onRequestGet({request,env}){
     await ensure(env.DB);
     const rows=await env.DB.prepare("SELECT id,name,health,defense,strength,rarity,unlock_method AS unlockMethod,points_price AS pointsPrice,ads_required AS adsRequired,image_url AS imageUrl,created_at AS createdAt,updated_at AS updatedAt FROM oxide_warrior_characters ORDER BY CASE WHEN id='default-warrior' THEN 1 ELSE 0 END,created_at DESC").all();
     const userId=await getVisitor(request,env);
-    if(!userId)return json({success:true,characters:rows.results||[],owned:[],adProgress:{},points:0});
-    const [ownedRows,progressRows,balance]=await Promise.all([
+    if(!userId)return json({success:true,characters:rows.results||[],owned:[],adProgress:{},points:0,equippedCharacterId:"default-warrior"});
+    const [ownedRows,progressRows,balance,equippedRow]=await Promise.all([
       env.DB.prepare("SELECT character_id FROM oxide_user_warrior_characters WHERE user_uuid=?").bind(userId).all(),
       env.DB.prepare("SELECT character_id,completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=?").bind(userId).all(),
-      env.DB.prepare("SELECT points FROM users WHERE user_uuid=? AND status='active'").bind(userId).first()
+      env.DB.prepare("SELECT points FROM users WHERE user_uuid=? AND status='active'").bind(userId).first(),
+      env.DB.prepare("SELECT character_id FROM oxide_user_warrior_equipped WHERE user_uuid=?").bind(userId).first()
     ]);
-    return json({success:true,characters:rows.results||[],owned:(ownedRows.results||[]).map(x=>x.character_id),adProgress:Object.fromEntries((progressRows.results||[]).map(x=>[x.character_id,Number(x.completed_ads||0)])),points:Number(balance?.points||0)});
+    return json({success:true,characters:rows.results||[],owned:(ownedRows.results||[]).map(x=>x.character_id),adProgress:Object.fromEntries((progressRows.results||[]).map(x=>[x.character_id,Number(x.completed_ads||0)])),points:Number(balance?.points||0),equippedCharacterId:equippedRow?.character_id||"default-warrior"});
   }catch(e){console.error("skin characters list",e);return json({success:false,error:"LOAD_FAILED"},500);}
 }
 export async function onRequestPost({request,env}){
@@ -68,6 +70,25 @@ export async function onRequestPost({request,env}){
       ]);
       if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1||Number(results?.[2]?.meta?.changes||0)!==1)return json({success:false,error:"INSUFFICIENT_BALANCE"},409);
       const balance=await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();return json({success:true,owned:true,points:Number(balance?.points||0)});
+    }
+    if(action==="equip"||action==="unequip"){
+      const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
+      const id=String(form.get("id")||"").trim();if(!id)return json({success:false,error:"INVALID_ID"},400);
+      const character=await env.DB.prepare("SELECT id FROM oxide_warrior_characters WHERE id=?").bind(id).first();
+      if(!character)return json({success:false,error:"CHARACTER_NOT_FOUND"},404);
+      if(action==="equip"){
+        if(id!=="default-warrior"){
+          const owned=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_characters WHERE user_uuid=? AND character_id=?").bind(userId,id).first();
+          if(!owned)return json({success:false,error:"CHARACTER_NOT_OWNED"},403);
+        }
+        await env.DB.prepare("INSERT INTO oxide_user_warrior_equipped(user_uuid,character_id,updated_at) VALUES(?,?,?) ON CONFLICT(user_uuid) DO UPDATE SET character_id=excluded.character_id,updated_at=excluded.updated_at").bind(userId,id,Math.floor(Date.now()/1000)).run();
+        return json({success:true,equippedCharacterId:id});
+      }
+      if(id==="default-warrior")return json({success:false,error:"DEFAULT_CANNOT_BE_UNEQUIPPED"},400);
+      const current=await env.DB.prepare("SELECT character_id FROM oxide_user_warrior_equipped WHERE user_uuid=?").bind(userId).first();
+      if(current?.character_id!==id)return json({success:false,error:"NOT_EQUIPPED"},409);
+      await env.DB.prepare("INSERT INTO oxide_user_warrior_equipped(user_uuid,character_id,updated_at) VALUES(?,?,?) ON CONFLICT(user_uuid) DO UPDATE SET character_id=excluded.character_id,updated_at=excluded.updated_at").bind(userId,"default-warrior",Math.floor(Date.now()/1000)).run();
+      return json({success:true,equippedCharacterId:"default-warrior"});
     }
     const denied=await authorize(request,env,String(form.get("initData")||""));if(denied)return denied;
     if(action==="upload"){
