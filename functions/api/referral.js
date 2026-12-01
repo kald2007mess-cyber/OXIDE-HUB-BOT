@@ -4,6 +4,11 @@ import {
   json
 } from "./_lib/session.js";
 
+// Short per-isolate cache prevents repeated referral/ranking scans during rapid tab changes.
+const REFERRAL_CACHE = new Map();
+const REFERRAL_CACHE_TTL = 20_000;
+const REFERRAL_CACHE_MAX = 100;
+
 function response(data, cookie = null, status = 200) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -44,6 +49,12 @@ export async function onRequestGet({ request, env }) {
         error: "USER_NOT_FOUND"
       }, 401);
     }
+
+    const cached = REFERRAL_CACHE.get(userId);
+    if (cached && cached.expiresAt > Date.now()) {
+      return json(cached.data);
+    }
+    if (cached) REFERRAL_CACHE.delete(userId);
 
     // Referral tables and reward recovery are auxiliary: if an older D1 schema
     // needs migration, it must not prevent the user from receiving their invite link.
@@ -477,7 +488,7 @@ export async function onRequestGet({ request, env }) {
       };
     }
 
-    return json({
+    const responseData = {
       success: true,
 
       referralCode: String(telegramIdentity.telegram_user_id),
@@ -543,7 +554,17 @@ export async function onRequestGet({ request, env }) {
           referrals: Number(item.total || 0)
         })
       )
+    };
+
+    if (REFERRAL_CACHE.size >= REFERRAL_CACHE_MAX) {
+      const oldestKey = REFERRAL_CACHE.keys().next().value;
+      if (oldestKey) REFERRAL_CACHE.delete(oldestKey);
+    }
+    REFERRAL_CACHE.set(userId, {
+      data: responseData,
+      expiresAt: Date.now() + REFERRAL_CACHE_TTL
     });
+    return json(responseData);
 
   } catch (error) {
     console.error("Referral data load failed at", diagnosticStage, error);
