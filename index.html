@@ -1781,6 +1781,15 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 /* OXIDE FRAME CENTER AVATAR IMAGE SCALE ONLY */
 .oxide-frame-profile-preview .oxide-frame-preview-avatar{position:relative;overflow:visible!important;}
 .oxide-frame-profile-preview .oxide-frame-preview-avatar img{position:absolute!important;left:-10%!important;top:-10%!important;width:120%!important;height:120%!important;max-width:none!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(41.67% at 50% 50%)!important;transform:none!important;}
+
+
+/* OXIDE HUB ranking: keep player portrait and frame on the exact same square canvas. */
+.oxide-ranking-avatar-wrap{position:relative!important;aspect-ratio:1/1!important;overflow:visible!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-avatar,
+.oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-avatar{object-fit:cover!important;border-radius:0!important;z-index:1!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-frame{object-fit:fill!important;border-radius:0!important;z-index:2!important;pointer-events:none!important}
+
 </style>
 <style id="oxide-dragon-frame-switching">
 /* OXIDE DRAGON FRAME SWITCHING */
