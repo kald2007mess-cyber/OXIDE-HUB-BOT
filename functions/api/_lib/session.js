@@ -55,7 +55,8 @@ export async function createSessionCookie(env, DB, userUuid) {
 
 export async function getVisitor(request, env) {
   if (!env.DB || !env.SESSION_SECRET) return null;
-  await ensureSessionsTable(env.DB);
+  // Session schema is provisioned during session creation/deployment.
+  // Never run CREATE TABLE / CREATE INDEX on every authenticated read.
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)oxide_visitor=([a-f0-9]{64})(?:;|$)/i);
   if (!match) return null;
