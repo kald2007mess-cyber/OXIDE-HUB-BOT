@@ -2480,9 +2480,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
    </div>
   </div>
   <div class="oxide-competition-podium">
-   <article class="oxide-competition-place second"><div class="oxide-competition-dragon">🔥</div><div class="oxide-competition-medal">2</div><strong>المركز الثاني</strong><small>إطار التنين الأحمر</small></article>
-   <article class="oxide-competition-place first"><div class="oxide-competition-dragon">👑</div><div class="oxide-competition-medal">1</div><strong>المركز الأول</strong><small>إطار الظلام والنور</small></article>
-   <article class="oxide-competition-place third"><div class="oxide-competition-dragon">⚡</div><div class="oxide-competition-medal">3</div><strong>المركز الثالث</strong><small>إطار التنين الأزرق</small></article>
+   <article class="oxide-competition-place second"><div class="oxide-competition-dragon">🔥</div><div class="oxide-competition-medal">2</div><strong id="oxideTournamentSecondName">بانتظار المنافس</strong><small id="oxideTournamentSecondAds">0 إعلان مؤكد</small></article>
+   <article class="oxide-competition-place first"><div class="oxide-competition-dragon">👑</div><div class="oxide-competition-medal">1</div><strong id="oxideTournamentFirstName">بانتظار البطل</strong><small id="oxideTournamentFirstAds">0 إعلان مؤكد</small></article>
+   <article class="oxide-competition-place third"><div class="oxide-competition-dragon">⚡</div><div class="oxide-competition-medal">3</div><strong id="oxideTournamentThirdName">بانتظار المنافس</strong><small id="oxideTournamentThirdAds">0 إعلان مؤكد</small></article>
   </div>
   <div class="oxide-competition-reward-band"><strong>المراكز 4 إلى 9</strong><span>+50 OXIDE COINS لكل فائز</span></div>
   <div class="oxide-competition-board">
@@ -3630,6 +3630,8 @@ async function loadOxideTournament(force){
   const myAdsDetail=document.getElementById("oxideTournamentMyAdsDetail");if(myAdsDetail)myAdsDetail.textContent=String(data.myAds||0);
   const myRank=document.getElementById("oxideTournamentMyRank");if(myRank)myRank.textContent=data.myRank?"#"+data.myRank:"—";
   const rows=Array.isArray(data.leaderboard)?data.leaderboard:[];
+  const podium=[{rank:1,name:"oxideTournamentFirstName",ads:"oxideTournamentFirstAds"},{rank:2,name:"oxideTournamentSecondName",ads:"oxideTournamentSecondAds"},{rank:3,name:"oxideTournamentThirdName",ads:"oxideTournamentThirdAds"}];
+  podium.forEach(slot=>{const player=rows.find(row=>Number(row.rank)===slot.rank);const nameEl=document.getElementById(slot.name),adsEl=document.getElementById(slot.ads);if(nameEl)nameEl.textContent=player?String(player.name||"مشارك OXIDE"):(slot.rank===1?"بانتظار البطل":"بانتظار المنافس");if(adsEl)adsEl.textContent=player?Number(player.ads)+" إعلان مؤكد":"0 إعلان مؤكد";});
   list.innerHTML=rows.length?rows.map(item=>'<div class="oxide-competition-row'+(item.isMe?' me':'')+'"><span class="oxide-competition-row-rank">'+Number(item.rank)+'</span><span class="oxide-competition-row-name">'+oxideTournamentEscape(item.name)+(item.isMe?' • أنت':'')+'</span><span class="oxide-competition-row-ads">'+Number(item.ads)+' إعلان</span></div>').join(''):'<div class="oxide-competition-empty">لا يوجد متصدرون بعد — كن أول المنافسين! ⚡</div>';
   oxideTournamentSetCountdown();
   if(!oxideTournamentTimer)oxideTournamentTimer=setInterval(oxideTournamentSetCountdown,1000);
