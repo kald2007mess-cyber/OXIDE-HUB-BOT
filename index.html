@@ -1865,6 +1865,37 @@ body:has(#homePage[style*="display: block"]) .top-actions .oxide-home-tools,body
 #oxideCompetitionOverlay .oxide-tournament-player.third{border:1.5px solid #c47b4c!important;background:linear-gradient(145deg,rgba(91,48,24,.78),rgba(25,17,39,.95))!important;box-shadow:0 0 16px rgba(196,123,76,.23),inset 0 0 18px rgba(214,143,91,.10)!important}
 #oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-rank{color:#e5a477!important;text-shadow:0 0 9px rgba(204,125,75,.55)!important}
 #oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-avatar-wrap{border-color:#c47b4c!important;box-shadow:0 0 0 4px rgba(196,123,76,.13),0 0 18px rgba(196,123,76,.28)!important}
+
+/* Tournament podium and leaderboard: polished mobile-first layout */
+#oxideCompetitionOverlay .oxide-tournament-podium{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin:8px 0 18px!important}
+#oxideCompetitionOverlay .oxide-tournament-player{position:relative;min-height:0;padding:15px 12px!important;gap:7px!important;border-radius:20px!important}
+#oxideCompetitionOverlay .oxide-tournament-player.first{order:0;width:min(78%,330px)!important;min-height:185px;justify-self:auto!important;align-self:center!important;padding:18px 14px!important}
+#oxideCompetitionOverlay .oxide-tournament-podium-pair{order:1;width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+#oxideCompetitionOverlay .oxide-tournament-player.second,#oxideCompetitionOverlay .oxide-tournament-player.third{width:100%;min-height:155px;padding:13px 8px!important}
+#oxideCompetitionOverlay .oxide-tournament-player.first .oxide-tournament-avatar-wrap{width:86px!important;height:86px!important}
+#oxideCompetitionOverlay .oxide-tournament-player.second .oxide-tournament-avatar-wrap,#oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-avatar-wrap{width:66px!important;height:66px!important}
+#oxideCompetitionOverlay .oxide-tournament-rank{font-size:18px!important;letter-spacing:.4px}
+#oxideCompetitionOverlay .oxide-tournament-player.first .oxide-tournament-rank{font-size:21px!important}
+#oxideCompetitionOverlay .oxide-tournament-player strong{max-width:100%;font-size:13px!important;line-height:1.35}
+#oxideCompetitionOverlay .oxide-tournament-player small{font-size:11px!important}
+#oxideCompetitionOverlay .oxide-tournament-board{margin-top:15px;padding:14px!important;border-radius:20px!important}
+#oxideCompetitionOverlay .oxide-tournament-section-title{margin-bottom:13px!important}
+#oxideCompetitionOverlay .oxide-tournament-section-title strong{font-size:17px!important;letter-spacing:.2px}
+#oxideCompetitionOverlay .oxide-tournament-columns{grid-template-columns:34px minmax(0,1fr) minmax(66px,auto)!important;gap:7px!important;padding:10px 8px!important;font-size:10px!important}
+#oxideCompetitionOverlay .oxide-tournament-columns span:nth-child(1){order:3}
+#oxideCompetitionOverlay .oxide-tournament-columns span:nth-child(2){display:none!important}
+#oxideCompetitionOverlay .oxide-tournament-columns span:nth-child(3){order:2}
+#oxideCompetitionOverlay .oxide-tournament-columns span:nth-child(4){order:1}
+#oxideCompetitionOverlay .oxide-competition-row{grid-template-columns:34px minmax(0,1fr) minmax(66px,auto)!important;gap:8px!important;padding:10px 9px!important;border-radius:13px!important}
+#oxideCompetitionOverlay .oxide-competition-row-rank{width:30px;height:30px;border-radius:10px;font-size:11px}
+#oxideCompetitionOverlay .oxide-competition-row-name{font-size:12px!important}
+#oxideCompetitionOverlay .oxide-competition-row-ads{font-size:11px!important;text-align:end}
+#oxideCompetitionOverlay .oxide-tournament-my-rank{margin-top:12px!important;padding:12px!important;border-radius:14px!important}
+@media(max-width:360px){
+ #oxideCompetitionOverlay .oxide-tournament-player.first{width:86%!important}
+ #oxideCompetitionOverlay .oxide-tournament-player.second .oxide-tournament-avatar-wrap,#oxideCompetitionOverlay .oxide-tournament-player.third .oxide-tournament-avatar-wrap{width:58px!important;height:58px!important}
+ #oxideCompetitionOverlay .oxide-tournament-columns{font-size:9px!important}
+}
 </style>
 <style id="oxide-dragon-frame-switching">
 /* OXIDE DRAGON FRAME SWITCHING */
