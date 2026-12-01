@@ -11,6 +11,11 @@ function currentWeek(nowSeconds){
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_tournament_ad_events(id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,week_key TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_tournament_week ON oxide_tournament_ad_events(week_key,user_uuid,created_at)").run();
+ await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_tournament_migrations(migration_key TEXT PRIMARY KEY,applied_at INTEGER NOT NULL)").run();
+ await DB.batch([
+  DB.prepare("INSERT OR IGNORE INTO oxide_tournament_migrations(migration_key,applied_at) VALUES('leaderboard_reset_2026_12_01',?)").bind(Math.floor(Date.now()/1000)),
+  DB.prepare("DELETE FROM oxide_tournament_ad_events WHERE changes()=1")
+ ]);
 }
 export async function onRequestGet({request,env}){
  try{
