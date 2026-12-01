@@ -30,6 +30,86 @@ function shortId(id) {
     .toUpperCase();
 }
 
+// D1 schema setup is cached per isolate; reward recovery below remains request-scoped.
+const REFERRAL_SCHEMA_READY = new WeakMap();
+
+async function ensureReferralSchema(DB) {
+  let setup = REFERRAL_SCHEMA_READY.get(DB);
+  if (!setup) {
+    setup = (async () => {
+      // Ensure equipped profile frames can be read by every public leaderboard.
+      await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,media_type TEXT NOT NULL DEFAULT 'image/png')").run();
+      await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frame_settings (user_uuid TEXT PRIMARY KEY,equipped_frame_id TEXT,updated_at INTEGER NOT NULL)").run();
+      // Ensure referral storage exists and migrate legacy UUID column names in place.
+      await DB.prepare(`
+      CREATE TABLE IF NOT EXISTS referrals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      referrer_id TEXT NOT NULL,
+      referred_id TEXT NOT NULL UNIQUE,
+      points_awarded INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+      )
+      `).run();
+      const referralInfo = await DB.prepare("PRAGMA table_info(referrals)").all();
+      const referralColumnNames = new Set((referralInfo.results || []).map(column => column.name));
+      if (!referralColumnNames.has("referrer_id")) {
+      await DB.prepare("ALTER TABLE referrals ADD COLUMN referrer_id TEXT").run();
+      referralColumnNames.add("referrer_id");
+      }
+      if (!referralColumnNames.has("referred_id")) {
+      await DB.prepare("ALTER TABLE referrals ADD COLUMN referred_id TEXT").run();
+      referralColumnNames.add("referred_id");
+      }
+      if (referralColumnNames.has("referrer_uuid")) {
+      await DB.prepare("UPDATE referrals SET referrer_id = referrer_uuid WHERE referrer_id IS NULL OR referrer_id = ''").run();
+      }
+      if (referralColumnNames.has("referred_uuid")) {
+      await DB.prepare("UPDATE referrals SET referred_id = referred_uuid WHERE referred_id IS NULL OR referred_id = ''").run();
+      }
+      await DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_referrals_referred_id ON referrals(referred_id)").run();
+      if (!referralColumnNames.has("status")) {
+      await DB.prepare("ALTER TABLE referrals ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'").run();
+      referralColumnNames.add("status");
+      }
+      if (!referralColumnNames.has("risk_score")) {
+      await DB.prepare("ALTER TABLE referrals ADD COLUMN risk_score INTEGER NOT NULL DEFAULT 0").run();
+      referralColumnNames.add("risk_score");
+      }
+      if (!referralColumnNames.has("risk_reason")) {
+      await DB.prepare("ALTER TABLE referrals ADD COLUMN risk_reason TEXT NOT NULL DEFAULT ''").run();
+      referralColumnNames.add("risk_reason");
+      }
+      await DB.prepare("CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)").run();
+      
+      await DB.prepare(`
+      CREATE TABLE IF NOT EXISTS mission_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      mission_id INTEGER NOT NULL,
+      proof_file_id TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at INTEGER NOT NULL,
+      reviewed_at INTEGER
+      )
+      `).run();
+      
+      await DB.prepare(`
+      CREATE TABLE IF NOT EXISTS telegram_channel_claims (
+      user_id TEXT NOT NULL,
+      mission_id INTEGER NOT NULL,
+      claimed_at INTEGER NOT NULL,
+      PRIMARY KEY(user_id, mission_id)
+      )
+      `).run();
+    })();
+    REFERRAL_SCHEMA_READY.set(DB, setup);
+  }
+  try { await setup; } catch (error) {
+    REFERRAL_SCHEMA_READY.delete(DB);
+    throw error;
+  }
+}
+
 export async function onRequestGet({ request, env }) {
   let diagnosticStage = "START";
   try {
@@ -59,71 +139,7 @@ export async function onRequestGet({ request, env }) {
     // Referral tables and reward recovery are auxiliary: if an older D1 schema
     // needs migration, it must not prevent the user from receiving their invite link.
     try {
-      // Ensure equipped profile frames can be read by every public leaderboard.
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,media_type TEXT NOT NULL DEFAULT 'image/png')").run();
-      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frame_settings (user_uuid TEXT PRIMARY KEY,equipped_frame_id TEXT,updated_at INTEGER NOT NULL)").run();
-      // Ensure referral storage exists and migrate legacy UUID column names in place.
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS referrals (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          referrer_id TEXT NOT NULL,
-          referred_id TEXT NOT NULL UNIQUE,
-          points_awarded INTEGER NOT NULL DEFAULT 0,
-          created_at INTEGER NOT NULL
-        )
-      `).run();
-      const referralInfo = await env.DB.prepare("PRAGMA table_info(referrals)").all();
-      const referralColumnNames = new Set((referralInfo.results || []).map(column => column.name));
-      if (!referralColumnNames.has("referrer_id")) {
-        await env.DB.prepare("ALTER TABLE referrals ADD COLUMN referrer_id TEXT").run();
-        referralColumnNames.add("referrer_id");
-      }
-      if (!referralColumnNames.has("referred_id")) {
-        await env.DB.prepare("ALTER TABLE referrals ADD COLUMN referred_id TEXT").run();
-        referralColumnNames.add("referred_id");
-      }
-      if (referralColumnNames.has("referrer_uuid")) {
-        await env.DB.prepare("UPDATE referrals SET referrer_id = referrer_uuid WHERE referrer_id IS NULL OR referrer_id = ''").run();
-      }
-      if (referralColumnNames.has("referred_uuid")) {
-        await env.DB.prepare("UPDATE referrals SET referred_id = referred_uuid WHERE referred_id IS NULL OR referred_id = ''").run();
-      }
-      await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_referrals_referred_id ON referrals(referred_id)").run();
-      if (!referralColumnNames.has("status")) {
-        await env.DB.prepare("ALTER TABLE referrals ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'").run();
-        referralColumnNames.add("status");
-      }
-      if (!referralColumnNames.has("risk_score")) {
-        await env.DB.prepare("ALTER TABLE referrals ADD COLUMN risk_score INTEGER NOT NULL DEFAULT 0").run();
-        referralColumnNames.add("risk_score");
-      }
-      if (!referralColumnNames.has("risk_reason")) {
-        await env.DB.prepare("ALTER TABLE referrals ADD COLUMN risk_reason TEXT NOT NULL DEFAULT ''").run();
-        referralColumnNames.add("risk_reason");
-      }
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)").run();
-  
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS mission_submissions (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          user_id TEXT NOT NULL,
-          mission_id INTEGER NOT NULL,
-          proof_file_id TEXT,
-          status TEXT NOT NULL DEFAULT 'pending',
-          created_at INTEGER NOT NULL,
-          reviewed_at INTEGER
-        )
-      `).run();
-  
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS telegram_channel_claims (
-          user_id TEXT NOT NULL,
-          mission_id INTEGER NOT NULL,
-          claimed_at INTEGER NOT NULL,
-          PRIMARY KEY(user_id, mission_id)
-        )
-      `).run();
-  
+      await ensureReferralSchema(env.DB);
       // Recover eligible referrals left pending if an earlier reward batch failed.
       // Only referrals with an approved mission and no high-risk flag are paid.
       await env.DB.prepare(`
