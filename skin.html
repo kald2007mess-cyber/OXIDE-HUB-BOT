@@ -5,19 +5,67 @@
 <meta name="robots" content="noindex,nofollow"><title>OXIDE HUB | SKIN</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at 50% 0%,#26336a 0%,#10172f 48%,#070b18 100%);color:#fff;font-family:Tahoma,Arial,sans-serif}
-main{width:min(100%,620px);margin:auto}.hero{text-align:center;padding:28px 12px 22px}.mark{width:66px;height:66px;margin:auto;display:grid;place-items:center;border-radius:20px;background:linear-gradient(145deg,#45308a,#172e5a);border:1px solid #a78bfa;box-shadow:0 0 28px #8b5cf655;font-size:32px}
-h1{margin:15px 0 6px;letter-spacing:3px;color:#e5d8ff}.sub{color:#a9b6d4;font-size:13px;line-height:1.8}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}.tile{min-height:190px;padding:20px 12px;border:1px solid #6d5aa7;border-radius:19px;background:linear-gradient(145deg,#22254aee,#111a32ee);box-shadow:inset 0 1px #ffffff14,0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
-.tile .icon{font-size:48px;filter:drop-shadow(0 0 12px #a78bfa)}.tile strong{font-size:18px}.tile small{color:#aab8d6;line-height:1.7}
-.status{margin-top:20px;padding:13px;border:1px solid #34466c;border-radius:12px;background:#0b1428;color:#aab8d6;text-align:center;font-size:12px;line-height:1.8}
-.denied{min-height:70vh;display:grid;place-items:center;text-align:center;color:#ffb4b4;line-height:1.9}
-@media(max-width:360px){body{padding:14px}.grid{gap:8px}.tile{min-height:165px;padding:14px 7px}.tile .icon{font-size:40px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px;background:radial-gradient(ellipse at 50% 0%,#26336a 0%,#10172f 48%,#070b18 100%);color:#fff;font-family:Tahoma,Arial,sans-serif}
+main{width:min(100%,680px);margin:auto}.hero{text-align:center;padding:22px 10px}.mark{width:62px;height:62px;margin:auto;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#45308a,#172e5a);border:1px solid #a78bfa;box-shadow:0 0 28px #8b5cf655;font-size:30px}
+h1{margin:13px 0 5px;letter-spacing:2px;color:#e5d8ff;font-size:24px}.sub{color:#a9b6d4;font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.tile{min-height:145px;padding:16px 7px;border:1px solid #6d5aa7;border-radius:17px;background:linear-gradient(145deg,#22254aee,#111a32ee);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;cursor:pointer;color:#fff}.tile:active{transform:scale(.98)}.tile .icon{font-size:37px}.tile strong{font-size:14px}.tile small{color:#aab8d6;font-size:10px;line-height:1.5}
+.status{margin-top:16px;padding:12px;border:1px solid #34466c;border-radius:12px;background:#0b1428;color:#aab8d6;text-align:center;font-size:12px;line-height:1.8}
+#characterPanel{display:none;margin-top:16px;padding:16px;border:1px solid #52618c;border-radius:18px;background:#101a32}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panelHead h2{font-size:18px;margin:0;color:#e5d8ff}
+button{border:0;border-radius:10px;padding:11px 13px;font-weight:bold;font-family:inherit;cursor:pointer}.primary{background:linear-gradient(135deg,#8b5cf6,#4f46e5);color:white}.muted{background:#263451;color:#dce5ff}.danger{background:#632d42;color:#ffd7df}.small{padding:8px 10px;font-size:12px}
+.field{display:block;margin:11px 0;color:#b8c6e5;font-size:12px}.field input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #35476d;border-radius:10px;background:#091225;color:#fff;font:inherit;outline:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .field{margin:0}.stats input{text-align:center}
+.upload{display:block;padding:13px;border:1px dashed #7184b8;border-radius:12px;text-align:center;color:#d8dfff;margin-top:12px;font-size:13px}.upload input{display:none}.preview{display:none;width:110px;height:110px;object-fit:contain;margin:12px auto;border-radius:14px;background:#080f20;border:1px solid #52618c}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+.list{display:grid;gap:9px;margin-top:18px}.character{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid #34466c;border-radius:13px;background:#0a1429}.character img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#111c34}.character b{font-size:13px}.character p{margin:5px 0 0;color:#aab8d6;font-size:11px;line-height:1.6}.charActions{display:flex;flex-direction:column;gap:6px}
+.hidden{display:none!important}.denied{min-height:70vh;display:grid;place-items:center;text-align:center;color:#ffb4b4;line-height:1.9}
+@media(max-width:390px){body{padding:12px}.grid{gap:7px}.tile{min-height:130px}.tile .icon{font-size:31px}.stats{gap:5px}.stats input{padding:10px 4px}.character{grid-template-columns:54px 1fr auto}.character img{width:54px;height:54px}}
 </style>
 </head>
-<body><main id="app"><section class="hero"><div class="mark">⚔️</div><h1>SKIN CONTROL</h1><div class="sub">لوحة إدارة مظهر المحارب في OXIDE HUB</div></section>
-<div class="grid"><section class="tile"><div class="icon">🛡️</div><strong>الملابس</strong><small>إدارة أزياء ودروع المحارب</small></section><section class="tile"><div class="icon">⚔️</div><strong>الأسلحة</strong><small>إدارة أسلحة المحارب</small></section></div>
-<div class="status" id="status">جارٍ التحقق من حساب المالك…</div></main>
+<body><main id="app">
+<section class="hero"><div class="mark">⚔️</div><h1>SKIN CONTROL</h1><div class="sub">لوحة إدارة مظهر المحارب في OXIDE HUB</div></section>
+<div class="grid" id="sections">
+<button class="tile" id="openCharacters"><span class="icon">🧍</span><strong>الشخصية</strong><small>إضافة وتعديل الشخصيات وخصائصها</small></button>
+<div class="tile"><span class="icon">🛡️</span><strong>الملابس</strong><small>إدارة أزياء ودروع المحارب</small></div>
+<div class="tile"><span class="icon">⚔️</span><strong>الأسلحة</strong><small>إدارة أسلحة المحارب</small></div>
+</div>
+<section id="characterPanel">
+<div class="panelHead"><h2>🧍 إدارة الشخصيات</h2><button class="muted small" id="backBtn">رجوع</button></div>
+<form id="characterForm">
+<input type="hidden" id="characterId">
+<label class="field">اسم الشخصية<input id="characterName" maxlength="60" placeholder="اكتب اسم الشخصية" required></label>
+<div class="stats">
+<label class="field">❤️ الصحة<input id="health" type="number" min="0" max="100000" value="100" required></label>
+<label class="field">🛡️ الدفاع<input id="defense" type="number" min="0" max="100000" value="100" required></label>
+<label class="field">💪 القوة<input id="strength" type="number" min="0" max="100000" value="100" required></label>
+</div>
+<label class="upload">📷 رفع صورة الشخصية<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<img id="imagePreview" class="preview" alt="معاينة صورة الشخصية">
+<div class="actions"><button class="primary" type="submit" id="saveBtn">حفظ الشخصية</button><button class="muted" type="button" id="newBtn">جديد</button></div>
+</form>
+<div class="sub" style="margin-top:17px">الشخصيات الموجودة حالياً — يمكنك تعديلها أو حذفها.</div>
+<div class="list" id="characterList"></div>
+</section>
+<div class="status" id="status">جارٍ التحقق من حساب المالك…</div>
+</main>
 <script>
-(async()=>{const status=document.getElementById("status");try{const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||!tg.initData)throw new Error("denied");tg.ready();tg.expand();const r=await fetch("/api/skin-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});const data=await r.json();if(!r.ok||!data.authorized)throw new Error("denied");status.textContent="تم التحقق بنجاح — لوحة SKIN خاصة بالمالك."; }catch(e){document.getElementById("app").innerHTML='<section class="denied"><div><h2>🔒 دخول غير مصرح</h2><p>هذه اللوحة متاحة لحساب المالك فقط.<br>افتحها من الأمر /SKIN داخل المحادثة الخاصة مع البوت.</p></div></section>';}})();
+(()=>{
+const tg=window.Telegram&&window.Telegram.WebApp;
+const status=document.getElementById("status"),panel=document.getElementById("characterPanel"),sections=document.getElementById("sections");
+const form=document.getElementById("characterForm"),list=document.getElementById("characterList"),fileInput=document.getElementById("imageFile"),preview=document.getElementById("imagePreview");
+let initData="",characters=[],uploadedImage=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function apiGet(){const r=await fetch("/api/skin-characters",{headers:{"X-Telegram-Init-Data":initData}});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"تعذر تحميل الشخصيات");characters=d.characters||[];render();}
+async function post(data){data.append("initData",initData);const r=await fetch("/api/skin-characters",{method:"POST",body:data});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"حدث خطأ");return d;}
+function render(){list.innerHTML=characters.map(c=>'<article class="character"><img src="'+esc(c.imageUrl)+'" alt=""><div><b>'+esc(c.name)+'</b><p>❤️ '+c.health+'　🛡️ '+c.defense+'　💪 '+c.strength+'</p></div><div class="charActions"><button class="muted small" data-edit="'+esc(c.id)+'">تعديل</button><button class="danger small" data-delete="'+esc(c.id)+'">حذف</button></div></article>').join("")||'<div class="sub">لا توجد شخصيات حالياً.</div>';}
+function reset(){form.reset();document.getElementById("characterId").value="";document.getElementById("health").value=100;document.getElementById("defense").value=100;document.getElementById("strength").value=100;uploadedImage=null;preview.style.display="none";preview.removeAttribute("src");document.getElementById("saveBtn").textContent="حفظ الشخصية";}
+document.getElementById("openCharacters").addEventListener("click",()=>{sections.classList.add("hidden");panel.style.display="block";status.style.display="none";apiGet().catch(e=>alert(e.message));});
+document.getElementById("backBtn").addEventListener("click",()=>{panel.style.display="none";sections.classList.remove("hidden");status.style.display="block";});
+document.getElementById("newBtn").addEventListener("click",reset);
+fileInput.addEventListener("change",()=>{const f=fileInput.files[0];if(!f)return;if(f.size>12*1024*1024){alert("حجم الصورة يجب ألا يتجاوز 12MB");fileInput.value="";return;}preview.src=URL.createObjectURL(f);preview.style.display="block";uploadedImage=f;});
+form.addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="جارٍ الحفظ…";try{let imageKey="";if(uploadedImage){const up=new FormData();up.append("action","upload");up.append("file",uploadedImage);const u=await post(up);imageKey=u.imageKey;}const data=new FormData();data.append("action","save");data.append("id",document.getElementById("characterId").value);data.append("name",document.getElementById("characterName").value.trim());data.append("health",document.getElementById("health").value);data.append("defense",document.getElementById("defense").value);data.append("strength",document.getElementById("strength").value);if(imageKey)data.append("imageKey",imageKey);await post(data);reset();await apiGet();alert("تم حفظ الشخصية بنجاح");}catch(err){alert(err.message);}finally{btn.disabled=false;btn.textContent="حفظ الشخصية";}});
+list.addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const c=characters.find(x=>x.id===edit.dataset.edit);if(!c)return;document.getElementById("characterId").value=c.id;document.getElementById("characterName").value=c.name;document.getElementById("health").value=c.health;document.getElementById("defense").value=c.defense;document.getElementById("strength").value=c.strength;uploadedImage=null;fileInput.value="";preview.src=c.imageUrl;preview.style.display="block";document.getElementById("saveBtn").textContent="حفظ التعديلات";form.scrollIntoView({behavior:"smooth",block:"start"});}else if(del){const c=characters.find(x=>x.id===del.dataset.delete);if(!c||!confirm('هل تريد حذف الشخصية "'+c.name+'"؟'))return;try{const d=new FormData();d.append("action","delete");d.append("id",c.id);await post(d);await apiGet();reset();alert("تم حذف الشخصية");}catch(err){alert(err.message);}}});
+async function start(){try{if(!tg||!tg.initData)throw Error("denied");tg.ready();tg.expand();initData=tg.initData;const r=await fetch("/api/skin-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData})});const d=await r.json();if(!r.ok||!d.authorized)throw Error("denied");status.textContent="تم التحقق بنجاح — لوحة SKIN خاصة بالمالك."; }catch(e){document.getElementById("app").innerHTML='<section class="denied"><div><h2>🔒 دخول غير مصرح</h2><p>هذه اللوحة متاحة لحساب المالك فقط.<br>افتحها من الأمر /SKIN داخل المحادثة الخاصة مع البوت.</p></div></section>';}}
+start();
+})();
 </script></body></html>
