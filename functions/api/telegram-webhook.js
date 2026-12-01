@@ -64,7 +64,7 @@ async function telegramCall(token, method, payload) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBAPP_URL || !env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_ADMIN_ID) {
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBAPP_URL || !env.TELEGRAM_WEBHOOK_SECRET || !(env.OXIDE_OWNER_TELEGRAM_ID || env.TELEGRAM_ADMIN_ID)) {
       return json({ ok: false, error: "SERVER_CONFIGURATION_MISSING" }, 500);
     }
     if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TELEGRAM_WEBHOOK_SECRET) {
@@ -75,6 +75,22 @@ export async function onRequestPost({ request, env }) {
     if (!message?.chat?.id || !message?.from?.id) return json({ ok: true });
     const messageText = typeof message.text === "string" ? message.text.trim() : "";
     const messageCaption = typeof message.caption === "string" ? message.caption.trim() : "";
+
+    // Handle the owner's SKIN command before optional menu-button maintenance calls.
+    const skinOwnerIds = [env.OXIDE_OWNER_TELEGRAM_ID, env.TELEGRAM_ADMIN_ID]
+      .filter(Boolean).map(value => String(value).trim());
+    const isSkinOwnerPrivateChat = skinOwnerIds.includes(String(message.from.id)) &&
+      String(message.chat.type) === "private" &&
+      String(message.chat.id) === String(message.from.id);
+    if (isSkinOwnerPrivateChat && /^\/skin(?:@\w+)?(?:\s|$)/i.test(messageText)) {
+      const skinUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skin.html";
+      await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+        chat_id: message.chat.id,
+        text: "⚔️ SKIN — لوحة إدارة ملابس وأسلحة المحارب\\nهذه اللوحة خاصة بحساب المالك فقط.",
+        reply_markup: { inline_keyboard: [[{ text: "فتح لوحة SKIN ⚔️", web_app: { url: skinUrl } }]] }
+      });
+      return json({ ok: true, skinCommand: true });
+    }
 
     // Keep the persistent chat menu button pointed at the OXIDE HUB Mini App.
     // Reapply both the bot-wide default and this chat's override on every update,
@@ -164,22 +180,6 @@ export async function onRequestPost({ request, env }) {
         // A missing settings table or temporary database issue must not break normal bot handling.
         console.error("[OXIDE_BOT_MAINTENANCE_CHECK]", maintenanceError?.message || maintenanceError);
       }
-    }
-
-    // Private SKIN workspace: owner only, in a one-to-one Telegram chat.
-    if (isOwnerPrivateChat && /^\/SKIN(?:@\w+)?$/i.test(messageText)) {
-      const skinUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skin.html";
-      await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
-        chat_id: message.chat.id,
-        text: "⚔️ SKIN — لوحة إدارة ملابس وأسلحة المحارب\nهذه اللوحة خاصة بحساب المالك فقط.",
-        reply_markup: {
-          inline_keyboard: [[{
-            text: "فتح لوحة SKIN ⚔️",
-            web_app: { url: skinUrl }
-          }]]
-        }
-      });
-      return json({ ok: true });
     }
 
     // Private SKIMI workspace. Keep the existing OXIDE HUB menu button and flows unchanged.
