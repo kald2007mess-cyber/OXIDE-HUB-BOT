@@ -134,6 +134,37 @@ export async function onRequestPost({request,env}) {
       const contest = await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE id=?").bind(id).first();
       return json({success:true,contest:formatContest(contest)});
     }
+    if (action === "edit") {
+      const id = Number(body.id);
+      const contest = await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE id=?").bind(id).first();
+      if (!contest) return json({success:false,error:"CONTEST_NOT_FOUND"},404);
+      const title = String(body.title ?? contest.title).trim().slice(0,MAX_TITLE);
+      if (!title) return json({success:false,error:"TITLE_REQUIRED"},400);
+      if (contest.status === "finished") {
+        await env.DB.prepare("UPDATE oxide_admin_contests SET title=? WHERE id=?").bind(title,id).run();
+      } else {
+        const type = String(body.type ?? contest.type);
+        const startsAt = Number(body.startsAt ?? contest.starts_at);
+        const endsAt = Number(body.endsAt ?? contest.ends_at);
+        if (!["ads","referrals"].includes(type)) return json({success:false,error:"INVALID_CONTEST_TYPE"},400);
+        if (!Number.isSafeInteger(startsAt)||!Number.isSafeInteger(endsAt)||endsAt<=startsAt||endsAt<=now) return json({success:false,error:"INVALID_CONTEST_DATES"},400);
+        const status = startsAt>now ? "upcoming" : "active";
+        await env.DB.prepare("UPDATE oxide_admin_contests SET title=?,type=?,starts_at=?,ends_at=?,status=? WHERE id=? AND status<>'finished'").bind(title,type,startsAt,endsAt,status,id).run();
+      }
+      const updated = await env.DB.prepare("SELECT * FROM oxide_admin_contests WHERE id=?").bind(id).first();
+      return json({success:true,contest:formatContest(updated)});
+    }
+    if (action === "delete") {
+      const id = Number(body.id);
+      if (!Number.isSafeInteger(id)||id<1) return json({success:false,error:"INVALID_CONTEST_ID"},400);
+      const existing = await env.DB.prepare("SELECT id FROM oxide_admin_contests WHERE id=?").bind(id).first();
+      if (!existing) return json({success:false,error:"CONTEST_NOT_FOUND"},404);
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM oxide_admin_contest_winners WHERE contest_id=?").bind(id),
+        env.DB.prepare("DELETE FROM oxide_admin_contests WHERE id=?").bind(id)
+      ]);
+      return json({success:true,deletedId:id});
+    }
     if (action !== "list") return json({success:false,error:"INVALID_ACTION"},400);
 
     const rows = await env.DB.prepare("SELECT * FROM oxide_admin_contests ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'upcoming' THEN 1 ELSE 2 END,starts_at DESC,id DESC LIMIT 50").all();
