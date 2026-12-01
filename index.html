@@ -5531,6 +5531,8 @@ window.hideOxideStartupSplash=function(){
  const remaining=Math.max(0,15000-elapsed);
  setTimeout(()=>{
   splash.classList.add("is-hidden");
+  const warriorToggle=document.getElementById("oxideWarriorEdgeToggle");
+  if(warriorToggle)warriorToggle.classList.add("oxide-warrior-ready");
   document.body.classList.remove("oxide-startup-loading");
   setTimeout(()=>splash.remove(),500);
  },remaining);
@@ -8234,6 +8236,7 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 html,body{overflow-x:hidden!important}
 .oxide-warrior-lock{overflow:hidden!important}
 .oxide-warrior-edge-toggle{
+ visibility:hidden!important;pointer-events:none!important;
  position:fixed!important;left:0!important;top:50%!important;right:auto!important;
  transform:translateY(-50%)!important;z-index:2147483001!important;
  width:44px!important;height:304px!important;margin:0!important;padding:0!important;
