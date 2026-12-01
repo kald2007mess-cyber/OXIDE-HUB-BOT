@@ -1,5 +1,19 @@
 import { getVisitor, json } from "./_lib/session.js";
 
+async function notifyAdminAcquisition(env,DB,userUuid,itemName,itemType,method,now){
+  if(!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_ADMIN_ID)return;
+  try{
+    const profile=await DB.prepare("SELECT telegram_user_id,username,first_name,last_name,public_id FROM oxide_profiles WHERE user_uuid=? LIMIT 1").bind(userUuid).first();
+    const name=[profile?.first_name,profile?.last_name].filter(Boolean).join(" ")||"بدون اسم";
+    const username=profile?.username?"@"+profile.username:"غير محدد";
+    const time=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date(now*1000));
+    const message=["🎉 اكتساب جديد — OXIDE HUB","","🎁 النوع: "+itemType,"🏷️ العنصر: "+itemName,"🔓 طريقة الحصول: "+method,"👤 اللاعب: "+name,"🔗 المستخدم: "+username,"🆔 Telegram ID: "+String(profile?.telegram_user_id||"غير متوفر"),"🪪 OX: "+String(profile?.public_id||userUuid),"🕒 الوقت: "+time].join("\n");
+    const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:env.TELEGRAM_ADMIN_ID,text:message,disable_web_page_preview:true})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok)console.error("OXIDE acquisition notification failed:",data.description||response.status);
+  }catch(error){console.error("OXIDE acquisition notification failed:",error);}
+}
+
 const MAX_ADS = 10;
 const CYCLE_SECONDS = 5 * 60 * 60;
 const CLAIM_COOLDOWN_SECONDS = 30;
@@ -358,7 +372,12 @@ export async function onRequestGet({ request, env }) {
         ]);
         if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1)return json({success:false,error:"WARRIOR_AD_ALREADY_USED"},409);
         const progress=await env.DB.prepare("SELECT completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=? AND character_id=?").bind(identity.user_uuid,characterId).first();
-        return json({success:true,characterId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(character.ads_required),unlocked:Number(progress?.completed_ads||0)>=Number(character.ads_required)});
+        const unlocked=Number(progress?.completed_ads||0)>=Number(character.ads_required);
+        if(unlocked){
+          const item=await env.DB.prepare("SELECT name FROM oxide_warrior_characters WHERE id=?").bind(characterId).first();
+          await notifyAdminAcquisition(env,env.DB,identity.user_uuid,item?.name||characterId,"شخصية","إكمال مشاهدة الإعلانات",now);
+        }
+        return json({success:true,characterId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(character.ads_required),unlocked});
       }
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
