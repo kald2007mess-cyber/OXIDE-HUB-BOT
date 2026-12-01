@@ -7535,43 +7535,6 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  transform:translateX(0)!important;opacity:1!important;visibility:visible!important;
 }
 #oxideWarriorCenter.oxide-warrior-center[hidden]{display:block!important}
-/* Keep the character drawer fixed; only the published character cards scroll. */
-#oxideWarriorCenter.oxide-warrior-center{
- display:flex!important;
- flex-direction:column!important;
- overflow:hidden!important;
-}
-#oxideWarriorCenter .oxide-warrior-center-heading{
- flex:0 0 auto!important;
-}
-#oxideWarriorCenter .oxide-warrior-tab-content{
- flex:1 1 auto!important;
- min-height:0!important;
- height:auto!important;
- overflow:hidden!important;
- padding-bottom:88px!important;
-}
-#oxideWarriorCenter [data-warrior-panel="character"]{
- display:flex!important;
- flex-direction:column!important;
- height:100%!important;
- min-height:0!important;
- overflow:hidden!important;
-}
-#oxideWarriorCenter [data-warrior-panel="character"]>.oxide-warrior-character-layout{
- flex:0 0 auto!important;
-}
-#oxideWarriorCenter #oxidePublishedWarriors{
- flex:1 1 auto!important;
- min-height:0!important;
- overflow-y:auto!important;
- overflow-x:hidden!important;
- overscroll-behavior:contain!important;
- -webkit-overflow-scrolling:touch!important;
- touch-action:pan-y!important;
- padding:4px 3px 18px!important;
- scrollbar-width:thin;
-}
 @media(prefers-reduced-motion:reduce){.oxide-warrior-edge-toggle span,#oxideWarriorCenter.oxide-warrior-center{transition:none!important}}
 </style>
 <script id="oxideWarriorHomeScript">
