@@ -166,6 +166,22 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
+    // Private SKIN workspace: owner only, in a one-to-one Telegram chat.
+    if (isOwnerPrivateChat && /^\\/SKIN(?:@\\w+)?$/i.test(messageText)) {
+      const skinUrl = env.TELEGRAM_WEBAPP_URL.replace(/\\/$/, "") + "/skin.html";
+      await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+        chat_id: message.chat.id,
+        text: "⚔️ SKIN — لوحة إدارة ملابس وأسلحة المحارب\\nهذه اللوحة خاصة بحساب المالك فقط.",
+        reply_markup: {
+          inline_keyboard: [[{
+            text: "فتح لوحة SKIN ⚔️",
+            web_app: { url: skinUrl }
+          }]]
+        }
+      });
+      return json({ ok: true });
+    }
+
     // Private SKIMI workspace. Keep the existing OXIDE HUB menu button and flows unchanged.
     if (isOwnerPrivateChat && /^\/SKIMI(?:@\w+)?$/i.test(messageText)) {
       const skimiUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skimi.html";
