@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
       const skinUrl = env.TELEGRAM_WEBAPP_URL.replace(/\/$/, "") + "/skin.html";
       await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
         chat_id: message.chat.id,
-        text: "⚔️ SKIN — لوحة إدارة ملابس وأسلحة المحارب\\nهذه اللوحة خاصة بحساب المالك فقط.",
+        text: "⚔️ SKIN — لوحة إدارة ملابس وأسلحة المحارب\nهذه اللوحة خاصة بحساب المالك فقط.",
         reply_markup: { inline_keyboard: [[{ text: "فتح لوحة SKIN ⚔️", web_app: { url: skinUrl } }]] }
       });
       return json({ ok: true, skinCommand: true });
