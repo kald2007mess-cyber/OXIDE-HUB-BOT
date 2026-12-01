@@ -79,6 +79,7 @@ async function syncLegacyPoints(DB, userId, now) {
     SELECT user_uuid, 0, points, ?, ?
     FROM users WHERE user_uuid = ?
     ON CONFLICT(user_id) DO UPDATE SET points = excluded.points
+    WHERE visitors.points IS NOT excluded.points
   `).bind(now, now, userId).run();
 }
 
@@ -136,7 +137,8 @@ export async function onRequestGet({ request, env }) {
     const now = Math.floor(Date.now() / 1000);
     await ensureWallet(env.DB, userId, now);
     await refreshEnergy(env.DB, userId);
-    // The canonical balance is users.points. Avoid a legacy-table upsert on every read.
+    // Keep legacy screens accurate, but avoid rewriting visitors when its balance already matches.
+    await syncLegacyPoints(env.DB, userId, now);
     return json({ success: true, ...(await walletSnapshot(env.DB, userId)) });
   } catch (error) {
     console.error("Wallet load failed:", error);
