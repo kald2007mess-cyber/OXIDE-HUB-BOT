@@ -315,7 +315,6 @@ export async function onRequestGet({ request, env }) {
         ]);
         if (Number(results?.[0]?.meta?.changes || 0) !== 1) return json({ success: false, error: "WHEEL_AD_ALREADY_USED" }, 409);
         const wheelCount = await env.DB.prepare("SELECT completed_ads FROM oxide_wheel_ad_progress WHERE user_id=?").bind(identity.user_uuid).first();
-        await recordTournamentAd(env.DB,identity.user_uuid,now);
         const wheelBalance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
         await notifyAdminAdWatch(env, env.DB, identity.user_uuid, {
           completedAds: Math.min(10, Number(wheelCount?.completed_ads || 0)),
@@ -363,7 +362,6 @@ export async function onRequestGet({ request, env }) {
         const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         const completedAds = Number(progress?.completed_ads || 0);
         await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(identity.user_uuid,pendingOffer,"completion",now).run();
-        await recordTournamentAd(env.DB,identity.user_uuid,now);
         const frameBalance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
         await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
           completedAds,pointsAwarded:0,points:Number(frameBalance?.points || 0)
@@ -372,7 +370,7 @@ export async function onRequestGet({ request, env }) {
       }
       const offer = PLATFORM_OFFERS.includes(pendingOffer) ? pendingOffer : "island";
       const result = await awardVerifiedAd(env.DB, identity.user_uuid, now, offer);
-      if (result.success) { await recordTournamentAd(env.DB,identity.user_uuid,now); await notifyAdminAdWatch(env, env.DB, identity.user_uuid, result, offer, now); }
+      if (result.success) await notifyAdminAdWatch(env, env.DB, identity.user_uuid, result, offer, now);
       return json(result, result.success ? 200 : result.error === "REWARD_COOLDOWN" ? 429 : 409);
     }
 
