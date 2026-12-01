@@ -7452,12 +7452,16 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 @media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:250px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar{width:116px;height:116px;flex-basis:116px}.oxide-top-three .oxide-podium-2,.oxide-top-three .oxide-podium-3{min-height:185px}.oxide-top-three .oxide-ranking-avatar{width:78px;height:78px;flex-basis:78px}.oxide-ranking-rest .ranking-row{grid-template-columns:minmax(65px,1fr) minmax(0,2fr) 36px;padding:8px}.oxide-ranking-rest .ranking-id{font-size:12px}}
 
 
-/* Balanced square leaderboard cards and visible equipped profile frames. */
-.oxide-leaderboard-content .oxide-top-three{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"first first" "second third";gap:10px;align-items:stretch;margin-bottom:16px}
-.oxide-leaderboard-content .oxide-top-three .oxide-podium-card{box-sizing:border-box;min-width:0;min-height:0;padding:12px 9px;gap:7px;border-radius:16px}
-.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{width:100%;min-height:230px}
-.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:170px}
-.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:100px;height:100px;flex:0 0 100px}
+/* Balanced three-place leaderboard podium shared by coins, invites and ads. */
+.oxide-leaderboard-content .oxide-top-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"first second third";gap:8px;align-items:stretch;margin:0 0 16px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-card{box-sizing:border-box;width:100%;min-width:0;min-height:164px;padding:10px 5px;gap:7px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{grid-area:first;min-height:164px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-2{grid-area:second;min-height:164px}
+.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{grid-area:third;min-height:164px}
+.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{box-sizing:border-box;width:76px;height:76px;flex:0 0 76px;border:2px solid rgba(190,190,205,.7);border-radius:13px;padding:0;display:block;position:relative;isolation:isolate}
+.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap{border-color:#e6b83f;box-shadow:0 0 10px rgba(230,184,63,.24)}
+.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap{border-color:#c7d1dc;box-shadow:0 0 9px rgba(199,209,220,.2)}
+.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{border-color:#bd8058;box-shadow:0 0 9px rgba(189,128,88,.2)}
 .oxide-ranking-avatar-wrap{position:relative;display:block;width:38px;height:38px;flex:0 0 38px;isolation:isolate}
 .oxide-ranking-avatar-wrap .oxide-ranking-avatar{position:absolute;inset:12%;width:76%;height:76%;max-width:none;max-height:none;object-fit:cover;border:0;border-radius:50%;z-index:1}
 .oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
@@ -7465,9 +7469,14 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 .oxide-top-three .oxide-podium-1 .ranking-place{background:linear-gradient(145deg,#ffe99b,#c68a16)!important;color:#4b3000!important}
 .oxide-top-three .oxide-podium-2 .ranking-place{background:linear-gradient(145deg,#f5f7fa,#8e9aa8)!important;color:#26313d!important}
 .oxide-top-three .oxide-podium-3 .ranking-place{background:linear-gradient(145deg,#e9a77c,#8b4d2d)!important;color:#3c1d10!important}
-.oxide-top-three .oxide-podium-1{border-color:rgba(255,210,83,.88)!important;box-shadow:0 0 18px rgba(245,190,45,.15)!important}
-.oxide-top-three .oxide-podium-2{border-color:rgba(215,225,235,.82)!important;box-shadow:0 0 14px rgba(205,218,230,.1)!important}
-.oxide-top-three .oxide-podium-3{border-color:rgba(203,132,91,.86)!important;box-shadow:0 0 14px rgba(190,111,67,.1)!important}
-@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:205px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:88px;height:88px;flex:0 0 88px}.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:155px}}
+.oxide-top-three .oxide-podium-1{border-color:rgba(255,210,83,.88)!important;box-shadow:0 0 15px rgba(245,190,45,.13)!important}
+.oxide-top-three .oxide-podium-2{border-color:rgba(215,225,235,.82)!important;box-shadow:0 0 12px rgba(205,218,230,.09)!important}
+.oxide-top-three .oxide-podium-3{border-color:rgba(203,132,91,.86)!important;box-shadow:0 0 12px rgba(190,111,67,.09)!important}
+.oxide-top-three .oxide-podium-1 .ranking-place:after{content:"TOP 1";font-size:11px}
+.oxide-top-three .oxide-podium-2 .ranking-place:after{content:"TOP 2";font-size:11px}
+.oxide-top-three .oxide-podium-3 .ranking-place:after{content:"TOP 3";font-size:11px}
+.oxide-ranking-rest{display:flex;flex-direction:column;gap:8px}
+.oxide-ranking-rest .ranking-row{margin:0!important;width:100%}
+@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three{gap:6px}.oxide-leaderboard-content .oxide-top-three .oxide-podium-card{min-height:150px;padding:8px 3px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:64px;height:64px;flex-basis:64px}.oxide-top-three .ranking-id{font-size:10px!important}.oxide-top-three .ranking-score{font-size:10px!important}}
 
 </style>
