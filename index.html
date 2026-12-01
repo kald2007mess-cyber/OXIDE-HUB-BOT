@@ -3460,7 +3460,7 @@ function applyOxideTournamentLanguage(language){
  const my=root.querySelector(".oxide-tournament-my-rank>span");if(my)my.textContent=words.my;
  root.querySelectorAll(".oxide-tournament-action strong").forEach((el,i)=>el.textContent=[words.daily,words.chart,words.earn][i]||el.textContent);
  const watch=root.querySelector(".oxide-tournament-watch strong");if(watch)watch.textContent=words.watch;
- const rules=root.querySelector(".oxide-tournament-rules");if(rules){const h2=rules.querySelector("h2");if(h2)h2.textContent=words.rules;rules.querySelectorAll("p").forEach((p,i)=>p.textContent="• "+(words["rule"+(i+1)]||p.textContent.replace(/^•\\s*/,"")));}
+ const rules=root.querySelector(".oxide-tournament-rules:not(#oxideTournamentPrizes)");if(rules){const h2=rules.querySelector("h2");if(h2)h2.textContent=words.rules;rules.querySelectorAll("p").forEach((p,i)=>p.textContent="• "+(words["rule"+(i+1)]||p.textContent.replace(/^•\\s*/,"")));}
  const previous=root.querySelector(".oxide-tournament-previous");if(previous){const h2=previous.querySelector("h2"),empty=previous.querySelector(".oxide-tournament-previous-empty");if(h2)h2.textContent=words.previous;if(empty)empty.textContent=words.empty;}
  const loading=root.querySelector(".oxide-competition-loading");if(loading)loading.textContent=words.loading;
  root.setAttribute("aria-label","OXIDE HUB "+words.title);
