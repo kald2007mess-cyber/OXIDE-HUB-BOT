@@ -2367,6 +2367,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
 @media(max-width:380px){#oxideCompetitionOverlay{padding-left:9px;padding-right:9px}.oxide-competition-podium{gap:5px}.oxide-competition-place{padding-left:4px;padding-right:4px}.oxide-competition-place small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#oxideCompetitionOverlay.is-open{animation:none}}
+
+#oxideCompetitionOverlay .oxide-competition-title-only{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#oxideCompetitionOverlay .oxide-competition-title-only .oxide-competition-title{margin:0;width:100%;font-size:clamp(25px,7vw,38px)}
 </style>
 </head>
 <body>
@@ -2462,40 +2465,8 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 </div>
 
 <section id="oxideCompetitionOverlay" aria-label="واجهة مسابقة OXIDE" aria-hidden="true">
- <div class="oxide-competition-inner">
-  <div class="oxide-competition-top">
-   <button class="oxide-competition-back" type="button" onclick="closeOxideCompetition()" aria-label="رجوع">›</button>
-   <div class="oxide-competition-kicker">OXIDE HUB • NEON LEAGUE</div>
-   <span class="oxide-competition-live">● WEEKLY</span>
-  </div>
-  <div class="oxide-competition-hero">
-   <div class="oxide-competition-cup">🏆</div>
-   <div class="oxide-competition-season">SEASON • 7 DAYS</div>
-   <h2 class="oxide-competition-title">NEON TOURNAMENT</h2>
-   <p class="oxide-competition-subtitle">بطولة أوكسايد الأسبوعية • كل إعلان مؤكد يقربك من القمة</p>
-   <div class="oxide-competition-stats">
-    <div><strong id="oxideTournamentCountdown">--:--:--</strong><small>الوقت المتبقي</small></div>
-    <div><strong id="oxideTournamentParticipants">0</strong><small>المشاركون</small></div>
-    <div><strong id="oxideTournamentMyAds">0</strong><small>إعلاناتي المؤكدة</small></div>
-   </div>
-  </div>
-  <div class="oxide-competition-podium">
-   <article class="oxide-competition-place second"><div class="oxide-competition-dragon">🔥</div><div class="oxide-competition-medal">2</div><strong id="oxideTournamentSecondName">بانتظار المنافس</strong><small id="oxideTournamentSecondAds">0 إعلان مؤكد</small></article>
-   <article class="oxide-competition-place first"><div class="oxide-competition-dragon">👑</div><div class="oxide-competition-medal">1</div><strong id="oxideTournamentFirstName">بانتظار البطل</strong><small id="oxideTournamentFirstAds">0 إعلان مؤكد</small></article>
-   <article class="oxide-competition-place third"><div class="oxide-competition-dragon">⚡</div><div class="oxide-competition-medal">3</div><strong id="oxideTournamentThirdName">بانتظار المنافس</strong><small id="oxideTournamentThirdAds">0 إعلان مؤكد</small></article>
-  </div>
-  <div class="oxide-competition-reward-band"><strong>المراكز 4 إلى 9</strong><span>+50 OXIDE COINS لكل فائز</span></div>
-  <div class="oxide-competition-board">
-   <div class="oxide-competition-board-head"><div><b>⚡ لوحة المتصدرين</b><small>الترتيب حسب الإعلانات المكتملة والمؤكدة فقط</small></div><button type="button" onclick="loadOxideTournament(true)" aria-label="تحديث الترتيب">↻</button></div>
-   <div id="oxideTournamentLeaderboard" class="oxide-competition-leaderboard"><div class="oxide-competition-loading">جارٍ تحميل المتصدرين…</div></div>
-  </div>
-  <div class="oxide-competition-me"><span>ترتيبك الحالي</span><strong id="oxideTournamentMyRank">—</strong><small>إعلانات مكتملة ومؤكدة: <b id="oxideTournamentMyAdsDetail">0</b></small></div>
-  <div class="oxide-competition-info">
-   <article><span>🗓️</span><p><b>مدة البطولة</b><br>تبدأ دورة جديدة كل يوم اثنين وتستمر 7 أيام بتوقيت الجزائر.</p></article>
-   <article><span>🛡️</span><p><b>احتساب عادل</b><br>تُحتسب مشاهدة الإعلان بعد تأكيد AdsGram من الخادم، ولا تُحتسب النقرات أو المحاولات غير المؤكدة.</p></article>
-   <article><span>🎁</span><p><b>الجوائز</b><br>تُعلن النتائج النهائية بعد إغلاق الدورة الأسبوعية وتُرسل المكافآت للفائزين.</p></article>
-  </div>
-  <p class="oxide-competition-note">اسحب إلى اليمين للعودة إلى الصفحة السابقة • OXIDE HUB © 2026</p>
+ <div class="oxide-competition-inner oxide-competition-title-only">
+  <h2 class="oxide-competition-title">🏆 مسابقة OXIDE</h2>
  </div>
 </section>
 <nav class="navigation" aria-label="Main navigation">
