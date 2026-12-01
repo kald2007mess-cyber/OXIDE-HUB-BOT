@@ -3394,7 +3394,7 @@ function renderAccountProfile(){
  if(balance&&shard)balance.textContent=shard.textContent.trim()||"—";
  updateAccountLevel(shard?shard.textContent.trim():balance?.textContent||0);
  if(earned&&earnedSource)earned.textContent=earnedSource.textContent.trim()||"—";
- if(ads)ads.textContent=String(Number(islandCompleted)||0);
+ if(ads)ads.textContent=String(Math.max(0,Number(profile.stats?.completedAds)||0));
  if(refs&&refSource)refs.textContent=refSource.textContent.trim()||"—";
  const missionCount=Math.max(0,Number(profile.stats?.completedMissions)||0);window.__oxideCompletedMissionCount=missionCount;
  const achievementUserId=String(tgUser?.id||profile.id||profile.userId||"guest");
@@ -3403,11 +3403,8 @@ function renderAccountProfile(){
  let achievementDates={};try{achievementDates=JSON.parse(localStorage.getItem(achievementStorageKey)||"{}")||{};}catch(_){}
  window.__oxideAchievementDates=achievementDates;
  window.__oxideCompletedMissionCount=Math.max(0,Number(profile.stats?.completedMissions)||0);
- const adKey="oxide-completed-ads:"+achievementUserId;
- let savedAds=0;try{savedAds=Number(localStorage.getItem(adKey))||0;}catch(_){}
  const serverAds=Math.max(0,Number(profile.stats?.completedAds)||0);
- window.__oxideCompletedAdCount=Math.max(savedAds,serverAds,Number(islandCompleted)||0);
- window.__oxideAchievementAdStorageKey=adKey;
+ window.__oxideCompletedAdCount=serverAds;
  applyOxideAchievementCatalog();
  refreshOxideAchievementCards();
  const referralNode=document.getElementById("referralCount");
