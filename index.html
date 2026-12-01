@@ -2368,10 +2368,59 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 @media(max-width:380px){#oxideCompetitionOverlay{padding-left:9px;padding-right:9px}.oxide-competition-podium{gap:5px}.oxide-competition-place{padding-left:4px;padding-right:4px}.oxide-competition-place small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#oxideCompetitionOverlay.is-open{animation:none}}
 
-#oxideCompetitionOverlay{padding:0!important;overflow:hidden!important;background:#030816!important}
-#oxideCompetitionOverlay:before{display:none!important}
-#oxideCompetitionOverlay .oxide-competition-image-only{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;margin:0;padding:0}
-#oxideCompetitionOverlay .oxide-competition-image-only img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center top;pointer-events:none;user-select:none}
+/* Tournament interface: unified premium blue-violet glass and neon frame */
+#oxideCompetitionOverlay{padding:calc(env(safe-area-inset-top,0px) + 14px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;background:radial-gradient(ellipse at 8% 12%,rgba(0,132,255,.22),transparent 38%),radial-gradient(ellipse at 92% 32%,rgba(137,55,255,.24),transparent 42%),linear-gradient(160deg,#030817,#090d28 54%,#030817)!important}
+#oxideCompetitionOverlay:before{display:block;opacity:.16!important}
+.oxide-tournament-shell{position:relative;max-width:540px;margin:0 auto;padding:14px;border:1px solid rgba(99,157,255,.58);border-radius:25px;background:linear-gradient(145deg,rgba(8,21,53,.88),rgba(12,9,39,.94));box-shadow:0 0 0 1px rgba(148,78,255,.22),0 0 26px rgba(22,111,255,.16),0 0 42px rgba(137,55,255,.12),inset 0 1px rgba(255,255,255,.12)}
+.oxide-tournament-heading{text-align:center;padding:8px 4px 14px}
+.oxide-tournament-mark{font-size:28px;filter:drop-shadow(0 0 10px #9b75ff)}
+.oxide-tournament-brand{font-size:13px;font-weight:1000;letter-spacing:4px;color:#a9caff;text-shadow:0 0 12px #268cff}
+.oxide-tournament-heading h1{margin:3px 0;font-size:clamp(27px,8vw,39px);font-weight:1000;letter-spacing:1.5px;color:#fff;text-shadow:0 0 10px #168bff,0 0 24px #854dff}
+.oxide-tournament-heading p{margin:3px 0 0;color:#c7b8ff;font-size:12px;font-weight:800;letter-spacing:1.4px}
+.oxide-tournament-timer{padding:0 0 13px}
+.oxide-timer-panel{padding:13px 10px;text-align:center;border:1px solid rgba(93,168,255,.72);border-radius:17px;background:linear-gradient(110deg,rgba(7,36,78,.9),rgba(35,15,79,.9));box-shadow:0 0 15px rgba(25,139,255,.17),inset 0 0 18px rgba(120,76,255,.1)}
+.oxide-timer-label{display:block;color:#9edaff;font-size:12px;font-weight:900}
+.oxide-timer-panel strong{display:block;margin:5px 0;color:#fff;font-size:clamp(24px,7vw,34px);font-variant-numeric:tabular-nums;letter-spacing:2px;text-shadow:0 0 12px #258dff}
+.oxide-timer-panel small{color:#b9b9ed;font-size:10px}
+.oxide-timer-panel.is-ending{border-color:rgba(168,105,255,.8);background:linear-gradient(110deg,rgba(8,31,75,.94),rgba(50,17,91,.94))}
+.oxide-tournament-podium{display:grid;grid-template-columns:1fr;gap:9px;margin:2px 0 14px}
+.oxide-tournament-player{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid rgba(105,137,255,.5);border-radius:17px;background:linear-gradient(145deg,rgba(11,29,70,.96),rgba(21,13,57,.96));box-shadow:inset 0 0 18px rgba(74,116,255,.1),0 0 14px rgba(87,70,255,.1);text-align:center}
+.oxide-tournament-player.first{width:72%;justify-self:center;border-color:#8c79ff;box-shadow:0 0 19px rgba(126,89,255,.22),inset 0 0 20px rgba(0,146,255,.12)}
+.oxide-tournament-podium-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.oxide-tournament-player.second{border-color:#258fff}.oxide-tournament-player.third{border-color:#9a65ff}
+.oxide-tournament-rank{font-size:17px;font-weight:1000;color:#b7a6ff;text-shadow:0 0 9px #7c50ff}
+.oxide-tournament-player.first .oxide-tournament-rank{color:#e0d5ff}
+.oxide-tournament-avatar-wrap{width:76px;height:76px;display:grid;place-items:center;border-radius:50%;border:2px solid #8275ff;background:linear-gradient(145deg,#102d63,#28104e);box-shadow:0 0 0 4px rgba(99,112,255,.12),0 0 17px rgba(57,137,255,.22);overflow:hidden;font-size:31px}
+.oxide-tournament-player.first .oxide-tournament-avatar-wrap{width:94px;height:94px;border-color:#a98bff;box-shadow:0 0 0 5px rgba(119,93,255,.14),0 0 22px rgba(49,145,255,.3)}
+.oxide-tournament-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.oxide-tournament-player strong{max-width:100%;overflow-wrap:anywhere;color:#fff;font-size:13px}
+.oxide-tournament-player small{color:#8fdcff;font-size:11px;font-weight:900}
+.oxide-tournament-board{padding:13px;border:1px solid rgba(70,151,255,.68);border-radius:19px;background:linear-gradient(145deg,rgba(5,23,57,.96),rgba(20,10,54,.96));box-shadow:0 0 19px rgba(0,123,255,.12),inset 0 0 22px rgba(133,65,255,.08)}
+.oxide-tournament-section-title{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.oxide-tournament-section-title>span{font-size:22px;color:#a98aff}
+.oxide-tournament-section-title div{flex:1;text-align:left}
+.oxide-tournament-section-title strong{display:block;color:#fff;font-size:17px;text-shadow:0 0 10px #478dff}
+.oxide-tournament-section-title small{display:block;margin-top:3px;color:#a9b9e8;font-size:9px}
+.oxide-tournament-section-title button{width:36px;height:36px;border:1px solid #7964ff;border-radius:11px;background:linear-gradient(135deg,#087fce,#763fe0);color:#fff;font-size:23px}
+.oxide-tournament-columns{display:grid;grid-template-columns:1fr .6fr 1.35fr 25px;gap:4px;padding:8px 5px;margin-bottom:7px;border:1px solid rgba(124,102,255,.42);border-radius:10px;background:rgba(72,48,145,.18);color:#cbbdff;font-size:9px;font-weight:900;text-align:center}
+.oxide-competition-row{grid-template-columns:25px minmax(0,1fr) auto!important;border-color:rgba(65,143,255,.35)!important;background:linear-gradient(100deg,rgba(7,55,103,.34),rgba(65,29,112,.28))!important;box-shadow:inset 0 0 12px rgba(70,116,255,.06)}
+.oxide-competition-row-rank{background:linear-gradient(135deg,#1c76d5,#6944c7)!important;color:white!important}
+.oxide-competition-row-name{display:flex;align-items:center;gap:7px}
+.oxide-competition-row-ads{color:#9cddff!important}
+.oxide-tournament-my-rank{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:11px;border:1px solid rgba(151,98,255,.48);border-radius:12px;background:linear-gradient(100deg,rgba(15,45,92,.55),rgba(59,23,103,.45));color:#c9c2ff;font-size:11px}
+.oxide-tournament-my-rank strong{color:#fff;font-size:19px}.oxide-tournament-my-rank small{color:#9edfff}
+.oxide-tournament-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}
+.oxide-tournament-action{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 4px;border:1px solid rgba(106,112,255,.66);border-radius:14px;background:linear-gradient(145deg,rgba(9,45,88,.9),rgba(47,18,91,.9));box-shadow:0 0 12px rgba(65,110,255,.12),inset 0 1px rgba(255,255,255,.1)}
+.oxide-tournament-action span{font-size:22px}.oxide-tournament-action strong{color:#e5e3ff;font-size:10px;text-align:center}
+.oxide-tournament-watch{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;padding:16px;border:1px solid #8c75ff;border-radius:16px;background:linear-gradient(110deg,#075cae,#4735a8,#6b32b4);box-shadow:0 0 15px rgba(43,133,255,.24),0 0 24px rgba(130,67,255,.2);color:#fff}
+.oxide-tournament-watch span{font-size:23px}.oxide-tournament-watch strong{font-size:16px;letter-spacing:1.5px}
+.oxide-tournament-rules,.oxide-tournament-previous{margin-top:13px;padding:14px;border:1px solid rgba(112,104,255,.55);border-radius:16px;background:linear-gradient(145deg,rgba(8,30,67,.9),rgba(32,13,66,.9));box-shadow:0 0 14px rgba(76,106,255,.1)}
+.oxide-tournament-rules h2,.oxide-tournament-previous h2{margin:0 0 10px;color:#c9b7ff;font-size:15px;text-align:center;text-shadow:0 0 10px #754bff}
+.oxide-tournament-rules p{margin:7px 0;color:#d7e2ff;font-size:11px;line-height:1.7;text-align:right}
+.oxide-tournament-previous-empty{padding:16px 8px;border:1px dashed rgba(126,124,255,.4);border-radius:12px;color:#b8c5ed;font-size:11px;line-height:1.8;text-align:center}
+.oxide-tournament-footer{padding:15px 0 3px;color:#8298d0;font-size:9px;letter-spacing:2px;text-align:center}
+@media(max-width:360px){.oxide-tournament-shell{padding:10px}.oxide-tournament-player.first{width:82%}.oxide-tournament-columns{font-size:8px}.oxide-tournament-action strong{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.oxide-tournament-action,.oxide-tournament-watch{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2466,9 +2515,67 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   </div>
 </div>
 
-<section id="oxideCompetitionOverlay" aria-label="واجهة المسابقة" aria-hidden="true">
- <div class="oxide-competition-image-only">
-  <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/807a12d598a023b09a7ed3cacfa0c673bc009211/assets/file_00000000e61881f4a26169e69adf62e9.png" alt="" draggable="false">
+<section id="oxideCompetitionOverlay" aria-label="OXIDE HUB TOURNAMENT" aria-hidden="true">
+ <div class="oxide-tournament-shell">
+  <header class="oxide-tournament-heading">
+   <div class="oxide-tournament-mark">🏆</div>
+   <div class="oxide-tournament-brand">OXIDE HUB</div>
+   <h1>TOURNAMENT</h1>
+   <p>Battle for the Top</p>
+  </header>
+  <section class="oxide-tournament-timer" aria-live="polite">
+   <div class="oxide-timer-panel" id="oxideTournamentTimerPanel">
+    <span class="oxide-timer-label" id="oxideTournamentTimerLabel">⏳ موعد بداية المسابقة</span>
+    <strong id="oxideTournamentCountdown">--:--:--</strong>
+    <small id="oxideTournamentTimerHint">الوقت المتبقي حتى البداية</small>
+   </div>
+  </section>
+  <section class="oxide-tournament-podium" aria-label="Top three players">
+   <article class="oxide-tournament-player first">
+    <span class="oxide-tournament-rank">#1</span>
+    <div class="oxide-tournament-avatar-wrap"><img id="oxideTournamentFirstPhoto" alt="" class="oxide-tournament-avatar" hidden><span id="oxideTournamentFirstFallback">👤</span></div>
+    <strong id="oxideTournamentFirstName">بانتظار البطل</strong>
+    <small id="oxideTournamentFirstAds">0 إعلان</small>
+   </article>
+   <div class="oxide-tournament-podium-pair">
+    <article class="oxide-tournament-player second">
+     <span class="oxide-tournament-rank">#2</span>
+     <div class="oxide-tournament-avatar-wrap"><img id="oxideTournamentSecondPhoto" alt="" class="oxide-tournament-avatar" hidden><span id="oxideTournamentSecondFallback">👤</span></div>
+     <strong id="oxideTournamentSecondName">بانتظار المنافس</strong>
+     <small id="oxideTournamentSecondAds">0 إعلان</small>
+    </article>
+    <article class="oxide-tournament-player third">
+     <span class="oxide-tournament-rank">#3</span>
+     <div class="oxide-tournament-avatar-wrap"><img id="oxideTournamentThirdPhoto" alt="" class="oxide-tournament-avatar" hidden><span id="oxideTournamentThirdFallback">👤</span></div>
+     <strong id="oxideTournamentThirdName">بانتظار المنافس</strong>
+     <small id="oxideTournamentThirdAds">0 إعلان</small>
+    </article>
+   </div>
+  </section>
+  <section class="oxide-tournament-board">
+   <div class="oxide-tournament-section-title"><span>✦</span><div><strong>Leaderboard</strong><small>Ads Count · OX · Username · #</small></div><button type="button" onclick="loadOxideTournament(true)" aria-label="تحديث الترتيب">↻</button></div>
+   <div class="oxide-tournament-columns"><span>Ads Count</span><span>OX</span><span>Username</span><span>#</span></div>
+   <div id="oxideTournamentLeaderboard"><div class="oxide-competition-loading">جارٍ تحميل الترتيب…</div></div>
+   <div class="oxide-tournament-my-rank"><span>مشاركتك</span><strong id="oxideTournamentMyRank">—</strong><small><b id="oxideTournamentMyAds">0</b> إعلان</small></div>
+  </section>
+  <section class="oxide-tournament-actions">
+   <div class="oxide-tournament-action"><span>🎁</span><strong>Daily Gift</strong></div>
+   <div class="oxide-tournament-action"><span>📊</span><strong>Top Chart</strong></div>
+   <div class="oxide-tournament-action"><span>⚡</span><strong>Earn More Ads</strong></div>
+  </section>
+  <div class="oxide-tournament-watch"><span>▶</span><strong>WATCH &amp; EARN</strong></div>
+  <section class="oxide-tournament-rules">
+   <h2>قوانين المسابقة 🏆</h2>
+   <p>• يتم احتساب الإعلانات المؤكدة خلال فترة المسابقة فقط.</p>
+   <p>• يتم ترتيب المشاركين حسب عدد الإعلانات المؤكدة.</p>
+   <p>• عند التعادل، يُقدَّم المشارك الذي وصل إلى النتيجة أولًا.</p>
+   <p>• يمنع استخدام الطرق غير المشروعة أو التلاعب بالنتائج.</p>
+  </section>
+  <section class="oxide-tournament-previous">
+   <h2>الفائزون في الأسبوع الماضي</h2>
+   <div class="oxide-tournament-previous-empty">سيتم عرض صور وأسماء الفائزين ونتائجهم بعد إغلاق أول أسبوع للمسابقة 🏆</div>
+  </section>
+  <footer class="oxide-tournament-footer">OXIDE HUB 🚀 · TOURNAMENT</footer>
  </div>
 </section>
 <nav class="navigation" aria-label="Main navigation">
@@ -3580,13 +3687,17 @@ let oxideSwipePage="home";
  },{passive:true});
  document.addEventListener("touchcancel",()=>{eligible=false;},{passive:true});
 })();
-let oxideTournamentRefreshBusy=false,oxideTournamentWeekEnd=0,oxideTournamentTimer=null;
+let oxideTournamentRefreshBusy=false,oxideTournamentWeekStart=0,oxideTournamentWeekEnd=0,oxideTournamentTimer=null;
 function oxideTournamentEscape(value){return String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function oxideTournamentSetCountdown(){
  const el=document.getElementById("oxideTournamentCountdown");if(!el||!oxideTournamentWeekEnd)return;
- const left=Math.max(0,oxideTournamentWeekEnd-Math.floor(Date.now()/1000));
- const days=Math.floor(left/86400),hours=Math.floor(left%86400/3600),minutes=Math.floor(left%3600/60),seconds=left%60;
+ const now=Math.floor(Date.now()/1000),before=now<oxideTournamentWeekStart,until=before?oxideTournamentWeekStart:oxideTournamentWeekEnd;
+ const left=Math.max(0,until-now),days=Math.floor(left/86400),hours=Math.floor(left%86400/3600),minutes=Math.floor(left%3600/60),seconds=left%60;
  el.textContent=days?days+"d "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0"):String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+ const label=document.getElementById("oxideTournamentTimerLabel"),hint=document.getElementById("oxideTournamentTimerHint"),panel=document.getElementById("oxideTournamentTimerPanel");
+ if(label)label.textContent=before?"⏳ موعد بداية المسابقة":"🏁 موعد انتهاء المسابقة";
+ if(hint)hint.textContent=before?"الوقت المتبقي حتى البداية":left?"الوقت المتبقي لنهاية المسابقة":"انتهت المسابقة 🏆";
+ if(panel)panel.classList.toggle("is-ending",!before);
 }
 async function loadOxideTournament(force){
  if(oxideTournamentRefreshBusy)return;
@@ -3597,14 +3708,14 @@ async function loadOxideTournament(force){
   const response=await fetch("/api/tournament",{method:"GET",cache:"no-store",credentials:"same-origin"});
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.error||"TOURNAMENT_LOAD_FAILED");
-  oxideTournamentWeekEnd=Number(data.week?.endsAt||0);
+  oxideTournamentWeekStart=Number(data.week?.startsAt||0);oxideTournamentWeekEnd=Number(data.week?.endsAt||0);
   const participants=document.getElementById("oxideTournamentParticipants");if(participants)participants.textContent=String(data.participants||0);
   const myAds=document.getElementById("oxideTournamentMyAds");if(myAds)myAds.textContent=String(data.myAds||0);
   const myAdsDetail=document.getElementById("oxideTournamentMyAdsDetail");if(myAdsDetail)myAdsDetail.textContent=String(data.myAds||0);
   const myRank=document.getElementById("oxideTournamentMyRank");if(myRank)myRank.textContent=data.myRank?"#"+data.myRank:"—";
   const rows=Array.isArray(data.leaderboard)?data.leaderboard:[];
-  const podium=[{rank:1,name:"oxideTournamentFirstName",ads:"oxideTournamentFirstAds"},{rank:2,name:"oxideTournamentSecondName",ads:"oxideTournamentSecondAds"},{rank:3,name:"oxideTournamentThirdName",ads:"oxideTournamentThirdAds"}];
-  podium.forEach(slot=>{const player=rows.find(row=>Number(row.rank)===slot.rank);const nameEl=document.getElementById(slot.name),adsEl=document.getElementById(slot.ads);if(nameEl)nameEl.textContent=player?String(player.name||"مشارك OXIDE"):(slot.rank===1?"بانتظار البطل":"بانتظار المنافس");if(adsEl)adsEl.textContent=player?Number(player.ads)+" إعلان مؤكد":"0 إعلان مؤكد";});
+  const podium=[{rank:1,name:"oxideTournamentFirstName",ads:"oxideTournamentFirstAds",photo:"oxideTournamentFirstPhoto",fallback:"oxideTournamentFirstFallback"},{rank:2,name:"oxideTournamentSecondName",ads:"oxideTournamentSecondAds",photo:"oxideTournamentSecondPhoto",fallback:"oxideTournamentSecondFallback"},{rank:3,name:"oxideTournamentThirdName",ads:"oxideTournamentThirdAds",photo:"oxideTournamentThirdPhoto",fallback:"oxideTournamentThirdFallback"}];
+  podium.forEach(slot=>{const player=rows.find(row=>Number(row.rank)===slot.rank),nameEl=document.getElementById(slot.name),adsEl=document.getElementById(slot.ads),photoEl=document.getElementById(slot.photo),fallbackEl=document.getElementById(slot.fallback);if(nameEl)nameEl.textContent=player?String(player.name||"مشارك OXIDE"):(slot.rank===1?"بانتظار البطل":"بانتظار المنافس");if(adsEl)adsEl.textContent=player?Number(player.ads)+" إعلان":"0 إعلان";if(photoEl){const photo=player&&(player.photoUrl||player.photo_url||player.avatarUrl||player.avatar_url);if(photo){photoEl.src=String(photo);photoEl.hidden=false;if(fallbackEl)fallbackEl.hidden=true;}else{photoEl.removeAttribute("src");photoEl.hidden=true;if(fallbackEl)fallbackEl.hidden=false;}}});
   list.innerHTML=rows.length?rows.map(item=>'<div class="oxide-competition-row'+(item.isMe?' me':'')+'"><span class="oxide-competition-row-rank">'+Number(item.rank)+'</span><span class="oxide-competition-row-name">'+oxideTournamentEscape(item.name)+(item.isMe?' • أنت':'')+'</span><span class="oxide-competition-row-ads">'+Number(item.ads)+' إعلان</span></div>').join(''):'<div class="oxide-competition-empty">لا يوجد متصدرون بعد — كن أول المنافسين! ⚡</div>';
   oxideTournamentSetCountdown();
   if(!oxideTournamentTimer)oxideTournamentTimer=setInterval(oxideTournamentSetCountdown,1000);
