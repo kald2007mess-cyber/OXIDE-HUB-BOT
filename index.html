@@ -2713,21 +2713,20 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
     <div class="oxide-warrior-tab-content">
       <section class="oxide-warrior-panel is-active" data-warrior-panel="character">
-        <div class="oxide-warrior-profile">
-          <img src="/character.gif" alt="شخصية المحارب">
-          <div><span class="oxide-warrior-panel-kicker">YOUR CHARACTER</span><h3>المحارب الأساسي</h3><p>المستوى 5 • القوة 120</p><strong>الصحة: 100 / 100</strong></div>
+        <div class="oxide-warrior-vitals" aria-label="إحصائيات المحارب">
+          <div class="oxide-warrior-vital vital-health">
+            <svg viewBox="0 0 48 48" role="img" aria-label="الصحة"><path d="M24 40S6 29 6 17.5C6 6 20 3 24 14c4-11 18-8 18 3.5C42 29 24 40 24 40Z"/></svg>
+            <b>100</b><span>الصحة</span>
+          </div>
+          <div class="oxide-warrior-vital vital-power">
+            <svg viewBox="0 0 48 48" role="img" aria-label="القوة"><path d="M8 27c3-1 5-5 7-9 1-2 4-2 5 1l2 5 4-9c1-3 5-2 5 1v5l3-4c2-2 5 0 4 3l-4 13c-1 4-4 6-9 6h-8c-5 0-8-3-9-7Z"/><path d="m8 27-3-2c-2-1-4 1-3 3l4 8c1 2 3 3 6 3"/></svg>
+            <b>100</b><span>القوة</span>
+          </div>
+          <div class="oxide-warrior-vital vital-defense">
+            <svg viewBox="0 0 48 48" role="img" aria-label="الدفاع"><path d="M24 4 40 10v12c0 10-7 17-16 22C15 39 8 32 8 22V10Z"/><path d="m17 24 5 5 10-11"/></svg>
+            <b>100</b><span>الدفاع</span>
+          </div>
         </div>
-        <div class="oxide-warrior-info-grid">
-          <div><span>المستوى</span><b>5</b></div><div><span>القوة</span><b>120</b></div><div><span>الصحة</span><b>100</b></div>
-        </div>
-        <p class="oxide-warrior-panel-note">هذه شخصيتك الحالية في OXIDE HUB</p>
-      </section>
-
-      <section class="oxide-warrior-panel" data-warrior-panel="clothes" hidden>
-        <div class="oxide-warrior-panel-symbol">🛡️</div><span class="oxide-warrior-panel-kicker">WARRIOR OUTFIT</span>
-        <h3>الملابس</h3><p>غيّر مظهر محاربك واختر ملابسك ودروعك</p>
-        <div class="oxide-warrior-item-card"><span>👕</span><div><b>ملابس المبتدئ</b><small>المعدات الحالية</small></div><em>مجهّزة</em></div>
-        <p class="oxide-warrior-panel-note">المزيد من الملابس والأزياء ستتوفر لاحقاً</p>
       </section>
 
       <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden>
@@ -2749,7 +2748,6 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
     <nav class="oxide-warrior-bottom-tabs" aria-label="أقسام مركز المحارب">
       <button type="button" class="is-active" data-warrior-tab="character"><span>🧑‍🚀</span><b>الشخصية</b></button>
-      <button type="button" data-warrior-tab="clothes"><span>👕</span><b>الملابس</b></button>
       <button type="button" data-warrior-tab="weapons"><span>⚔️</span><b>الأسلحة</b></button>
       <button type="button" data-warrior-tab="upgrade"><span>✨</span><b>التطوير</b></button>
     </nav>
@@ -8328,6 +8326,18 @@ html,body{overflow-x:hidden!important}
 @media(prefers-reduced-motion:reduce){
  #oxideWarriorCenter.oxide-warrior-center,.oxide-warrior-backdrop,.oxide-warrior-edge-toggle span{transition:none!important}
 }
+
+/* Professional SVG vitals replacing the old character text details. */
+.oxide-warrior-vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:520px;margin:30px auto 12px}
+.oxide-warrior-vital{min-width:0;min-height:150px;padding:17px 7px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(160,177,226,.22);border-radius:18px;background:linear-gradient(155deg,rgba(29,42,78,.88),rgba(7,15,37,.94));box-shadow:inset 0 1px rgba(255,255,255,.07),0 10px 24px rgba(0,0,0,.2)}
+.oxide-warrior-vital svg{width:43px;height:43px;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px currentColor)}
+.oxide-warrior-vital b{font-size:25px;line-height:1;color:#fff;font-weight:900;letter-spacing:.4px}
+.oxide-warrior-vital span{font-size:11px;color:#c2cde4;font-weight:700}
+.oxide-warrior-vital.vital-health{color:#ff5576;border-color:rgba(255,85,118,.32)}
+.oxide-warrior-vital.vital-power{color:#ffbd59;border-color:rgba(255,189,89,.32)}
+.oxide-warrior-vital.vital-defense{color:#63baff;border-color:rgba(99,186,255,.32)}
+@media(max-width:360px){.oxide-warrior-vitals{gap:6px}.oxide-warrior-vital{min-height:132px;padding:12px 4px}.oxide-warrior-vital svg{width:36px;height:36px}.oxide-warrior-vital b{font-size:22px}}
+
 </style>
 
 <style id="oxide-warrior-home-only">
@@ -8388,7 +8398,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
 .oxide-warrior-upgrade-row b{color:#bba3ff}
 .oxide-warrior-bottom-tabs{
  position:fixed!important;z-index:2147483002!important;left:0!important;right:0!important;bottom:0!important;
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
  padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;
  border-top:1px solid rgba(164,145,255,.25)!important;
  background:rgba(5,10,27,.97)!important;
