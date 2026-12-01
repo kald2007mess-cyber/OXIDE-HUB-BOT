@@ -169,9 +169,10 @@ export async function onRequestGet({ request, env }) {
           AND EXISTS (SELECT 1 FROM telegram_identities ti WHERE ti.user_uuid = r.referred_id)
           AND (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = r.referrer_id LIMIT 1)
               <> (SELECT telegram_user_id FROM telegram_identities WHERE user_uuid = r.referred_id LIMIT 1)
+          AND (r.referrer_id = ? OR r.referred_id = ?)
         ORDER BY r.id ASC
         LIMIT 100
-      `).all();
+      `).bind(userId, userId).all();
   
       for (const referral of eligibleReferrals.results || []) {
         const paidAt = Math.floor(Date.now() / 1000);
