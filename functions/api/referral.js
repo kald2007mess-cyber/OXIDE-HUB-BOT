@@ -371,7 +371,7 @@ export async function onRequestGet({ request, env }) {
     try {
       pointsRanking = await env.DB.prepare(`
         SELECT u.user_uuid AS user_id, COALESCE(u.public_id, p.public_id) AS display_id,
-               u.points, p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
+               u.points, p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url, f.media_type AS frame_media_type
         FROM users u
         LEFT JOIN visitors v ON v.user_id = u.user_uuid
         LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
@@ -390,7 +390,7 @@ export async function onRequestGet({ request, env }) {
         SELECT r.referrer_id,
                COUNT(*) AS total,
                COALESCE(u.public_id, p.public_id) AS display_id,
-               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
+               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url, f.media_type AS frame_media_type
         FROM referrals r
         LEFT JOIN users u ON u.user_uuid = r.referrer_id
         LEFT JOIN oxide_profiles p ON p.user_uuid = r.referrer_id
@@ -410,7 +410,7 @@ export async function onRequestGet({ request, env }) {
         SELECT u.user_uuid AS user_id,
                COALESCE(u.public_id, p.public_id) AS display_id,
                COUNT(a.id) AS ads,
-               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
+               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url, f.media_type AS frame_media_type
         FROM users u
         LEFT JOIN point_ledger a
           ON a.user_uuid = u.user_uuid AND a.reason = 'adsgram_ad_reward' AND a.delta > 0
@@ -500,6 +500,7 @@ export async function onRequestGet({ request, env }) {
           username: item.username || "",
           photoUrl: item.photo_url || "",
           frameUrl: item.frame_url || "",
+          frameMediaType: item.frame_media_type || "",
           telegramUrl: item.telegram_url || "",
           points: Number(item.points || 0)
         })
@@ -513,6 +514,7 @@ export async function onRequestGet({ request, env }) {
           username: item.username || "",
           photoUrl: item.photo_url || "",
           frameUrl: item.frame_url || "",
+          frameMediaType: item.frame_media_type || "",
           telegramUrl: item.telegram_url || "",
           ads: Number(item.ads || 0)
         })
@@ -536,6 +538,7 @@ export async function onRequestGet({ request, env }) {
           username: item.username || "",
           photoUrl: item.photo_url || "",
           frameUrl: item.frame_url || "",
+          frameMediaType: item.frame_media_type || "",
           telegramUrl: item.telegram_url || "",
           referrals: Number(item.total || 0)
         })
