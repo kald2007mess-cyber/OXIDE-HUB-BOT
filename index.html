@@ -2712,6 +2712,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <div class="oxide-warrior-equipment"><span>المعدات الحالية</span><b>ملابس المبتدئ</b></div>
     </div>
   </section>
+  <div id="oxidePublishedWarriors" class="oxide-published-warriors" aria-label="الشخصيات المنشورة"></div>
 
   <button class="oxide-warrior-battle" id="oxideWarriorBattle" type="button">
     <span aria-hidden="true">⚔️</span> ابدأ معركة عشوائية
@@ -7588,16 +7589,35 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 .oxide-rarity-surface{border:1px solid var(--oxide-rarity-border)!important;background:linear-gradient(145deg,var(--oxide-rarity-bg),rgba(5,13,34,.55))!important;box-shadow:0 0 18px var(--oxide-rarity-glow),inset 0 1px rgba(255,255,255,.035)!important;border-radius:16px;padding:9px}
 .oxide-rarity-label{display:inline-block;margin-top:5px;padding:3px 8px;border:1px solid var(--oxide-rarity-border);border-radius:20px;background:var(--oxide-rarity-bg);font-size:10px;color:#fff}
 </style>
+<style id="oxide-published-warriors-list">
+.oxide-published-warriors{display:grid;gap:12px;margin:14px 0 20px}
+.oxide-published-warriors:empty{display:none}
+.oxide-published-warrior{display:flex;align-items:center;gap:14px;padding:13px;border:1px solid var(--oxide-rarity-border,rgba(0,170,255,.35));border-radius:16px;background:linear-gradient(145deg,var(--oxide-rarity-bg,rgba(12,25,48,.75)),rgba(5,13,34,.78));box-shadow:0 0 16px var(--oxide-rarity-glow,rgba(0,145,255,.08));text-align:right}
+.oxide-published-warrior img{width:104px;height:132px;flex:0 0 104px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 12px rgba(120,100,255,.2));transform-origin:50% 82%;animation:oxideWarriorBreathing 4.2s ease-in-out infinite}
+.oxide-published-warrior-info{flex:1;min-width:0}
+.oxide-published-warrior-info h3{margin:7px 0;color:#fff;font-size:16px;overflow-wrap:anywhere}
+.oxide-published-warrior-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+.oxide-published-warrior-stats span{padding:7px 3px;border-radius:8px;background:rgba(3,10,25,.48);color:#b9cbe2;text-align:center;font-size:10px}
+.oxide-published-warrior-stats b{display:block;color:#fff;font-size:13px;margin-top:3px}
+@media(max-width:360px){.oxide-published-warrior{gap:8px;padding:10px}.oxide-published-warrior img{width:82px;height:115px;flex-basis:82px}.oxide-published-warrior-info h3{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.oxide-published-warrior img{animation:none!important}}
+</style>
 <script id="oxide-load-selected-warrior">
 (async function(){try{
-const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!d.characters||!d.characters.length)return;
-const c=d.characters.find(x=>x.id==="default-warrior")||null;if(!c)return;const styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
-const s=styles[c.rarity]||styles.common;
-const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
-if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=c.imageUrl;if(name)name.textContent=c.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",s[1]);center.style.setProperty("--oxide-rarity-border",s[2]);center.style.setProperty("--oxide-rarity-glow",s[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=s[0];}
-const home=document.querySelector(".oxide-warrior-card");
-if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=c.imageUrl;if(name)name.textContent=c.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",s[1]);home.style.setProperty("--oxide-rarity-border",s[2]);home.style.setProperty("--oxide-rarity-glow",s[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=s[0];info.insertBefore(tag,info.querySelector("h2"));}}
-}catch(e){console.warn("warrior rarity load",e);}})();
+const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.characters))return;
+const styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
+const base=d.characters.find(x=>x.id==="default-warrior");
+if(base){
+ const st=styles[base.rarity]||styles.common;
+ const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
+ if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",st[1]);center.style.setProperty("--oxide-rarity-border",st[2]);center.style.setProperty("--oxide-rarity-glow",st[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=st[0];}
+ const home=document.querySelector(".oxide-warrior-card");
+ if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",st[1]);home.style.setProperty("--oxide-rarity-border",st[2]);home.style.setProperty("--oxide-rarity-glow",st[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];info.insertBefore(tag,info.querySelector("h2"));}}
+}
+const extras=d.characters.filter(x=>x.id!=="default-warrior");
+const host=document.getElementById("oxidePublishedWarriors");
+if(host){host.replaceChildren();extras.forEach(c=>{const st=styles[c.rarity]||styles.common;const card=document.createElement("article");card.className="oxide-published-warrior";card.style.setProperty("--oxide-rarity-bg",st[1]);card.style.setProperty("--oxide-rarity-border",st[2]);card.style.setProperty("--oxide-rarity-glow",st[3]);const img=document.createElement("img");img.src=c.imageUrl;img.alt=c.name||"شخصية محارب";img.loading="lazy";const info=document.createElement("div");info.className="oxide-published-warrior-info";const rarity=document.createElement("span");rarity.className="oxide-rarity-label";rarity.textContent=st[0];const name=document.createElement("h3");name.textContent=c.name||"شخصية جديدة";const stats=document.createElement("div");stats.className="oxide-published-warrior-stats";[["❤️","الصحة",c.health],["💪","القوة",c.strength],["🛡️","الدفاع",c.defense]].forEach(([icon,label,value])=>{const item=document.createElement("span");item.textContent=icon+" "+label;const val=document.createElement("b");val.textContent=String(value??0);item.appendChild(val);stats.appendChild(item);});info.append(rarity,name,stats);card.append(img,info);host.appendChild(card);});}
+}catch(e){console.warn("warrior characters load",e);}})();
 </script>
 </body>
 </html>
