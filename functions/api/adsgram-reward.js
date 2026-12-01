@@ -140,11 +140,15 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
       ios: "iOS",
       beta_pc: "PC BETA",
       island: "الجزيرة (Island)",
-      wheel: "العجلة 🎟️"
+      wheel: "العجلة 🎟️",
+      tournament: "إعلان المسابقة",
+      frame: "إطار الملف الشخصي"
     };
-    const progress = result.platformProgress && offer !== "island"
-      ? Number(result.platformProgress[offer] || 0) + "/10"
-      : Number(result.completedAds || 0) + "/10";
+    const progress = offer === "tournament"
+      ? Number(result.completedAds || 0) + " إعلان هذا الأسبوع"
+      : result.platformProgress && offer !== "island"
+        ? Number(result.platformProgress[offer] || 0) + "/10"
+        : Number(result.completedAds || 0) + "/10";
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Algiers",
       year: "numeric", month: "2-digit", day: "2-digit",
@@ -159,7 +163,7 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
       "🆔 Telegram ID: " + String(profile?.telegram_user_id || "غير متوفر"),
       "🪪 OX: " + String(profile?.public_id || userUuid),
       "📊 إعلانات هذا القسم: " + progress,
-      offer === "wheel" ? "🎟️ المحاولة: +1 محاولة للعجلة" : "💰 المكافأة: +" + Number(result.pointsAwarded || 0) + " نقطة",
+      offer === "wheel" ? "🎟️ المحاولة: +1 محاولة للعجلة" : offer === "tournament" ? "🏆 تقدم المسابقة: +1 إعلان مؤكد" : "💰 المكافأة: +" + Number(result.pointsAwarded || 0) + " نقطة",
       "⭐ الرصيد الحالي: " + Number(result.points || 0),
       "🕒 الوقت: " + time
     ].join("\n");
@@ -325,6 +329,21 @@ export async function onRequestGet({ request, env }) {
       ).bind(identity.user_uuid).first();
       if (!pending) return json({success:false,error:"NO_PENDING_REWARD"},409);
       const pendingOffer = String(pending.offer || "");
+      if (pendingOffer === "tournament") {
+        if (now - Number(pending.created_at || 0) > 600) return json({success:false,error:"TOURNAMENT_AD_EXPIRED"},409);
+        const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='tournament' AND created_at=?")
+          .bind(identity.user_uuid,Number(pending.created_at)).run();
+        if (Number(consumed?.meta?.changes || 0) !== 1) return json({success:false,error:"TOURNAMENT_AD_ALREADY_USED"},409);
+        await recordTournamentAd(env.DB,identity.user_uuid,now);
+        const week = oxideTournamentWeek(now);
+        const total = await env.DB.prepare("SELECT COUNT(*) AS total FROM oxide_tournament_ad_events WHERE user_uuid=? AND week_key=?")
+          .bind(identity.user_uuid,week.key).first();
+        const balance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
+          completedAds:Number(total?.total || 0),pointsAwarded:0,points:Number(balance?.points || 0)
+        },"tournament",now);
+        return json({success:true,offer:"tournament",tournamentAds:Number(total?.total || 0),progressAdded:1});
+      }
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
@@ -345,6 +364,10 @@ export async function onRequestGet({ request, env }) {
         const completedAds = Number(progress?.completed_ads || 0);
         await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(identity.user_uuid,pendingOffer,"completion",now).run();
         await recordTournamentAd(env.DB,identity.user_uuid,now);
+        const frameBalance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
+          completedAds,pointsAwarded:0,points:Number(frameBalance?.points || 0)
+        },"frame",now);
         return json({success:true,offer:pendingOffer,frameId,completedAds,requiredAds:Number(frame.ads_required),unlocked:completedAds>=Number(frame.ads_required)});
       }
       const offer = PLATFORM_OFFERS.includes(pendingOffer) ? pendingOffer : "island";
@@ -406,6 +429,13 @@ export async function onRequestPost({ request, env }) {
       const now = Math.floor(Date.now()/1000);
       await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,offer,now).run();
       return json({success:true,offer,frameId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(frame.ads_required)});
+    }
+    if (offer === "tournament") {
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare(
+        "INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?, 'tournament', ?) ON CONFLICT(user_id) DO UPDATE SET offer='tournament',created_at=excluded.created_at"
+      ).bind(userId,now).run();
+      return json({success:true,offer:"tournament"});
     }
     if (offer !== "island" && !PLATFORM_OFFERS.includes(offer)) return json({ success: false, error: "INVALID_OFFER" }, 400);
     const now = Math.floor(Date.now() / 1000);
