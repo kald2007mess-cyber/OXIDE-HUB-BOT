@@ -7612,11 +7612,15 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.characters))return;
 const styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
 const equippedId=d.equippedCharacterId||"default-warrior";
-const base=d.characters.find(x=>x.id===equippedId)||d.characters.find(x=>x.id==="default-warrior");
+const defaultWarrior=d.characters.find(x=>x.id==="default-warrior");
+const base=d.characters.find(x=>x.id===equippedId)||defaultWarrior;
+if(defaultWarrior){
+ const st=styles[defaultWarrior.rarity]||styles.common;
+ const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
+ if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=defaultWarrior.imageUrl;if(name)name.textContent=defaultWarrior.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",st[1]);center.style.setProperty("--oxide-rarity-border",st[2]);center.style.setProperty("--oxide-rarity-glow",st[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=st[0];}
+}
 if(base){
  const st=styles[base.rarity]||styles.common;
- const center=document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side");
- if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",st[1]);center.style.setProperty("--oxide-rarity-border",st[2]);center.style.setProperty("--oxide-rarity-glow",st[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=st[0];}
  const home=document.querySelector(".oxide-warrior-card");
  if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",st[1]);home.style.setProperty("--oxide-rarity-border",st[2]);home.style.setProperty("--oxide-rarity-glow",st[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];info.insertBefore(tag,info.querySelector("h2"));}}
 }
@@ -7656,7 +7660,6 @@ function oxideApplyEquippedCharacter(id,characters){
  if(!selected)return;
  const st=styles[selected.rarity]||styles.common;
  const targets=[
-  {root:document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side"),image:"img",name:"h3"},
   {root:document.querySelector(".oxide-warrior-card"),image:".oxide-warrior-character img",name:".oxide-warrior-info h2"}
  ];
  targets.forEach(t=>{
