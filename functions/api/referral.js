@@ -48,6 +48,9 @@ export async function onRequestGet({ request, env }) {
     // Referral tables and reward recovery are auxiliary: if an older D1 schema
     // needs migration, it must not prevent the user from receiving their invite link.
     try {
+      // Ensure equipped profile frames can be read by every public leaderboard.
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,media_type TEXT NOT NULL DEFAULT 'image/png')").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frame_settings (user_uuid TEXT PRIMARY KEY,equipped_frame_id TEXT,updated_at INTEGER NOT NULL)").run();
       // Ensure referral storage exists and migrate legacy UUID column names in place.
       await env.DB.prepare(`
         CREATE TABLE IF NOT EXISTS referrals (
@@ -368,10 +371,12 @@ export async function onRequestGet({ request, env }) {
     try {
       pointsRanking = await env.DB.prepare(`
         SELECT u.user_uuid AS user_id, COALESCE(u.public_id, p.public_id) AS display_id,
-               u.points, p.username, p.photo_url, p.telegram_url
+               u.points, p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
         FROM users u
         LEFT JOIN visitors v ON v.user_id = u.user_uuid
         LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
+        LEFT JOIN oxide_user_frame_settings fs ON fs.user_uuid = u.user_uuid
+        LEFT JOIN oxide_profile_frames f ON f.id = fs.equipped_frame_id AND f.active = 1
         WHERE u.status = 'active'
         ORDER BY COALESCE(u.points, 0) DESC, u.created_at ASC, u.user_uuid ASC
         LIMIT 10
@@ -385,10 +390,12 @@ export async function onRequestGet({ request, env }) {
         SELECT r.referrer_id,
                COUNT(*) AS total,
                COALESCE(u.public_id, p.public_id) AS display_id,
-               p.username, p.photo_url, p.telegram_url
+               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
         FROM referrals r
         LEFT JOIN users u ON u.user_uuid = r.referrer_id
         LEFT JOIN oxide_profiles p ON p.user_uuid = r.referrer_id
+        LEFT JOIN oxide_user_frame_settings fs ON fs.user_uuid = r.referrer_id
+        LEFT JOIN oxide_profile_frames f ON f.id = fs.equipped_frame_id AND f.active = 1
         GROUP BY r.referrer_id
         HAVING total > 0
         ORDER BY total DESC, r.referrer_id ASC
@@ -403,11 +410,13 @@ export async function onRequestGet({ request, env }) {
         SELECT u.user_uuid AS user_id,
                COALESCE(u.public_id, p.public_id) AS display_id,
                COUNT(a.id) AS ads,
-               p.username, p.photo_url, p.telegram_url
+               p.username, p.photo_url, p.telegram_url, f.image_url AS frame_url
         FROM users u
         LEFT JOIN point_ledger a
           ON a.user_uuid = u.user_uuid AND a.reason = 'adsgram_ad_reward' AND a.delta > 0
         LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
+        LEFT JOIN oxide_user_frame_settings fs ON fs.user_uuid = u.user_uuid
+        LEFT JOIN oxide_profile_frames f ON f.id = fs.equipped_frame_id AND f.active = 1
         WHERE u.status = 'active'
         GROUP BY u.user_uuid
         HAVING ads > 0
@@ -490,6 +499,7 @@ export async function onRequestGet({ request, env }) {
           displayId: item.display_id || shortId(item.user_id),
           username: item.username || "",
           photoUrl: item.photo_url || "",
+          frameUrl: item.frame_url || "",
           telegramUrl: item.telegram_url || "",
           points: Number(item.points || 0)
         })
@@ -502,6 +512,7 @@ export async function onRequestGet({ request, env }) {
           displayId: item.display_id || shortId(item.user_id),
           username: item.username || "",
           photoUrl: item.photo_url || "",
+          frameUrl: item.frame_url || "",
           telegramUrl: item.telegram_url || "",
           ads: Number(item.ads || 0)
         })
@@ -524,6 +535,7 @@ export async function onRequestGet({ request, env }) {
           displayId: item.display_id || shortId(item.referrer_id),
           username: item.username || "",
           photoUrl: item.photo_url || "",
+          frameUrl: item.frame_url || "",
           telegramUrl: item.telegram_url || "",
           referrals: Number(item.total || 0)
         })
