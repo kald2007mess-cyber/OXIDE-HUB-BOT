@@ -4092,7 +4092,7 @@ async function loadOxideTournament(force){
   const byRank=new Map(rows.map(item=>[Number(item.rank),item]));
   list.innerHTML=Array.from({length:10},(_,index)=>{const rank=index+1,item=byRank.get(rank);return '<div class="oxide-competition-row'+(item&&item.isMe?' me':'')+'"><span class="oxide-competition-row-name">'+(item?oxideTournamentEscape(item.name)+(item.isMe?' • أنت':''):'-----')+'</span><span class="oxide-competition-row-id">'+(item?oxideTournamentEscape(item.oxideId||'-----'):'-----')+'</span><span class="oxide-competition-row-ads">'+(item?Number(item.ads):'-----')+'</span><span class="oxide-competition-row-rank">'+rank+'</span></div>';}).join('');
   oxideTournamentSetCountdown();
-  if(!oxideTournamentTimer)oxideTournamentTimer=setInterval(oxideTournamentSetCountdown,1000);
+  if(!oxideTournamentTimer)oxideTournamentTimer=setInterval(()=>{if(oxideCompetitionOpen)oxideTournamentSetCountdown()},1000);
  }catch(error){console.warn("Tournament data unavailable",error);list.innerHTML='<div class="oxide-competition-empty">تعذر تحميل الترتيب الآن. حاول التحديث بعد قليل.</div>';}
  finally{oxideTournamentRefreshBusy=false;}
 }
@@ -5766,7 +5766,7 @@ initializeOxideHub();
   if(tapFlushTimer)clearTimeout(tapFlushTimer);
   tapFlushTimer=setTimeout(()=>{tapFlushTimer=null;flushTapQueue()},100);
  });
- setInterval(()=>{if(!walletReady)return;updateLocalEnergy();render()},1000);
+ setInterval(()=>{if(!walletReady)return;const tapHome=$("oxideLegacyTap");if(!tapHome||tapHome.offsetParent===null)return;updateLocalEnergy();render()},1000);
  // Automatic passive mining disabled; coins are earned only by manual taps.
  window.loadOxideWallet();
 })();
