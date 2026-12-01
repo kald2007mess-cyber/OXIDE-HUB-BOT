@@ -11,46 +11,64 @@ const UPGRADE_COSTS = {
   mining: [0, 300, 1200]
 };
 
+const WALLET_SCHEMA_READY = new WeakMap();
+
+async function ensureWalletSchema(DB) {
+  let setup = WALLET_SCHEMA_READY.get(DB);
+  if (!setup) {
+    setup = (async () => {
+      await DB.prepare(`
+        CREATE TABLE IF NOT EXISTS point_ledger (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_uuid TEXT NOT NULL,
+          delta REAL NOT NULL,
+          balance_after REAL NOT NULL,
+          reason TEXT NOT NULL,
+          reference_type TEXT NOT NULL,
+          reference_id TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      `).run();
+      await DB.prepare(`
+        CREATE TABLE IF NOT EXISTS oxide_wallet_state (
+          user_id TEXT PRIMARY KEY,
+          taps INTEGER NOT NULL DEFAULT 0,
+          tap_level INTEGER NOT NULL DEFAULT 1,
+          storage_level INTEGER NOT NULL DEFAULT 1,
+          mining_level INTEGER NOT NULL DEFAULT 1,
+          energy_level INTEGER NOT NULL DEFAULT 1,
+          energy INTEGER NOT NULL DEFAULT 500,
+          max_energy INTEGER NOT NULL DEFAULT 500,
+          energy_updated_at_ms INTEGER NOT NULL DEFAULT 0,
+          last_mining_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL
+        )
+      `).run();
+      const columns = await DB.prepare("PRAGMA table_info(oxide_wallet_state)").all();
+      const names = new Set((columns.results || []).map(column => column.name));
+      if (!names.has("energy_level")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy_level INTEGER NOT NULL DEFAULT 1").run();
+      if (!names.has("energy")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy INTEGER NOT NULL DEFAULT 500").run();
+      if (!names.has("max_energy")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN max_energy INTEGER NOT NULL DEFAULT 500").run();
+      if (!names.has("energy_updated_at_ms")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy_updated_at_ms INTEGER NOT NULL DEFAULT 0").run();
+    })();
+    WALLET_SCHEMA_READY.set(DB, setup);
+  }
+  try { await setup; } catch (error) {
+    WALLET_SCHEMA_READY.delete(DB);
+    throw error;
+  }
+}
+
 async function ensureWallet(DB, userId, now) {
-  await DB.prepare(`
-    CREATE TABLE IF NOT EXISTS point_ledger (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_uuid TEXT NOT NULL,
-      delta REAL NOT NULL,
-      balance_after REAL NOT NULL,
-      reason TEXT NOT NULL,
-      reference_type TEXT NOT NULL,
-      reference_id TEXT NOT NULL,
-      created_at INTEGER NOT NULL
-    )
-  `).run();
-  await DB.prepare(`
-    CREATE TABLE IF NOT EXISTS oxide_wallet_state (
-      user_id TEXT PRIMARY KEY,
-      taps INTEGER NOT NULL DEFAULT 0,
-      tap_level INTEGER NOT NULL DEFAULT 1,
-      storage_level INTEGER NOT NULL DEFAULT 1,
-      mining_level INTEGER NOT NULL DEFAULT 1,
-      energy_level INTEGER NOT NULL DEFAULT 1,
-      energy INTEGER NOT NULL DEFAULT 500,
-      max_energy INTEGER NOT NULL DEFAULT 500,
-      energy_updated_at_ms INTEGER NOT NULL DEFAULT 0,
-      last_mining_at INTEGER NOT NULL,
-      updated_at INTEGER NOT NULL
-    )
-  `).run();
-  const walletColumns = await DB.prepare("PRAGMA table_info(oxide_wallet_state)").all();
-  const walletColumnNames = new Set((walletColumns.results || []).map(column => column.name));
-  if (!walletColumnNames.has("energy_level")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy_level INTEGER NOT NULL DEFAULT 1").run();
-  if (!walletColumnNames.has("energy")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy INTEGER NOT NULL DEFAULT 500").run();
-  if (!walletColumnNames.has("max_energy")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN max_energy INTEGER NOT NULL DEFAULT 500").run();
-  if (!walletColumnNames.has("energy_updated_at_ms")) await DB.prepare("ALTER TABLE oxide_wallet_state ADD COLUMN energy_updated_at_ms INTEGER NOT NULL DEFAULT 0").run();
-  await DB.prepare("UPDATE oxide_wallet_state SET energy_updated_at_ms = ? WHERE energy_updated_at_ms = 0").bind(now * 1000).run();
+  await ensureWalletSchema(DB);
   await DB.prepare(`
     INSERT OR IGNORE INTO oxide_wallet_state
       (user_id, taps, tap_level, storage_level, mining_level, last_mining_at, updated_at)
     VALUES (?, 0, 1, 1, 1, ?, ?)
   `).bind(userId, now, now).run();
+  // Initialize legacy rows lazily for this user; never scan/update every wallet row.
+  await DB.prepare("UPDATE oxide_wallet_state SET energy_updated_at_ms = ? WHERE user_id = ? AND energy_updated_at_ms = 0")
+    .bind(now * 1000, userId).run();
 }
 
 // users.points is the canonical balance. visitors.points is mirrored only
@@ -118,7 +136,7 @@ export async function onRequestGet({ request, env }) {
     const now = Math.floor(Date.now() / 1000);
     await ensureWallet(env.DB, userId, now);
     await refreshEnergy(env.DB, userId);
-    await syncLegacyPoints(env.DB, userId, now);
+    // The canonical balance is users.points. Avoid a legacy-table upsert on every read.
     return json({ success: true, ...(await walletSnapshot(env.DB, userId)) });
   } catch (error) {
     console.error("Wallet load failed:", error);
