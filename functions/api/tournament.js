@@ -53,7 +53,7 @@ async function rankContest(DB,c){
    ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC LIMIT ${LIMIT}
   `).bind(Number(c.starts_at),Number(c.ends_at)).all();
  }
- return (result.results||[]).map((x,i)=>({rank:i+1,name:String(x.display_name||"OX User").slice(0,40),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
+ return (result.results||[]).map((x,i)=>({userUuid:x.user_uuid,rank:i+1,name:String(x.display_name||"OX User").slice(0,40),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
 }
 export async function onRequestGet({request,env}){
  try{
@@ -74,7 +74,7 @@ export async function onRequestGet({request,env}){
     FROM oxide_admin_contest_winners w LEFT JOIN oxide_profiles p ON p.user_uuid=w.user_uuid
     WHERE w.contest_id=? ORDER BY w.rank_no LIMIT ${LIMIT}
    `).bind(contest.id).all();
-   leaderboard=(saved.results||[]).map(x=>({rank:Number(x.rank),name:String(x.display_name||"OX User"),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
+   leaderboard=(saved.results||[]).map(x=>({userUuid:x.user_uuid,rank:Number(x.rank),name:String(x.display_name||"OX User"),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
   }else if(active){
    leaderboard=await rankContest(env.DB,contest);
   }
