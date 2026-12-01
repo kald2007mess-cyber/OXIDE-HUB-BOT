@@ -54,6 +54,8 @@ async function ensureTables(DB) {
   `).run();
   const platformCols = await DB.prepare("PRAGMA table_info(platform_ad_progress)").all();
   if (!(platformCols.results || []).some(c => c.name === "beta_pc_ads")) await DB.prepare("ALTER TABLE platform_ad_progress ADD COLUMN beta_pc_ads INTEGER NOT NULL DEFAULT 0").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_tournament_ad_events(id INTEGER PRIMARY KEY AUTOINCREMENT,user_uuid TEXT NOT NULL,week_key TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+  await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_tournament_week ON oxide_tournament_ad_events(week_key,user_uuid,created_at)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_ad_analytics (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,offer TEXT NOT NULL DEFAULT 'island',event_type TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_wheel_ad_progress (user_id TEXT PRIMARY KEY, completed_ads INTEGER NOT NULL DEFAULT 0, used_ads INTEGER NOT NULL DEFAULT 0)").run();
   const wheelCols = await DB.prepare("PRAGMA table_info(oxide_wheel_ad_progress)").all();
@@ -171,6 +173,20 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
   } catch (error) {
     console.error("OXIDE ad watch admin notification failed:", error);
   }
+}
+
+
+function oxideTournamentWeek(nowSeconds){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(nowSeconds*1000));
+ const v={};for(const p of parts)if(p.type!=="literal")v[p.type]=p.value;
+ const localMidnight=Date.UTC(Number(v.year),Number(v.month)-1,Number(v.day))-3600000;
+ const mondayOffset=(new Date(localMidnight+3600000).getUTCDay()+6)%7;
+ const start=Math.floor((localMidnight-mondayOffset*86400000)/1000);
+ return {key:new Date((start+3600)*1000).toISOString().slice(0,10),start};
+}
+async function recordTournamentAd(DB,userUuid,now){
+ const week=oxideTournamentWeek(now);
+ await DB.prepare("INSERT INTO oxide_tournament_ad_events(user_uuid,week_key,created_at) VALUES(?,?,?)").bind(userUuid,week.key,now).run();
 }
 
 async function awardVerifiedAd(DB, userUuid, now, offer) {
@@ -295,6 +311,7 @@ export async function onRequestGet({ request, env }) {
         ]);
         if (Number(results?.[0]?.meta?.changes || 0) !== 1) return json({ success: false, error: "WHEEL_AD_ALREADY_USED" }, 409);
         const wheelCount = await env.DB.prepare("SELECT completed_ads FROM oxide_wheel_ad_progress WHERE user_id=?").bind(identity.user_uuid).first();
+        await recordTournamentAd(env.DB,identity.user_uuid,now);
         const wheelBalance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
         await notifyAdminAdWatch(env, env.DB, identity.user_uuid, {
           completedAds: Math.min(10, Number(wheelCount?.completed_ads || 0)),
@@ -327,11 +344,12 @@ export async function onRequestGet({ request, env }) {
         const progress = await env.DB.prepare("SELECT completed_ads FROM oxide_user_frame_ad_progress WHERE user_uuid=? AND frame_id=?").bind(identity.user_uuid,frameId).first();
         const completedAds = Number(progress?.completed_ads || 0);
         await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(identity.user_uuid,pendingOffer,"completion",now).run();
+        await recordTournamentAd(env.DB,identity.user_uuid,now);
         return json({success:true,offer:pendingOffer,frameId,completedAds,requiredAds:Number(frame.ads_required),unlocked:completedAds>=Number(frame.ads_required)});
       }
       const offer = PLATFORM_OFFERS.includes(pendingOffer) ? pendingOffer : "island";
       const result = await awardVerifiedAd(env.DB, identity.user_uuid, now, offer);
-      if (result.success) await notifyAdminAdWatch(env, env.DB, identity.user_uuid, result, offer, now);
+      if (result.success) { await recordTournamentAd(env.DB,identity.user_uuid,now); await notifyAdminAdWatch(env, env.DB, identity.user_uuid, result, offer, now); }
       return json(result, result.success ? 200 : result.error === "REWARD_COOLDOWN" ? 429 : 409);
     }
 
