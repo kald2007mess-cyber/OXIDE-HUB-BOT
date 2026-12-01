@@ -14,6 +14,7 @@ async function ensure(DB){
   for(const [column,definition] of [["unlock_method","TEXT NOT NULL DEFAULT 'points'"],["points_price","INTEGER NOT NULL DEFAULT 0"],["ads_required","INTEGER NOT NULL DEFAULT 3"]]){try{await DB.prepare("ALTER TABLE oxide_warrior_characters ADD COLUMN "+column+" "+definition).run();}catch(e){if(!String(e.message||e).toLowerCase().includes("duplicate column"))throw e;}}
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_characters(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_ad_progress(user_uuid TEXT NOT NULL,character_id TEXT NOT NULL,completed_ads INTEGER NOT NULL DEFAULT 0,updated_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,character_id))").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_pending_offer(user_id TEXT PRIMARY KEY,offer TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_character_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
   const seeded=await DB.prepare("SELECT value FROM oxide_warrior_character_meta WHERE key='default_seeded'").first();
   if(!seeded){
