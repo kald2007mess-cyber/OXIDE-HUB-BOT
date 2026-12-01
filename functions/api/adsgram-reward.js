@@ -12,6 +12,12 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+let ensureTablesPromise = null;
+async function ensureTablesOnce(DB) {
+  if (!ensureTablesPromise) ensureTablesPromise = ensureTables(DB).catch(error => { ensureTablesPromise = null; throw error; });
+  return ensureTablesPromise;
+}
+
 async function ensureTables(DB) {
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS reward_ad_cycles (
@@ -75,18 +81,19 @@ async function ensureTables(DB) {
       reference_id TEXT NOT NULL,
       created_at INTEGER NOT NULL
     )
-  `).run();
+  `).run();  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_go_access(user_uuid TEXT PRIMARY KEY,source_code TEXT NOT NULL,granted_at INTEGER NOT NULL)").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS platform_paid_unlocks(user_uuid TEXT NOT NULL,offer TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,offer))").run();
 }
 
-async function readProgress(DB, userId, now) {
-  await DB.prepare(
+async function readProgress(DB, userId, now, createIfMissing = true) {
+  if (createIfMissing) await DB.prepare(
     "INSERT OR IGNORE INTO reward_ad_cycles(user_id,completed_ads,cycle_started_at) VALUES(?,0,?)"
   ).bind(userId, now).run();
   let cycle = await DB.prepare(
     "SELECT completed_ads,cycle_started_at FROM reward_ad_cycles WHERE user_id=?"
   ).bind(userId).first();
-  if (now - Number(cycle?.cycle_started_at || now) >= CYCLE_SECONDS) {
-    await DB.prepare(
+  if (cycle && now - Number(cycle.cycle_started_at || now) >= CYCLE_SECONDS) {
+    if (createIfMissing) await DB.prepare(
       "UPDATE reward_ad_cycles SET completed_ads=0,cycle_started_at=? WHERE user_id=?"
     ).bind(now, userId).run();
     cycle = { completed_ads: 0, cycle_started_at: now };
@@ -94,15 +101,15 @@ async function readProgress(DB, userId, now) {
   return Math.min(MAX_ADS, Math.max(0, Number(cycle?.completed_ads || 0)));
 }
 
-async function readPlatformProgress(DB, userId, now) {
-  await DB.prepare(
+async function readPlatformProgress(DB, userId, now, createIfMissing = true) {
+  if (createIfMissing) await DB.prepare(
     "INSERT OR IGNORE INTO platform_ad_progress(user_id,beta_ads,android_ads,ios_ads,beta_pc_ads,cycle_started_at) VALUES(?,0,0,0,0,?)"
   ).bind(userId, now).run();
   let row = await DB.prepare(
     "SELECT beta_ads,android_ads,ios_ads,beta_pc_ads,cycle_started_at FROM platform_ad_progress WHERE user_id=?"
   ).bind(userId).first();
-  if (now - Number(row?.cycle_started_at || now) >= CYCLE_SECONDS) {
-    await DB.prepare(
+  if (row && now - Number(row.cycle_started_at || now) >= CYCLE_SECONDS) {
+    if (createIfMissing) await DB.prepare(
       "UPDATE platform_ad_progress SET beta_ads=0,android_ads=0,ios_ads=0,beta_pc_ads=0,cycle_started_at=? WHERE user_id=?"
     ).bind(now, userId).run();
     row = { beta_ads: 0, android_ads: 0, ios_ads: 0, cycle_started_at: now };
@@ -250,7 +257,7 @@ async function awardVerifiedAd(DB, userUuid, now, offer) {
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.DB) return json({ success: false, error: "DATABASE_NOT_CONFIGURED" }, 500);
-    await ensureTables(env.DB);
+    await ensureTablesOnce(env.DB);
     const url = new URL(request.url);
     const suppliedSecret = String(url.searchParams.get("key") || "");
     const callbackUserId = String(
@@ -333,12 +340,10 @@ export async function onRequestGet({ request, env }) {
     if (!userId) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
     const now = Math.floor(Date.now() / 1000);
     const [completedAds, platformProgress, wheelProgress] = await Promise.all([
-      readProgress(env.DB, userId, now),
-      readPlatformProgress(env.DB, userId, now),
+      readProgress(env.DB, userId, now, false),
+      readPlatformProgress(env.DB, userId, now, false),
       env.DB.prepare("SELECT completed_ads FROM oxide_wheel_ad_progress WHERE user_id=?").bind(userId).first()
     ]);
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_go_access(user_uuid TEXT PRIMARY KEY,source_code TEXT NOT NULL,granted_at INTEGER NOT NULL)").run();
-    await env.DB.prepare("CREATE TABLE IF NOT EXISTS platform_paid_unlocks(user_uuid TEXT NOT NULL,offer TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,offer))").run();
     const [user,goPass,paidRows] = await Promise.all([
       env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first(),
       env.DB.prepare("SELECT 1 AS allowed FROM oxide_go_access WHERE user_uuid=?").bind(userId).first(),
@@ -355,7 +360,7 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.DB || !env.SESSION_SECRET) return json({ success: false, error: "SERVER_CONFIGURATION_MISSING" }, 500);
-    await ensureTables(env.DB);
+    await ensureTablesOnce(env.DB);
     const userId = await getVisitor(request, env);
     if (!userId) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
     const body = await request.json().catch(() => ({}));
