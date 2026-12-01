@@ -27,11 +27,12 @@ async function channelList(DB){
  const r=await DB.prepare("SELECT id,title,chat_id,enabled,created_at,photo_file_id FROM oxide_broadcast_channels ORDER BY id DESC").all();
  return r.results||[];
 }
-async function sendToUser(token,chatId,body,mediaType,fileId){
+async function sendToUser(token,chatId,body,mediaType,fileId,maintenanceMode=false){
  const reply_markup={inline_keyboard:[[{text:"🚀 افتح بوت OXIDE HUB",url:"https://t.me/OxideHub_bot",style:"success"}]]};
- if(mediaType==="photo")return telegram(token,"sendPhoto",{chat_id:chatId,photo:fileId,caption:body||undefined,reply_markup});
- if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:body||undefined,reply_markup});
- return telegram(token,"sendMessage",{chat_id:chatId,text:body,disable_web_page_preview:false,reply_markup});
+ const extra=maintenanceMode?{}:{reply_markup};
+ if(mediaType==="photo")return telegram(token,"sendPhoto",{chat_id:chatId,photo:fileId,caption:body||undefined,...extra});
+ if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:body||undefined,...extra});
+ return telegram(token,"sendMessage",{chat_id:chatId,text:body,disable_web_page_preview:false,...extra});
 }
 async function ensureDeliveryStatus(DB){
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_telegram_delivery_status(
@@ -84,7 +85,7 @@ async function notifyBlockedUser(env,user,errorText){
   await telegram(env.TELEGRAM_BOT_TOKEN,"sendMessage",{chat_id:String(recipient),text:lines.join("\n")}).catch(e=>console.error("[OXIDE_BLOCK_NOTICE]",e?.message||e));
  }
 }
-async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
+async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[],maintenanceMode=false){
  const DB=env.DB;
  try{
   await DB.prepare("UPDATE oxide_broadcast_jobs SET status='sending' WHERE id=?").bind(jobId).run();
@@ -107,7 +108,7 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   // CHANNELS FIRST: publish to selected channels before processing the user list.
   for(const channel of channels){
    try{
-    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId);
+    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(channel.chat_id),body,mediaType,fileId,maintenanceMode);
     sent++;
     deliveryErrors.push("CHANNEL_OK "+channel.title+" ("+channel.chat_id+")");
    }catch(error){
@@ -121,7 +122,7 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
   // Only after channel attempts finish, start sending to private bot users.
   for(const user of recipients){
    try{
-    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId);
+    await sendToUser(env.TELEGRAM_BOT_TOKEN,String(user.chat_id),body,mediaType,fileId,maintenanceMode);
     sent++;
     await saveDeliveryStatus(DB,user,"reachable");
    }catch(error){
@@ -142,6 +143,20 @@ async function runBroadcast(env,jobId,body,mediaType,fileId,channelIds=[]){
    .bind("BROADCAST_WORKER_ERROR: "+reason,Math.floor(Date.now()/1000),jobId).run().catch(()=>{});
  }
 }
+// Queue a one-time maintenance notice using the same durable broadcast job tracking.
+export async function queueMaintenanceBroadcast(context,message){
+ const env=context?.env;
+ if(!env?.DB||!env?.TELEGRAM_BOT_TOKEN||typeof context.waitUntil!=="function")throw new Error("MAINTENANCE_BROADCAST_UNAVAILABLE");
+ await ensure(env.DB);
+ const now=Math.floor(Date.now()/1000);
+ const created=await env.DB.prepare("INSERT INTO oxide_broadcast_jobs(body,media_type,media_file_id,channel_ids,status,created_at) VALUES(?,NULL,NULL,'[]','queued',?)")
+  .bind(String(message||"").slice(0,4000),now).run();
+ const jobId=Number(created.meta?.last_row_id||0);
+ if(!jobId)throw new Error("MAINTENANCE_BROADCAST_JOB_CREATE_FAILED");
+ context.waitUntil(runBroadcast(env,jobId,String(message||"").slice(0,4000),null,null,[],true));
+ return {jobId};
+}
+
 export async function onRequestPost(context){
  const {request,env}=context;
  try{
