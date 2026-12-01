@@ -20,7 +20,7 @@ async function rankContest(DB,c){
     COALESCE(u.public_id,p.public_id,'') AS oxide_id,COALESCE(p.username,'') AS username,p.photo_url
    FROM totals t JOIN users u ON u.user_uuid=t.user_uuid AND u.status='active'
    LEFT JOIN oxide_profiles p ON p.user_uuid=t.user_uuid
-   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC LIMIT ${LIMIT}
+   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC
   `).bind(Number(c.starts_at),Number(c.ends_at),Number(c.starts_at),Number(c.ends_at)).all();
  }else{
   result=await DB.prepare(`
@@ -49,7 +49,7 @@ async function rankContest(DB,c){
     COALESCE(u.public_id,p.public_id,'') AS oxide_id,COALESCE(p.username,'') AS username,p.photo_url
    FROM totals t JOIN users u ON u.user_uuid=t.user_uuid AND u.status='active'
    LEFT JOIN oxide_profiles p ON p.user_uuid=t.user_uuid
-   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC LIMIT ${LIMIT}
+   ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC
   `).bind(Number(c.starts_at),Number(c.ends_at)).all();
  }
  return (result.results||[]).map((x,i)=>({userUuid:x.user_uuid,rank:i+1,name:String(x.display_name||"OX User").slice(0,40),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
@@ -67,18 +67,11 @@ export async function onRequestGet({request,env}){
   const contest=active||upcoming||finished;
   if(!contest)return json({success:true,contest:null,week:{startsAt:0,endsAt:0},leaderboard:[],myAds:0,myRank:0,participants:0});
   let leaderboard=[];
-  if(contest===finished){
-   const saved=await env.DB.prepare(`
-    SELECT w.rank_no AS rank,w.user_uuid,w.oxide_id,w.username,w.display_name,w.score,w.first_at,p.photo_url
-    FROM oxide_admin_contest_winners w LEFT JOIN oxide_profiles p ON p.user_uuid=w.user_uuid
-    WHERE w.contest_id=? ORDER BY w.rank_no LIMIT ${LIMIT}
-   `).bind(contest.id).all();
-   leaderboard=(saved.results||[]).map(x=>({userUuid:x.user_uuid,rank:Number(x.rank),name:String(x.display_name||"OX User"),oxideId:String(x.oxide_id||""),username:String(x.username||""),ads:Number(x.score||0),photoUrl:String(x.photo_url||""),firstAt:Number(x.first_at||0)}));
-  }else if(active){
+  if(active||finished){
    leaderboard=await rankContest(env.DB,contest);
   }
   const mine=leaderboard.find(x=>x.user_uuid===userUuid)||null;
   const myRank=mine?mine.rank:0,myAds=mine?mine.ads:0;
-  return json({success:true,contest:{id:Number(contest.id),title:String(contest.title),type:String(contest.type),status:active?"active":upcoming?"upcoming":"finished"},week:{startsAt:Number(contest.starts_at),endsAt:Number(contest.ends_at)},leaderboard:leaderboard.map(x=>({...x,isMe:x.user_uuid===userUuid})),myAds,myRank,participants:leaderboard.length});
+  return json({success:true,contest:{id:Number(contest.id),title:String(contest.title),type:String(contest.type),status:active?"active":upcoming?"upcoming":"finished"},week:{startsAt:Number(contest.starts_at),endsAt:Number(contest.ends_at)},leaderboard:leaderboard.slice(0,LIMIT).map(x=>({...x,isMe:x.user_uuid===userUuid})),myAds,myRank,participants:leaderboard.length});
  }catch(error){console.error("OXIDE tournament API:",error);return json({success:false,error:"TOURNAMENT_LOAD_FAILED"},500);}
 }
