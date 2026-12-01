@@ -2713,18 +2713,15 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
     <div class="oxide-warrior-tab-content">
       <section class="oxide-warrior-panel is-active" data-warrior-panel="character">
-        <div class="oxide-warrior-vitals" aria-label="إحصائيات المحارب">
-          <div class="oxide-warrior-vital vital-health">
-            <svg viewBox="0 0 48 48" role="img" aria-label="الصحة"><path d="M24 40S6 29 6 17.5C6 6 20 3 24 14c4-11 18-8 18 3.5C42 29 24 40 24 40Z"/></svg>
-            <b>100</b><span>الصحة</span>
+        <div class="oxide-warrior-character-layout">
+          <div class="oxide-warrior-character-side">
+            <img src="/character.gif" alt="شخصية المحارب" loading="eager">
+            <h3>المحارب الأساسي</h3>
           </div>
-          <div class="oxide-warrior-vital vital-power">
-            <svg viewBox="0 0 48 48" role="img" aria-label="القوة"><path d="M8 27c3-1 5-5 7-9 1-2 4-2 5 1l2 5 4-9c1-3 5-2 5 1v5l3-4c2-2 5 0 4 3l-4 13c-1 4-4 6-9 6h-8c-5 0-8-3-9-7Z"/><path d="m8 27-3-2c-2-1-4 1-3 3l4 8c1 2 3 3 6 3"/></svg>
-            <b>100</b><span>القوة</span>
-          </div>
-          <div class="oxide-warrior-vital vital-defense">
-            <svg viewBox="0 0 48 48" role="img" aria-label="الدفاع"><path d="M24 4 40 10v12c0 10-7 17-16 22C15 39 8 32 8 22V10Z"/><path d="m17 24 5 5 10-11"/></svg>
-            <b>100</b><span>الدفاع</span>
+          <div class="oxide-warrior-vitals-side" aria-label="إحصائيات المحارب">
+            <div class="oxide-warrior-vital-line vital-health"><span>❤️</span><b>100</b><small>الصحة</small></div>
+            <div class="oxide-warrior-vital-line vital-power"><span>💪</span><b>100</b><small>القوة</small></div>
+            <div class="oxide-warrior-vital-line vital-defense"><span>🛡️</span><b>100</b><small>الدفاع</small></div>
           </div>
         </div>
       </section>
@@ -8337,6 +8334,22 @@ html,body{overflow-x:hidden!important}
 .oxide-warrior-vital.vital-power{color:#ffbd59;border-color:rgba(255,189,89,.32)}
 .oxide-warrior-vital.vital-defense{color:#63baff;border-color:rgba(99,186,255,.32)}
 @media(max-width:360px){.oxide-warrior-vitals{gap:6px}.oxide-warrior-vital{min-height:132px;padding:12px 4px}.oxide-warrior-vital svg{width:36px;height:36px}.oxide-warrior-vital b{font-size:22px}}
+
+
+/* Character on the right, vital stats stacked on the left. */
+#oxideWarriorCenter .oxide-warrior-character-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);direction:rtl;align-items:center;gap:12px;min-height:250px;padding:12px 6px}
+#oxideWarriorCenter .oxide-warrior-character-side{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+#oxideWarriorCenter .oxide-warrior-character-side img{display:block;width:100%;height:205px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 16px rgba(120,100,255,.22))}
+#oxideWarriorCenter .oxide-warrior-character-side h3{font-size:14px;margin:8px 0 0;text-align:center}
+#oxideWarriorCenter .oxide-warrior-vitals-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+#oxideWarriorCenter .oxide-warrior-vital-line{display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:9px;padding:12px 10px;border:1px solid rgba(145,160,220,.22);border-radius:13px;background:rgba(5,13,34,.58);text-align:right}
+#oxideWarriorCenter .oxide-warrior-vital-line>span{grid-row:1/3;grid-column:1;font-size:25px;text-align:center}
+#oxideWarriorCenter .oxide-warrior-vital-line>b{font-size:22px;line-height:1.1;color:#fff}
+#oxideWarriorCenter .oxide-warrior-vital-line>small{font-size:10px;color:#bdc9e2;margin-top:4px}
+#oxideWarriorCenter .oxide-warrior-vital-line.vital-health{border-color:rgba(255,85,118,.35)}
+#oxideWarriorCenter .oxide-warrior-vital-line.vital-power{border-color:rgba(255,189,89,.35)}
+#oxideWarriorCenter .oxide-warrior-vital-line.vital-defense{border-color:rgba(99,186,255,.35)}
+@media(max-width:360px){#oxideWarriorCenter .oxide-warrior-character-layout{gap:7px;padding:8px 2px}#oxideWarriorCenter .oxide-warrior-character-side img{height:180px}#oxideWarriorCenter .oxide-warrior-vital-line{padding:10px 7px;grid-template-columns:29px 1fr;column-gap:6px}#oxideWarriorCenter .oxide-warrior-vital-line>span{font-size:22px}#oxideWarriorCenter .oxide-warrior-vital-line>b{font-size:19px}}
 
 </style>
 
