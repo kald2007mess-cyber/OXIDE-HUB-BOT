@@ -101,6 +101,18 @@ async function ensureReferralSchema(DB) {
       PRIMARY KEY(user_id, mission_id)
       )
       `).run();
+      await DB.prepare(`
+        CREATE TABLE IF NOT EXISTS point_ledger (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_uuid TEXT NOT NULL,
+          delta INTEGER NOT NULL,
+          balance_after INTEGER NOT NULL,
+          reason TEXT NOT NULL,
+          reference_type TEXT NOT NULL,
+          reference_id TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      `).run();
     })();
     REFERRAL_SCHEMA_READY.set(DB, setup);
   }
@@ -142,18 +154,6 @@ export async function onRequestGet({ request, env }) {
       await ensureReferralSchema(env.DB);
       // Recover eligible referrals left pending if an earlier reward batch failed.
       // Only referrals with an approved mission and no high-risk flag are paid.
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS point_ledger (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          user_uuid TEXT NOT NULL,
-          delta INTEGER NOT NULL,
-          balance_after INTEGER NOT NULL,
-          reason TEXT NOT NULL,
-          reference_type TEXT NOT NULL,
-          reference_id TEXT NOT NULL,
-          created_at INTEGER NOT NULL
-        )
-      `).run();
       const eligibleReferrals = await env.DB.prepare(`
         SELECT r.id, r.referrer_id, r.referred_id
         FROM referrals r
