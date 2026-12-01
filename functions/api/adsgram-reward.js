@@ -343,6 +343,23 @@ export async function onRequestGet({ request, env }) {
         },"tournament",now);
         return json({success:true,offer:"tournament",tournamentAds:Number(total?.total || 0),progressAdded:1});
       }
+      if (pendingOffer.startsWith("warrior:")) {
+        const characterId=pendingOffer.slice(8);
+        if(now-Number(pending.created_at||0)>600)return json({success:false,error:"WARRIOR_AD_EXPIRED"},409);
+        const character=await env.DB.prepare("SELECT id,ads_required FROM oxide_warrior_characters WHERE id=? AND unlock_method='ads'").bind(characterId).first();
+        if(!character)return json({success:false,error:"WARRIOR_NOT_AVAILABLE"},404);
+        const already=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_characters WHERE user_uuid=? AND character_id=?").bind(identity.user_uuid,characterId).first();
+        if(already){await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(identity.user_uuid).run();return json({success:true,alreadyOwned:true});}
+        await env.DB.prepare("INSERT OR IGNORE INTO oxide_user_warrior_ad_progress(user_uuid,character_id,completed_ads,updated_at) VALUES(?,?,0,?)").bind(identity.user_uuid,characterId,now).run();
+        const results=await env.DB.batch([
+          env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer=? AND created_at=?").bind(identity.user_uuid,pendingOffer,Number(pending.created_at)),
+          env.DB.prepare("UPDATE oxide_user_warrior_ad_progress SET completed_ads=completed_ads+1,updated_at=? WHERE user_uuid=? AND character_id=? AND completed_ads<? AND changes()=1").bind(now,identity.user_uuid,characterId,Number(character.ads_required)),
+          env.DB.prepare("INSERT OR IGNORE INTO oxide_user_warrior_characters(user_uuid,character_id,acquired_at) SELECT ?,?,?,? WHERE changes()=1 AND (SELECT completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=? AND character_id=?)>=?").bind(identity.user_uuid,characterId,now,identity.user_uuid,characterId,Number(character.ads_required))
+        ]);
+        if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1)return json({success:false,error:"WARRIOR_AD_ALREADY_USED"},409);
+        const progress=await env.DB.prepare("SELECT completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=? AND character_id=?").bind(identity.user_uuid,characterId).first();
+        return json({success:true,characterId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(character.ads_required),unlocked:Number(progress?.completed_ads||0)>=Number(character.ads_required)});
+      }
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
