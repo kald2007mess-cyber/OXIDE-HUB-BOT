@@ -15,6 +15,12 @@ function localDay(nowSeconds) {
   return { key, start, end: start + 86400, yesterday: new Date(Date.UTC(year, month - 1, day) - 86400000).toISOString().slice(0, 10) };
 }
 
+let ensureTablesPromise = null;
+async function ensureTablesOnce(DB) {
+  if (!ensureTablesPromise) ensureTablesPromise = ensureTables(DB).catch(error => { ensureTablesPromise = null; throw error; });
+  return ensureTablesPromise;
+}
+
 async function ensureTables(DB) {
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS oxide_daily_streak (
@@ -91,10 +97,12 @@ async function notifyAdminDailyStreak(env, userUuid, dayIndex, reward, now) {
   }
 }
 
-async function readState(DB, userUuid, now) {
+async function readState(DB, userUuid, now, createIfMissing = false) {
   const day = localDay(now);
-  await DB.prepare("INSERT OR IGNORE INTO oxide_daily_streak(user_uuid,last_claim_date,current_streak,total_claims,updated_at) VALUES(?,'',0,0,?)")
-    .bind(userUuid, now).run();
+  if (createIfMissing) {
+    await DB.prepare("INSERT OR IGNORE INTO oxide_daily_streak(user_uuid,last_claim_date,current_streak,total_claims,updated_at) VALUES(?,'',0,0,?)")
+      .bind(userUuid, now).run();
+  }
   const [state, user, activity] = await Promise.all([
     DB.prepare("SELECT last_claim_date,current_streak,total_claims FROM oxide_daily_streak WHERE user_uuid=?").bind(userUuid).first(),
     DB.prepare("SELECT points FROM users WHERE user_uuid=? AND status='active'").bind(userUuid).first(),
@@ -124,8 +132,8 @@ export async function onRequestGet({ request, env }) {
     if (!env.DB || !env.SESSION_SECRET) return json({ success: false, error: "SERVER_CONFIGURATION_MISSING" }, 500);
     const userUuid = await getVisitor(request, env);
     if (!userUuid) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
-    await ensureTables(env.DB);
-    const state = await readState(env.DB, userUuid, Math.floor(Date.now() / 1000));
+    await ensureTablesOnce(env.DB);
+    const state = await readState(env.DB, userUuid, Math.floor(Date.now() / 1000), false);
     if (!state.userExists) return json({ success: false, error: "USER_NOT_FOUND" }, 404);
     return json({
       success: true,
@@ -148,9 +156,9 @@ export async function onRequestPost({ request, env }) {
     if (!env.DB || !env.SESSION_SECRET) return json({ success: false, error: "SERVER_CONFIGURATION_MISSING" }, 500);
     const userUuid = await getVisitor(request, env);
     if (!userUuid) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
-    await ensureTables(env.DB);
+    await ensureTablesOnce(env.DB);
     const now = Math.floor(Date.now() / 1000);
-    const state = await readState(env.DB, userUuid, now);
+    const state = await readState(env.DB, userUuid, now, true);
     if (!state.userExists) return json({ success: false, error: "USER_NOT_FOUND" }, 404);
     if (state.claimedToday) return json({ success: false, error: "ALREADY_CLAIMED", ...state }, 409);
     if (!state.eligible) return json({ success: false, error: "COMPLETE_A_TASK_FIRST" }, 409);
