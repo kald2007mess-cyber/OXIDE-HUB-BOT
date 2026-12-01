@@ -142,7 +142,7 @@ export async function onRequestPost(context) {
       try {
         const queued = await queueMaintenanceBroadcast(
           context,
-          "🛠️ بوت OXIDE HUB تحت الصيانة مؤقتًا.\\n\\n" + message
+          "🛠️ بوت OXIDE HUB تحت الصيانة مؤقتًا.\n\n" + message
         );
         broadcastQueued = true;
         broadcastJobId = queued.jobId;
