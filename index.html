@@ -1785,16 +1785,14 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 
 /* OXIDE HUB ranking: keep player portrait and frame on the exact same square canvas. */
 .oxide-ranking-avatar-wrap{position:relative!important;aspect-ratio:1/1!important;overflow:visible!important}
-.oxide-ranking-avatar-wrap .oxide-ranking-avatar,
-.oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important}
-.oxide-ranking-avatar-wrap .oxide-ranking-avatar{object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;z-index:1!important}
-.oxide-ranking-avatar-wrap .oxide-ranking-frame{object-fit:fill!important;border-radius:0!important;z-index:2!important;pointer-events:none!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-avatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;z-index:1!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute!important;inset:-50%!important;width:200%!important;height:200%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border-radius:0!important;z-index:2!important;pointer-events:none!important}
 
 
 /* OXIDE HUB account portrait matches leaderboard square avatar dimensions. */
 #accountPage .oxide-profile-avatar{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;flex:0 0 100px!important;aspect-ratio:1/1!important;border-radius:0!important;overflow:visible!important;position:relative!important;box-sizing:border-box!important}
 #accountPage .oxide-profile-avatar img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;z-index:1!important}
-#accountPage .oxide-profile-avatar:after{inset:0!important;width:100%!important;height:100%!important;background-size:100% 100%!important;background-position:center!important;border-radius:0!important;mix-blend-mode:normal!important;z-index:2!important;pointer-events:none!important}
+#accountPage .oxide-profile-avatar:after{inset:-50%!important;width:200%!important;height:200%!important;background-size:100% 100%!important;background-position:center!important;border-radius:0!important;mix-blend-mode:normal!important;z-index:2!important;pointer-events:none!important}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image img{z-index:1!important}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image:after{z-index:2!important}
 </style>
@@ -7435,8 +7433,7 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 .oxide-leaderboard-content .oxide-top-three .oxide-podium-card{box-sizing:border-box;min-width:0;min-height:0;padding:12px 9px;gap:7px;border-radius:16px}
 .oxide-leaderboard-content .oxide-top-three .oxide-podium-1{width:100%;min-height:230px}
 .oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:170px}
-.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap{width:100px;height:100px}
-.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:72px;height:72px}
+.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:100px;height:100px;flex:0 0 100px}
 .oxide-ranking-avatar-wrap{position:relative;display:block;width:38px;height:38px;flex:0 0 38px;isolation:isolate}
 .oxide-ranking-avatar-wrap .oxide-ranking-avatar{position:absolute;inset:12%;width:76%;height:76%;max-width:none;max-height:none;object-fit:cover;border:0;border-radius:50%;z-index:1}
 .oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
@@ -7447,6 +7444,6 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 .oxide-top-three .oxide-podium-1{border-color:rgba(255,210,83,.88)!important;box-shadow:0 0 18px rgba(245,190,45,.15)!important}
 .oxide-top-three .oxide-podium-2{border-color:rgba(215,225,235,.82)!important;box-shadow:0 0 14px rgba(205,218,230,.1)!important}
 .oxide-top-three .oxide-podium-3{border-color:rgba(203,132,91,.86)!important;box-shadow:0 0 14px rgba(190,111,67,.1)!important}
-@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:205px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap{width:88px;height:88px}.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:62px;height:62px}.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:155px}}
+@media(max-width:380px){.oxide-leaderboard-content .oxide-top-three .oxide-podium-1{min-height:205px}.oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:88px;height:88px;flex:0 0 88px}.oxide-leaderboard-content .oxide-top-three .oxide-podium-2,.oxide-leaderboard-content .oxide-top-three .oxide-podium-3{min-height:155px}}
 
 </style>
