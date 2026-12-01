@@ -4059,6 +4059,7 @@ function showPage(page){
  const account=page==="account";
  const skills=page==="skills";
  const frames=page==="frames";
+ document.body.classList.toggle("oxide-warrior-home-active",page==="home"&&!maintenanceActive);
  const frameTabs=document.querySelector("#framesPage .oxide-frame-tabs");
  if(frames&&frameTabs&&frameTabs.parentElement!==document.body){
   window.oxideFrameTabsPlaceholder=document.createComment("oxide-frame-tabs-position");
@@ -8307,4 +8308,10 @@ html,body{overflow-x:hidden!important}
 @media(prefers-reduced-motion:reduce){
  #oxideWarriorCenter.oxide-warrior-center,.oxide-warrior-backdrop,.oxide-warrior-edge-toggle span{transition:none!important}
 }
+</style>
+
+<style id="oxide-warrior-home-only">
+/* Keep the Warrior Center edge toggle exclusively on the Home tab. */
+.oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important;visibility:visible!important;pointer-events:auto!important}
 </style>
