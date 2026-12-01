@@ -21,7 +21,7 @@ async function rankContest(DB,c){
    FROM totals t JOIN users u ON u.user_uuid=t.user_uuid AND u.status='active'
    LEFT JOIN oxide_profiles p ON p.user_uuid=t.user_uuid
    ORDER BY t.score DESC,t.first_at ASC,t.user_uuid ASC
-  `).bind(Number(c.starts_at),Number(c.ends_at),Number(c.starts_at),Number(c.ends_at)).all();
+  `).bind(Number(c.starts_at),Number(c.ends_at)).all();
  }else{
   result=await DB.prepare(`
    WITH qualified AS (
