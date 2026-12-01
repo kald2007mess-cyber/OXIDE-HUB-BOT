@@ -937,12 +937,12 @@ html,body{overscroll-behavior-y:auto!important}
 .oxide-profile-avatar{position:relative;overflow:visible;z-index:1}
 .oxide-profile-avatar img{position:relative;z-index:1}
 /* Red breathing halo behind the profile photo, matching the reference screenshot. */
-.oxide-profile-avatar:before{content:"";position:absolute;inset:-13px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(255,18,38,.52) 0%,rgba(255,18,38,.34) 48%,rgba(255,18,38,0) 74%);filter:blur(7px);opacity:.9;transform:scale(.96);animation:oxideProfileRedHalo 1.8s ease-in-out infinite}
-.oxide-profile-avatar{animation:oxideProfileRedRim 1.8s ease-in-out infinite;}
-@keyframes oxideProfileRedHalo{0%,100%{opacity:.58;transform:scale(.94);filter:blur(7px)}50%{opacity:1;transform:scale(1.13);filter:blur(11px)}}
-@keyframes oxideProfileRedRim{0%,100%{box-shadow:0 0 7px 2px rgba(255,25,45,.38),0 0 17px 5px rgba(255,25,45,.2)}50%{box-shadow:0 0 13px 4px rgba(255,25,45,.82),0 0 30px 10px rgba(255,25,45,.48)}}
-@media(prefers-reduced-motion:reduce){.oxide-profile-avatar:before,.oxide-profile-avatar{animation:none!important;opacity:.9;box-shadow:0 0 12px 3px rgba(255,25,45,.55),0 0 24px 7px rgba(255,25,45,.3)}}
-.oxide-profile-avatar:after{content:"";position:absolute;inset:-56px;background-color:transparent!important;background-image:var(--oxide-profile-frame-url,none);background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-profile-avatar:after{animation:oxideProfileRedPulse 2s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(255,45,65,.48))}@keyframes oxideProfileRedPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(255,35,55,.28)) brightness(1)}50%{filter:drop-shadow(0 0 11px rgba(255,35,55,.82)) brightness(1.12)}}@media(prefers-reduced-motion:reduce){.oxide-profile-avatar:after{animation:none!important}}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
+
+
+
+
+
+.oxide-profile-avatar:after{content:"";position:absolute;inset:-56px;background-color:transparent!important;background-image:var(--oxide-profile-frame-url,none);background-position:center;background-repeat:no-repeat;background-size:100% 100%;mix-blend-mode:screen!important;pointer-events:none;z-index:2}.oxide-telegram-link{font-size:11px;color:#d9b5ff;text-decoration:none;font-weight:800}.oxide-ranking-profile{display:flex;align-items:center;gap:9px}.oxide-ranking-avatar{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,151,255,.55)}.oxide-ranking-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.oxide-ranking-identity small,.oxide-ranking-identity a{font-size:10px;color:#c7a8ee;text-decoration:none;overflow-wrap:anywhere}.oxide-ranking-identity .ranking-id{font-size:11px;}
 .oxide-profile-identity strong{font-size:18px;color:#fff;max-width:100%;overflow-wrap:anywhere}
 .oxide-profile-identity>span{font-size:11px;color:#ad96c2}
 .oxide-profile-identity .oxide-account-status{color:#9ee5b8;font-size:10px;display:flex;align-items:center;gap:5px}
