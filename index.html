@@ -2553,6 +2553,53 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 #oxideCompetitionOverlay .oxide-competition-row-rank{justify-self:center!important}
 @media(max-width:360px){#oxideCompetitionOverlay .oxide-tournament-columns,#oxideCompetitionOverlay .oxide-competition-row{grid-template-columns:minmax(0,1.25fr) minmax(58px,.85fr) minmax(34px,.5fr) 28px!important;gap:4px!important}#oxideCompetitionOverlay .oxide-competition-row-name{font-size:10px!important}#oxideCompetitionOverlay .oxide-competition-row-id{font-size:9px!important}}
 </style>
+
+<style id="oxideWarriorHomeStyles">
+.oxide-warrior-home{width:100%;max-width:430px;margin:0 auto;padding:12px 10px 30px;color:#fff;text-align:center;direction:rtl}
+.oxide-warrior-heading{margin:4px 0 18px}
+.oxide-warrior-eyebrow{display:inline-block;color:#c69aff;font-size:9px;font-weight:900;letter-spacing:2px;margin-bottom:9px}
+.oxide-warrior-heading h1{margin:0;color:#fff;font-size:25px;font-weight:900;text-shadow:0 0 16px rgba(151,81,255,.55)}
+.oxide-warrior-heading p{margin:7px 0 0;color:#b9c9e1;font-size:12px}
+.oxide-warrior-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 14px 16px;border:1px solid rgba(151,105,255,.55);border-radius:19px;background:linear-gradient(145deg,rgba(19,25,57,.96),rgba(8,13,34,.97));box-shadow:0 0 22px rgba(103,72,255,.16),inset 0 1px rgba(255,255,255,.07)}
+.oxide-warrior-card:before{content:"";position:absolute;inset:0 0 auto;height:120px;background:radial-gradient(ellipse at 50% 0,rgba(113,91,255,.23),transparent 72%);pointer-events:none}
+.oxide-warrior-character{position:relative;width:100%;height:245px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.oxide-warrior-glow{position:absolute;width:185px;height:185px;border-radius:50%;background:radial-gradient(circle,rgba(104,88,255,.32),rgba(109,60,200,.12) 48%,transparent 72%);filter:blur(8px)}
+.oxide-warrior-character img{position:relative;z-index:1;display:block;width:100%;height:100%;max-width:290px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 18px rgba(93,74,255,.25))}
+.oxide-warrior-info{position:relative;z-index:2;width:100%;padding:10px 12px 0;text-align:right}
+.oxide-warrior-tag{color:#b994ff;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.oxide-warrior-info h2{margin:5px 0 10px;font-size:19px;color:#fff}
+.oxide-warrior-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.oxide-warrior-stats span{padding:10px 8px;border:1px solid rgba(124,153,255,.25);border-radius:10px;background:rgba(45,52,100,.28);color:#b9c9e1;font-size:12px}
+.oxide-warrior-stats b{color:#fff;margin-inline-start:5px;font-size:15px}
+.oxide-warrior-health{margin-top:12px;padding:10px;border-radius:10px;background:rgba(3,10,27,.45);border:1px solid rgba(124,153,255,.18)}
+.oxide-warrior-health-label{display:flex;justify-content:space-between;color:#b9c9e1;font-size:11px;margin-bottom:8px}
+.oxide-warrior-health-label b{color:#6ff0a8}
+.oxide-warrior-health-track{height:8px;border-radius:20px;background:#26344b;overflow:hidden}
+.oxide-warrior-health-track span{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20c878,#7df5a8);box-shadow:0 0 10px rgba(54,229,139,.5)}
+.oxide-warrior-equipment{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:#9fb2cf;font-size:11px}
+.oxide-warrior-equipment b{color:#e4d2ff}
+.oxide-warrior-battle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:55px;margin:15px 0 5px;border:1px solid #c09aff;border-radius:13px;background:linear-gradient(110deg,#5d36c9,#2867d8 55%,#753dd0);color:#fff;font-family:Arial,sans-serif;font-size:16px;font-weight:900;box-shadow:0 0 18px rgba(111,74,255,.32),inset 0 1px rgba(255,255,255,.2);cursor:pointer;transition:transform .15s,filter .15s}
+.oxide-warrior-battle:active{transform:scale(.98);filter:brightness(1.15)}
+.oxide-warrior-message{min-height:17px;margin:3px 0 6px;color:#ffd36a;font-size:10px;line-height:1.5}
+.oxide-warrior-toggle{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:11px;border:1px solid rgba(155,119,255,.35);border-radius:11px;background:rgba(15,20,48,.85);color:#e6d9ff;font-family:Arial,sans-serif;font-size:12px;font-weight:900;cursor:pointer}
+.oxide-warrior-chevron{display:inline-block;font-size:21px;line-height:12px;transition:transform .25s}
+.oxide-warrior-toggle[aria-expanded="true"] .oxide-warrior-chevron{transform:rotate(180deg)}
+.oxide-warrior-center{margin-top:10px;padding:14px;border:1px solid rgba(151,105,255,.4);border-radius:15px;background:linear-gradient(145deg,rgba(15,20,48,.97),rgba(7,12,31,.97));text-align:right;animation:oxideWarriorReveal .32s ease both}
+.oxide-warrior-center[hidden]{display:none}
+@keyframes oxideWarriorReveal{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.oxide-warrior-center-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.oxide-warrior-center-heading>span{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:rgba(132,91,255,.18);font-size:20px}
+.oxide-warrior-center-heading h2{margin:0;color:#fff;font-size:15px}
+.oxide-warrior-center-heading p{margin:4px 0 0;color:#9eafd0;font-size:10px}
+.oxide-warrior-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.oxide-warrior-option{min-height:112px;padding:12px 10px;border:1px solid rgba(139,123,255,.3);border-radius:12px;background:linear-gradient(145deg,rgba(42,39,91,.58),rgba(13,21,47,.85));display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.oxide-warrior-option-icon{font-size:22px}
+.oxide-warrior-option b{font-size:12px;color:#f1eaff}
+.oxide-warrior-option p{margin:0;color:#aebbd4;font-size:10px;line-height:1.6}
+.oxide-warrior-footer{margin-top:20px;color:#7184a5;font-size:9px;line-height:1.8}
+@media(max-width:360px){.oxide-warrior-character{height:210px}.oxide-warrior-heading h1{font-size:22px}.oxide-warrior-battle{font-size:14px}.oxide-warrior-option{min-height:105px;padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){.oxide-warrior-center,.oxide-warrior-chevron{animation:none;transition:none}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2599,7 +2646,68 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <p class="maintenance-message" id="maintenanceMessage">نعتذر عن الإزعاج، بوت OXIDE HUB تحت الصيانة حالياً. سنعود قريباً.</p>
 </section>
 
-<div id="homePage" class="tap-home">
+<div id="homePage" class="oxide-warrior-home">
+  <header class="oxide-warrior-heading">
+    <span class="oxide-warrior-eyebrow">OXIDE HUB • WARRIOR ARENA</span>
+    <h1>مرحباً أيها المحارب!</h1>
+    <p>جهّز شخصيتك واستعد للمعركة</p>
+  </header>
+
+  <section class="oxide-warrior-card" aria-label="معلومات المحارب">
+    <div class="oxide-warrior-character">
+      <div class="oxide-warrior-glow"></div>
+      <img src="/character.gif" alt="شخصية محارب OXIDE" loading="eager">
+    </div>
+    <div class="oxide-warrior-info">
+      <span class="oxide-warrior-tag">YOUR CHARACTER</span>
+      <h2>المحارب الأساسي</h2>
+      <div class="oxide-warrior-stats">
+        <span>المستوى <b>5</b></span>
+        <span>القوة <b>120</b></span>
+      </div>
+      <div class="oxide-warrior-health">
+        <div class="oxide-warrior-health-label"><span>الصحة</span><b>100 / 100</b></div>
+        <div class="oxide-warrior-health-track"><span></span></div>
+      </div>
+      <div class="oxide-warrior-equipment"><span>المعدات الحالية</span><b>ملابس المبتدئ</b></div>
+    </div>
+  </section>
+
+  <button class="oxide-warrior-battle" id="oxideWarriorBattle" type="button">
+    <span aria-hidden="true">⚔️</span> ابدأ معركة عشوائية
+  </button>
+  <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
+
+  <button class="oxide-warrior-toggle" id="oxideWarriorToggle" type="button" aria-expanded="false" aria-controls="oxideWarriorCenter">
+    <span>مركز المحارب</span><span class="oxide-warrior-chevron" aria-hidden="true">⌄</span>
+  </button>
+
+  <section class="oxide-warrior-center" id="oxideWarriorCenter" hidden>
+    <div class="oxide-warrior-center-heading">
+      <span>⚡</span><div><h2>مركز المحارب</h2><p>طوّر تجهيزاتك واستعد للمواجهات</p></div>
+    </div>
+    <div class="oxide-warrior-grid">
+      <article class="oxide-warrior-option">
+        <span class="oxide-warrior-option-icon">🛡️</span><b>01 · الملابس</b>
+        <p>قمصان، سراويل، أحذية ودروع</p>
+      </article>
+      <article class="oxide-warrior-option">
+        <span class="oxide-warrior-option-icon">⚔️</span><b>02 · الأسلحة</b>
+        <p>سيوف، بنادق وأدوات قتالية</p>
+      </article>
+      <article class="oxide-warrior-option">
+        <span class="oxide-warrior-option-icon">⚡</span><b>03 · التطوير</b>
+        <p>القوة، الدفاع، الصحة والسرعة</p>
+      </article>
+      <article class="oxide-warrior-option">
+        <span class="oxide-warrior-option-icon">🥊</span><b>04 · المواجهات</b>
+        <p>تحدَّ لاعباً في قتال مباشر</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="oxide-warrior-footer">OXIDE HUB © 2026<br>Created by SKIMI_17</footer>
+  <div id="oxideLegacyTap" class="tap-home" style="display:none!important" aria-hidden="true">
   <div class="tap-heading"><span class="tap-eyebrow">OXIDE HUB • TAP TO EARN</span><h1>اجمع عملات OXIDE</h1><p>كل ضغطة تقرّبك من مكافأتك القادمة</p></div>
   <div class="tap-balance"><span>رصيدك الحالي</span><strong id="tapBalance">0.00</strong><small>OXIDE COINS</small></div>
   <div class="tap-stage">
@@ -2649,6 +2757,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     <div id="tapNotice" class="tap-notice" role="status"></div>
     <footer class="tap-home-footer">OXIDE HUB © 2026<br>Created by SKIMI_17</footer>
   </div>
+</div>
 </div>
 
 <section id="oxideCompetitionOverlay" aria-label="OXIDE HUB TOURNAMENT" aria-hidden="true">
@@ -7309,6 +7418,23 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
   }finally{
    busy=false;button.disabled=false;
   }
+ });
+})();
+</script>
+
+<script id="oxideWarriorHomeScript">
+(function(){
+ const toggle=document.getElementById("oxideWarriorToggle");
+ const center=document.getElementById("oxideWarriorCenter");
+ const battle=document.getElementById("oxideWarriorBattle");
+ const message=document.getElementById("oxideWarriorMessage");
+ if(toggle&&center)toggle.addEventListener("click",function(){
+   const open=toggle.getAttribute("aria-expanded")==="true";
+   toggle.setAttribute("aria-expanded",String(!open));
+   center.hidden=open;
+ });
+ if(battle&&message)battle.addEventListener("click",function(){
+   message.textContent="نظام المواجهات قيد التجهيز وسيكون متاحاً قريباً.";
  });
 })();
 </script>
