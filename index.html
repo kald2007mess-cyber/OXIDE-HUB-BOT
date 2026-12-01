@@ -1802,14 +1802,19 @@ body.oxide-leaderboard-open-state .navigation{display:none!important;}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image img{z-index:1!important}
 #accountPage .oxide-profile-avatar.oxide-frame-below-image:after{z-index:2!important}
 
-/* Match the smooth purple-blue moving glow of the profile settings gear. */
-#accountPage .oxide-profile-avatar:before{
- content:"";position:absolute;inset:-15px;border-radius:50%;z-index:0;pointer-events:none;
- background:conic-gradient(from 0deg,rgba(70,145,255,0) 0deg,rgba(75,145,255,.9) 65deg,rgba(155,75,255,.95) 145deg,rgba(70,145,255,.9) 225deg,rgba(155,75,255,.8) 300deg,rgba(70,145,255,0) 360deg);
- filter:blur(8px);opacity:.82;animation:oxideGearSpin 9s linear infinite;
+/* Slow breathing glow for the account avatar — same fade-in/fade-out rhythm as the settings glow. */
+#accountPage .oxide-profile-top .oxide-profile-avatar:before{
+ content:""!important;position:absolute!important;inset:-15px!important;border-radius:50%!important;z-index:0!important;pointer-events:none!important;
+ background:radial-gradient(circle,rgba(95,135,255,.16) 0%,rgba(112,80,255,.32) 42%,rgba(65,150,255,.22) 62%,rgba(90,90,255,0) 76%)!important;
+ filter:blur(8px)!important;opacity:.2!important;transform:scale(.94)!important;
+ animation:oxideAccountAvatarBreath 2.8s ease-in-out infinite!important;
 }
-#accountPage .oxide-profile-avatar{animation:none!important}
-@media(prefers-reduced-motion:reduce){#accountPage .oxide-profile-avatar:before{animation:none!important}}
+#accountPage .oxide-profile-top .oxide-profile-avatar{animation:none!important}
+@keyframes oxideAccountAvatarBreath{
+ 0%,100%{opacity:.18;transform:scale(.94);filter:blur(8px)}
+ 50%{opacity:1;transform:scale(1.12);filter:blur(12px)}
+}
+@media(prefers-reduced-motion:reduce){#accountPage .oxide-profile-top .oxide-profile-avatar:before{animation:none!important;opacity:.65!important}}
 </style>
 <style id="oxide-dragon-frame-switching">
 /* OXIDE DRAGON FRAME SWITCHING */
