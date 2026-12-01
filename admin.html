@@ -2215,7 +2215,18 @@ async function grantAchievementToUser(){const id=document.getElementById("achiev
 const contestsApi="/api/admin/contests";
 let contestRows=[];
 function contestDateLabel(seconds){return new Intl.DateTimeFormat("ar-DZ",{timeZone:"Africa/Algiers",year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(Number(seconds)*1000));}
-function localContestTimestamp(value){if(!value)return NaN;return Math.floor(Date.parse(value+":00+01:00")/1000);}
+function localContestTimestamp(value){
+ if(!value)return NaN;
+ const match=String(value).match(/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/);
+ if(!match)return NaN;
+ const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
+ return Math.floor(Date.UTC(year,month-1,day,hour-1,minute,0)/1000);
+}
+function contestInputDate(seconds){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(Number(seconds)*1000));
+ const p={};for(const item of parts)if(item.type!=="literal")p[item.type]=item.value;
+ return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;
+}
 function openContestsPage(){if(!adminOwner){alert("هذا القسم متاح لمالك OXIDE HUB فقط.");return;}document.getElementById("mainMenu").classList.add("hidden");document.getElementById("contestsPage").classList.remove("hidden");loadContests();}
 function closeContestsPage(){document.getElementById("contestsPage").classList.add("hidden");document.getElementById("mainMenu").classList.remove("hidden");}
 async function contestsRequest(payload){const response=await fetch(contestsApi,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({...payload,initData:tg.initData})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"تعذر تنفيذ طلب المسابقات");return data;}
@@ -2257,11 +2268,38 @@ function renderContests(){
    }
    card.append(list);
   }
-  const note=document.createElement("p");note.className="note";note.textContent=contest.status==="finished"?"🔒 تم حفظ أفضل 10 نهائياً. لا يتم إرسال جوائز تلقائياً.":"يتم احتساب النشاط داخل وقت المسابقة فقط، والترتيب مباشر.";card.append(note);
+  const note=document.createElement("p");note.className="note";note.textContent=contest.status==="finished"?"🔒 تم حفظ أفضل 10 نهائياً. تعديل المسابقة المنتهية يغيّر اسمها فقط، ولا يغيّر النتائج المحفوظة.":"يتم احتساب النشاط داخل وقت المسابقة فقط، والترتيب مباشر.";card.append(note);
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.style.cssText="flex:1;min-width:110px;margin:0";edit.textContent="✏️ تعديل";
+  edit.addEventListener("click",()=>editContest(contest));actions.append(edit);
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.style.cssText="flex:1;min-width:110px;margin:0";remove.textContent="🗑️ حذف";
+  remove.addEventListener("click",()=>deleteContest(contest));actions.append(remove);
+  card.append(actions);
   box.append(card);
  }
 }
 async function loadContests(){const box=document.getElementById("contestsList");box.textContent="جارٍ تحميل المسابقات والنتائج...";try{const data=await contestsRequest({action:"list"});contestRows=Array.isArray(data.contests)?data.contests:[];renderContests();}catch(error){box.textContent="تعذر تحميل المسابقات: "+error.message;}}
+
+async function editContest(contest){
+ const title=prompt("اسم المسابقة:",contest.title);if(title===null)return;
+ const payload={action:"edit",id:contest.id,title:title.trim()};
+ if(contest.status!=="finished"){
+  const type=prompt("نوع المسابقة: اكتب ads للإعلانات أو referrals للدعوات",contest.type);if(type===null)return;
+  if(!["ads","referrals"].includes(type.trim())){alert("اكتب ads أو referrals فقط.");return;}
+  const starts=prompt("موعد البداية بتوقيت الجزائر بصيغة YYYY-MM-DDTHH:mm",contestInputDate(contest.startsAt));if(starts===null)return;
+  const ends=prompt("موعد النهاية بتوقيت الجزائر بصيغة YYYY-MM-DDTHH:mm",contestInputDate(contest.endsAt));if(ends===null)return;
+  payload.type=type.trim();payload.startsAt=localContestTimestamp(starts.trim());payload.endsAt=localContestTimestamp(ends.trim());
+  if(!Number.isFinite(payload.startsAt)||!Number.isFinite(payload.endsAt)||payload.endsAt<=payload.startsAt){alert("تأكد من التاريخ والوقت. استخدم الصيغة YYYY-MM-DDTHH:mm.");return;}
+ }
+ if(!confirm(contest.status==="finished"?"تأكيد تعديل اسم المسابقة المنتهية؟ النتائج المحفوظة لن تتغير.":"تأكيد حفظ تعديلات المسابقة؟"))return;
+ try{await contestsRequest(payload);await loadContests();alert("تم تعديل المسابقة.");}
+ catch(error){alert("تعذر تعديل المسابقة: "+error.message);}
+}
+async function deleteContest(contest){
+ if(!confirm("هل تريد حذف المسابقة «"+contest.title+"» مع سجل أفضل 10 الخاص بها؟ لا يمكن التراجع عن الحذف."))return;
+ try{await contestsRequest({action:"delete",id:contest.id});await loadContests();alert("تم حذف المسابقة وسجلها.");}
+ catch(error){alert("تعذر حذف المسابقة: "+error.message);}
+}
 
 let svgFramePreviewUrl="";
 const svgFrameApi="/api/admin/frames";
