@@ -791,6 +791,7 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
 <button class="menu-tile purple" data-admin-permission="frames" onclick="openSvgFramesPage()"><div class="tile-icon">👕</div><span>SVG • إطارات الحساب</span><small>إضافة إطارات وصور متحركة للمستخدمين</small></button>
 <button class="menu-tile yellow" data-owner-only="true" onclick="action('security')"><div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><span>Безопасность и права доступа</span></button>
 <button class="menu-tile purple" data-owner-only="true" onclick="openIpGroups()"><div class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="17" r="3"/><path d="M8.5 9 10.5 14M15.5 9 13.5 14M9 7h6"/></svg></div><span>Совпадения IP</span><small>Группы пользователей с одной сетью</small></button>
+<button class="menu-tile yellow" data-owner-only="true" onclick="openContestsPage()"><div class="tile-icon">🏆</div><span>إدارة المسابقات</span><small>أفضل 10 • OX ID • سجل النتائج</small></button>
 </div>
 <div class="card" data-owner-only="true" style="margin-top:18px;border:1px solid rgba(255,105,105,.55);background:rgba(55,15,25,.62)!important">
 <h3 style="color:#ff9b9b">⚠️ Сброс данных платформы</h3>
@@ -923,6 +924,24 @@ html[dir="rtl"] .pm-content-editor textarea{text-align:right;direction:rtl}
   </section>
  </div>
 </div>
+<div id="contestsPage" class="hidden"><div class="card">
+<button class="back" type="button" onclick="closeContestsPage()">⬅ العودة إلى لوحة التحكم</button>
+<div class="download-conditions-hero"><span>OXIDE HUB • CONTEST CONTROL</span><h2>🏆 إدارة المسابقات</h2><p>أنشئ مسابقة إعلانات أو دعوات، وحدد البداية والنهاية. يتم احتساب النتائج من الأحداث المؤكدة داخل مدة المسابقة فقط.</p></div>
+<div class="task-form">
+<h3>＋ إنشاء مسابقة جديدة</h3>
+<div class="field"><label for="contestTitle">اسم المسابقة</label><input id="contestTitle" maxlength="80" placeholder="مثال: تحدي OXIDE الأسبوعي"></div>
+<div class="field"><label for="contestType">نوع المسابقة</label><select id="contestType"><option value="ads">📺 عدد الإعلانات المكتملة</option><option value="referrals">👥 الدعوات الناجحة</option></select></div>
+<div class="field"><label for="contestStarts">موعد البداية</label><input id="contestStarts" type="datetime-local"></div>
+<div class="field"><label for="contestEnds">موعد النهاية</label><input id="contestEnds" type="datetime-local"></div>
+<button id="contestCreateButton" type="button" onclick="createContest()">إنشاء المسابقة</button>
+<p class="note">التوقيت المعتمد: الجزائر (Africa/Algiers). كل مسابقة تبدأ بعدّاد مستقل من الصفر، ولا يتم تصفير رصيد المستخدمين العام.</p>
+<div id="contestCreateStatus" class="platform-status" role="status">أدخل البيانات ثم اضغط إنشاء المسابقة.</div>
+</div>
+<div class="platform-section-heading"><h3>📡 المسابقة الحالية والنتائج</h3><span>أفضل 10 متصدرين</span></div>
+<div id="contestsList" class="platform-status">جارٍ تحميل المسابقات...</div>
+<div id="contestHistoryStatus" class="note">بعد انتهاء المسابقة، تُحفظ النتائج وأسماء المستخدمين وOX ID في سجل دائم. أنت تتولى إرسال الجوائز بنفسك.</div>
+<button class="secondary" type="button" onclick="loadContests()">⟳ تحديث المسابقات</button>
+</div></div>
 <div id="downloadConditionsPage" class="hidden"><div class="card download-conditions-card">
 <button class="back" type="button" onclick="closeDownloadConditionsPage()">⬅ Назад в панель управления</button>
 <div class="download-conditions-hero"><span>OXIDE HUB • ACCESS CONTROL</span><h2>📢 Условия открытия страницы загрузки</h2><p>Пользователь должен подписаться на все включённые каналы, чтобы открыть файлы платформ.</p></div>
@@ -2192,6 +2211,57 @@ async function saveAchievementAdmin(){const status=document.getElementById("achi
 async function deleteAchievementAdmin(id){const x=achievementAdminRows.find(v=>v.id===id);if(!confirm("هل تريد حذف الإنجاز "+(x?.name||"")+"؟"))return;try{await achievementAdminRequest({action:"delete",id});await loadAchievementsAdmin();}catch(e){alert("تعذر الحذف: "+e.message);}}
 async function showAchievementInfo(id){const item=achievementAdminRows.find(v=>v.id===id);if(!item)return;document.getElementById("achievementGrantId").value=id;document.getElementById("achievementInfoTitle").textContent="🎖️ "+item.name+" — معلومات المستخدمين";const box=document.getElementById("achievementHolders");box.textContent="جارٍ تحميل المستخدمين...";try{const d=await achievementAdminRequest({action:"holders",id});box.replaceChildren();if(!d.holders?.length){box.textContent="لا يوجد مستخدمون مستوفون لشرط الإنجاز أو مُنح لهم يدويًا بعد.";}else for(const u of d.holders){const row=document.createElement("div");row.className="task-user";const name=document.createElement("b");name.textContent=(u.firstName||"")+" "+(u.lastName||"")+" "+(u.username?"@"+u.username:"");const link=document.createElement("a");link.href=u.telegramUrl||("https://t.me/"+(u.username||""));link.target="_blank";link.rel="noopener";link.textContent=u.id;row.append(name,link);box.append(row);}}catch(e){box.textContent="تعذر تحميل المستخدمين: "+e.message;}document.getElementById("achievementInfoPanel").scrollIntoView({behavior:"smooth",block:"center"});}
 async function grantAchievementToUser(){const id=document.getElementById("achievementGrantId").value,user_id=document.getElementById("achievementGrantUser").value.trim(),ox=Number(document.getElementById("achievementGrantOx").value||0),status=document.getElementById("achievementGrantStatus");try{const d=await achievementAdminRequest({action:"grant",id,user_id,ox});status.textContent="تم منح الإنجاز مجانًا للمستخدم. "+(d.ox_sent>0?"تم إرسال مكافأة OX بقيمة "+d.ox_sent+" إلى إشعاراته.":"");document.getElementById("achievementGrantUser").value="";await loadAchievementsAdmin();await showAchievementInfo(id);}catch(e){status.textContent="تعذر منح الإنجاز: "+e.message;}}
+
+const contestsApi="/api/admin/contests";
+let contestRows=[];
+function contestDateLabel(seconds){return new Intl.DateTimeFormat("ar-DZ",{timeZone:"Africa/Algiers",year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(Number(seconds)*1000));}
+function localContestTimestamp(value){if(!value)return NaN;return Math.floor(Date.parse(value+":00+01:00")/1000);}
+function openContestsPage(){if(!adminOwner){alert("هذا القسم متاح لمالك OXIDE HUB فقط.");return;}document.getElementById("mainMenu").classList.add("hidden");document.getElementById("contestsPage").classList.remove("hidden");loadContests();}
+function closeContestsPage(){document.getElementById("contestsPage").classList.add("hidden");document.getElementById("mainMenu").classList.remove("hidden");}
+async function contestsRequest(payload){const response=await fetch(contestsApi,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({...payload,initData:tg.initData})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"تعذر تنفيذ طلب المسابقات");return data;}
+async function createContest(){
+ const status=document.getElementById("contestCreateStatus"),button=document.getElementById("contestCreateButton");
+ const title=document.getElementById("contestTitle").value.trim(),type=document.getElementById("contestType").value;
+ const startsAt=localContestTimestamp(document.getElementById("contestStarts").value),endsAt=localContestTimestamp(document.getElementById("contestEnds").value);
+ if(!title){status.textContent="اكتب اسم المسابقة أولاً.";return;}
+ if(!Number.isFinite(startsAt)||!Number.isFinite(endsAt)||endsAt<=startsAt){status.textContent="تحقق من موعد البداية والنهاية.";return;}
+ if(!confirm("تأكيد إنشاء المسابقة؟ سيبدأ احتسابها من موعد البداية فقط."))return;
+ button.disabled=true;status.textContent="جارٍ إنشاء المسابقة...";
+ try{await contestsRequest({action:"create",title,type,startsAt,endsAt});document.getElementById("contestTitle").value="";status.textContent="تم إنشاء المسابقة وحفظها بنجاح.";await loadContests();}
+ catch(error){status.textContent="تعذر إنشاء المسابقة: "+error.message;}
+ finally{button.disabled=false;}
+}
+function renderContests(){
+ const box=document.getElementById("contestsList");box.replaceChildren();
+ if(!contestRows.length){box.textContent="لا توجد مسابقات بعد. أنشئ أول مسابقة من النموذج أعلاه.";return;}
+ for(const contest of contestRows){
+  const card=document.createElement("article");card.className="task-item";card.style.cssText="border-color:rgba(105,155,255,.35);background:rgba(7,17,37,.82)";
+  const heading=document.createElement("h4");heading.textContent="🏆 "+contest.title;card.append(heading);
+  const typeLabel=contest.type==="ads"?"إعلانات مكتملة":"دعوات ناجحة";
+  const statusLabel=contest.status==="finished"?"منتهية ومحفوظة":contest.status==="active"?"جارية":"قادمة";
+  const meta=document.createElement("div");meta.className="task-meta";meta.textContent=typeLabel+" • "+statusLabel+" • البداية: "+contestDateLabel(contest.startsAt)+" • النهاية: "+contestDateLabel(contest.endsAt);card.append(meta);
+  const winners=Array.isArray(contest.winners)?contest.winners:[];
+  if(!winners.length){const empty=document.createElement("div");empty.className="users-empty";empty.textContent=contest.status==="upcoming"?"ستظهر النتائج عند بدء المسابقة.":"لا توجد نتائج مسجلة حتى الآن.";card.append(empty);}
+  else{
+   const list=document.createElement("div");list.style.cssText="display:grid;gap:8px;margin-top:10px";
+   for(const winner of winners){
+    const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid rgba(116,151,214,.2);border-radius:11px;background:rgba(13,29,54,.8)";
+    const rank=document.createElement("strong");rank.textContent="#"+winner.rank;rank.style.color=winner.rank===1?"#ffd76a":winner.rank===2?"#dce8f4":winner.rank===3?"#d99a68":"#9bdfff";
+    const info=document.createElement("div");info.style.cssText="min-width:0;display:flex;flex-direction:column;gap:4px";
+    const name=document.createElement("b");name.textContent=winner.name||"مستخدم OXIDE";
+    const sub=document.createElement("small");sub.style.cssText="color:#9db6d3;direction:ltr;text-align:right;overflow-wrap:anywhere";sub.textContent=(winner.username?"@"+winner.username+" • ":"")+"OX: "+(winner.oxideId||"غير متوفر")+" • "+winner.score+" "+(contest.type==="ads"?"إعلان":"دعوة");
+    info.append(name,sub);
+    const copy=document.createElement("button");copy.type="button";copy.textContent="نسخ OX";copy.style.cssText="width:auto;min-width:66px;margin:0;padding:8px 7px;font-size:11px";
+    copy.addEventListener("click",()=>{const value=String(winner.oxideId||"");if(!value){alert("OX ID غير متوفر لهذا المستخدم.");return;}if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>copy.textContent="تم ✓").catch(()=>alert("تعذر النسخ"));}else{const temp=document.createElement("textarea");temp.value=value;document.body.append(temp);temp.select();document.execCommand("copy");temp.remove();copy.textContent="تم ✓";}});
+    row.append(rank,info,copy);list.append(row);
+   }
+   card.append(list);
+  }
+  const note=document.createElement("p");note.className="note";note.textContent=contest.status==="finished"?"🔒 تم حفظ أفضل 10 نهائياً. لا يتم إرسال جوائز تلقائياً.":"يتم احتساب النشاط داخل وقت المسابقة فقط، والترتيب مباشر.";card.append(note);
+  box.append(card);
+ }
+}
+async function loadContests(){const box=document.getElementById("contestsList");box.textContent="جارٍ تحميل المسابقات والنتائج...";try{const data=await contestsRequest({action:"list"});contestRows=Array.isArray(data.contests)?data.contests:[];renderContests();}catch(error){box.textContent="تعذر تحميل المسابقات: "+error.message;}}
 
 let svgFramePreviewUrl="";
 const svgFrameApi="/api/admin/frames";
