@@ -9,10 +9,12 @@ async function authorize(request,env,initData=""){
 }
 async function ensure(DB){
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_characters (id TEXT PRIMARY KEY,name TEXT NOT NULL,health INTEGER NOT NULL DEFAULT 100,defense INTEGER NOT NULL DEFAULT 100,strength INTEGER NOT NULL DEFAULT 100,image_key TEXT,image_url TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)").run();
-  const count=await DB.prepare("SELECT COUNT(*) AS total FROM oxide_warrior_characters").first();
-  if(!Number(count?.total||0)){
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_warrior_character_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
+  const seeded=await DB.prepare("SELECT value FROM oxide_warrior_character_meta WHERE key='default_seeded'").first();
+  if(!seeded){
     const now=Math.floor(Date.now()/1000);
-    await DB.prepare("INSERT INTO oxide_warrior_characters(id,name,health,defense,strength,image_key,image_url,created_at,updated_at) VALUES('default-warrior','المحارب الأساسي',100,100,100,NULL,'/character.gif',?,?)").bind(now,now).run();
+    await DB.prepare("INSERT OR IGNORE INTO oxide_warrior_characters(id,name,health,defense,strength,image_key,image_url,created_at,updated_at) VALUES('default-warrior','المحارب الأساسي',100,100,100,NULL,'/character.gif',?,?)").bind(now,now).run();
+    await DB.prepare("INSERT OR REPLACE INTO oxide_warrior_character_meta(key,value) VALUES('default_seeded','1')").run();
   }
 }
 export async function onRequestGet({request,env}){
