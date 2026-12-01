@@ -2502,6 +2502,16 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 @media(max-width:360px){.oxide-tournament-shell{padding:10px}.oxide-tournament-player.first{width:82%}.oxide-tournament-columns{font-size:8px}.oxide-tournament-action strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.oxide-tournament-action,.oxide-tournament-watch{animation:none!important}}
 </style>
+<style id="oxide-tournament-four-column-fix">
+#oxideCompetitionOverlay .oxide-tournament-columns,#oxideCompetitionOverlay .oxide-competition-row{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(64px,.9fr) minmax(42px,.55fr) 34px!important;align-items:center!important;gap:6px!important;direction:ltr!important;text-align:center!important}
+#oxideCompetitionOverlay .oxide-tournament-columns span,#oxideCompetitionOverlay .oxide-competition-row>span{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;order:initial!important}
+#oxideCompetitionOverlay .oxide-tournament-columns span:nth-child(2){display:block!important}
+#oxideCompetitionOverlay .oxide-competition-row-name{font-size:11px!important;text-align:left!important}
+#oxideCompetitionOverlay .oxide-competition-row-id{font-size:10px!important;color:#aebdf5!important;direction:ltr!important}
+#oxideCompetitionOverlay .oxide-competition-row-ads{font-size:11px!important;text-align:center!important}
+#oxideCompetitionOverlay .oxide-competition-row-rank{justify-self:center!important}
+@media(max-width:360px){#oxideCompetitionOverlay .oxide-tournament-columns,#oxideCompetitionOverlay .oxide-competition-row{grid-template-columns:minmax(0,1.25fr) minmax(58px,.85fr) minmax(34px,.5fr) 28px!important;gap:4px!important}#oxideCompetitionOverlay .oxide-competition-row-name{font-size:10px!important}#oxideCompetitionOverlay .oxide-competition-row-id{font-size:9px!important}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
