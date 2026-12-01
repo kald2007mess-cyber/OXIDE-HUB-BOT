@@ -22,7 +22,7 @@ export async function onRequestGet({ request, env }) {
       return json({ success: false, error: "ACCOUNT_NOT_ACTIVE" }, 403);
     }
 
-    const [approvedStats, channelStats, referralStats] = await Promise.all([
+    const [approvedStats, channelStats, referralStats, adsStats] = await Promise.all([
       env.DB.prepare(`
         SELECT COUNT(DISTINCT mission_id) AS total
         FROM mission_submissions
@@ -35,11 +35,17 @@ export async function onRequestGet({ request, env }) {
         SELECT COUNT(*) AS total
         FROM referrals
         WHERE referrer_id = ? AND status = 'rewarded'
+      `).bind(userUuid).first().catch(() => null),
+      env.DB.prepare(`
+        SELECT COUNT(*) AS total
+        FROM point_ledger
+        WHERE user_uuid = ? AND reason = 'adsgram_ad_reward' AND delta > 0
       `).bind(userUuid).first().catch(() => null)
     ]);
     const completedMissions = Number(approvedStats?.total || 0) +
       Number(channelStats?.total || 0);
     const successfulReferrals = Number(referralStats?.total || 0);
+    const completedAds = Number(adsStats?.total || 0);
     const grantedRows = await env.DB.prepare("SELECT achievement_id,granted_at FROM oxide_user_achievements WHERE user_uuid=?").bind(userUuid).all().catch(() => ({results:[]}));
     const grantedAchievements = Object.fromEntries((grantedRows.results||[]).map(x => [x.achievement_id, Number(x.granted_at||0)]));
     const achievementCatalogRows = await env.DB.prepare("SELECT id,name,description,image_url,metric,target,sort_order FROM oxide_achievements WHERE active=1 ORDER BY sort_order,id").all().catch(() => ({results:null}));
@@ -54,7 +60,7 @@ export async function onRequestGet({ request, env }) {
       lastName: row.last_name || "",
       photoUrl: row.photo_url || "",
       telegramUrl: row.telegram_url || (row.username ? "https://t.me/" + row.username : ""),
-      stats: { completedMissions, successfulReferrals },
+      stats: { completedMissions, successfulReferrals, completedAds },
       achievements: {
         beginner: completedMissions >= 1,
         active: completedMissions >= 3,
