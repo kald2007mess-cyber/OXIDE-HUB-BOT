@@ -31,13 +31,14 @@ export async function onRequestGet({request,env}){
     FROM totals t
    )
    SELECT r.user_uuid,r.ad_count,r.rank_no,
-    COALESCE(NULLIF(TRIM(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')),''),NULLIF(p.username,''),NULLIF(p.public_id,''),'مشارك OXIDE') AS display_name
+    COALESCE(NULLIF(TRIM(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')),''),NULLIF(p.username,''),NULLIF(p.public_id,''),'مشارك OXIDE') AS display_name,
+    p.photo_url
    FROM ranked r LEFT JOIN oxide_profiles p ON p.user_uuid=r.user_uuid
    WHERE r.rank_no<=20 OR r.user_uuid=?
    ORDER BY r.rank_no
   `).bind(week.key,userUuid).all();
   const rows=result.results||[];
-  const leaderboard=rows.filter(x=>Number(x.rank_no)<=20).map(x=>({rank:Number(x.rank_no),name:String(x.display_name||"مشارك OXIDE").slice(0,40),ads:Number(x.ad_count||0),isMe:x.user_uuid===userUuid}));
+  const leaderboard=rows.filter(x=>Number(x.rank_no)<=20).map(x=>({rank:Number(x.rank_no),name:String(x.display_name||"مشارك OXIDE").slice(0,40),ads:Number(x.ad_count||0),photoUrl:String(x.photo_url||""),isMe:x.user_uuid===userUuid}));
   const me=rows.find(x=>x.user_uuid===userUuid);
   return json({success:true,week:{key:week.key,startsAt:week.start,endsAt:week.end,remainingSeconds:Math.max(0,week.end-now)},leaderboard,myAds:Number(me?.ad_count||0),myRank:Number(me?.rank_no||0),participants:await env.DB.prepare("SELECT COUNT(DISTINCT user_uuid) AS total FROM oxide_tournament_ad_events WHERE week_key=?").bind(week.key).first().then(x=>Number(x?.total||0))});
  }catch(error){console.error("OXIDE tournament API:",error);return json({success:false,error:"TOURNAMENT_LOAD_FAILED"},500);}
