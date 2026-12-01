@@ -4,9 +4,10 @@ import {
   authorizeAdmin,
   adminAuthResponse
 } from "../_lib/admin-auth.js";
+import { queueMaintenanceBroadcast } from "./broadcast.js";
 
 const DEFAULT_MESSAGE =
-  "نعتذر عن الإزعاج، الموقع تحت الصيانة حالياً. سنعود قريباً.";
+  "نعتذر عن الإزعاج، بوت OXIDE HUB تحت الصيانة حالياً. سنعود قريباً.";
 
 async function ensureSiteSettingsTable(DB) {
   await DB.prepare(`
@@ -49,7 +50,8 @@ async function readSettings(env) {
   };
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   try {
     if (!env.DB) {
       return json({
@@ -100,6 +102,12 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    const previousSettings = await readSettings(env);
+    const shouldBroadcastMaintenance = body.maintenance && !previousSettings.maintenance;
+    if (shouldBroadcastMaintenance && typeof context.waitUntil !== "function") {
+      return json({ success: false, error: "BACKGROUND_EXECUTION_UNAVAILABLE" }, 503);
+    }
+
     const now = Math.floor(Date.now() / 1000);
 
     await env.DB.batch([
@@ -128,10 +136,27 @@ export async function onRequestPost({ request, env }) {
       )
     ]);
 
+    let broadcastQueued = false;
+    let broadcastJobId = null;
+    if (shouldBroadcastMaintenance) {
+      try {
+        const queued = await queueMaintenanceBroadcast(
+          context,
+          "🛠️ بوت OXIDE HUB تحت الصيانة مؤقتًا.\\n\\n" + message
+        );
+        broadcastQueued = true;
+        broadcastJobId = queued.jobId;
+      } catch (broadcastError) {
+        console.error("[OXIDE_MAINTENANCE_BROADCAST]", broadcastError?.message || broadcastError);
+      }
+    }
+
     return json({
       success: true,
       maintenance: body.maintenance,
-      message
+      message,
+      broadcastQueued,
+      broadcastJobId
     });
 
   } catch (error) {
