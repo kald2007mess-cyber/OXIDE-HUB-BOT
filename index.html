@@ -6781,6 +6781,24 @@ const oldOpen=window.openOxideFrameShop;if(typeof oldOpen==="function")window.op
 document.addEventListener("DOMContentLoaded",()=>{window.applyOxideFrameShopLanguage();window.applyOxideDailyStreakLanguage();});
 })();
 </script>
+
+<style id="oxide-profile-ranking-parity">
+/* OXIDE HUB: final profile/leaderboard avatar parity — match account preview proportions. */
+#accountPage .oxide-profile-avatar{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;flex:0 0 100px!important;border-radius:50%!important;overflow:visible!important}
+#accountPage .oxide-profile-avatar img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;z-index:1!important}
+#accountPage .oxide-profile-avatar:after{inset:-50%!important;width:200%!important;height:200%!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;z-index:2!important;pointer-events:none!important}
+.oxide-ranking-avatar-wrap{position:relative!important;display:block!important;width:100px!important;height:100px!important;flex:0 0 100px!important;aspect-ratio:1/1!important;overflow:visible!important;isolation:isolate!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-avatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important;clip-path:circle(50%)!important;z-index:1!important}
+.oxide-ranking-avatar-wrap .oxide-ranking-frame{position:absolute!important;inset:-50%!important;width:200%!important;height:200%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border-radius:0!important;z-index:2!important;pointer-events:none!important}
+.oxide-ranking-rest .oxide-ranking-avatar-wrap{display:block!important}
+.oxide-ranking-rest .oxide-ranking-avatar-wrap{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.oxide-ranking-rest .oxide-ranking-avatar-wrap .oxide-ranking-avatar{inset:0!important;width:100%!important;height:100%!important}
+.oxide-ranking-rest .oxide-ranking-avatar-wrap .oxide-ranking-frame{inset:-50%!important;width:200%!important;height:200%!important}
+@media(max-width:380px){
+ .oxide-top-three .oxide-podium-1 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-2 .oxide-ranking-avatar-wrap,.oxide-top-three .oxide-podium-3 .oxide-ranking-avatar-wrap{width:88px!important;height:88px!important;flex-basis:88px!important}
+}
+</style>
+
 </body>
 </html>
 
