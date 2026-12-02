@@ -7927,6 +7927,7 @@ window.oxideSetWarrior=async function(id,mode){
  const buttons=document.querySelectorAll("#oxidePublishedWarriors .oxide-published-warrior-actions button");
  const clicked=Array.from(buttons).find(b=>b.onclick&&b.closest(".oxide-published-warrior")?.dataset.characterId===id);
  try{
+  if(typeof loadUserId!=="function"||!await loadUserId())throw new Error("TELEGRAM_SESSION_REQUIRED");
   if(clicked){clicked.disabled=true;clicked.textContent="جارٍ الحفظ...";}
   const f=new FormData();f.append("action",mode);f.append("id",id);
   const r=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});
