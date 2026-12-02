@@ -12,12 +12,10 @@ async function ensure(DB){
 }
 const types={
   hammer:{label:"مطرقة",hand:"بيد واحدة"},
-  pickaxe:{label:"معول",hand:"بيد واحدة"},
-  axe:{label:"فأس",hand:"بيد واحدة"},
   pistol:{label:"مسدس",hand:"بيد واحدة"},
   smg:{label:"رشاش",hand:"بكلتا اليدين"},
   assault:{label:"سلاح هجوم",hand:"بكلتا اليدين"},
-  sniper:{label:"قنص",hand:"بيد واحدة + على الكتف"}
+  sniper:{label:"قناصة",hand:"بيد واحدة + على الكتف"}
 };
 const rarities=["common","uncommon","rare","very_rare","legendary","epic","diamond"];
 export async function onRequestGet({request,env}){
