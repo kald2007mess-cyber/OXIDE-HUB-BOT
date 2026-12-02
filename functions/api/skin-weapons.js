@@ -69,6 +69,13 @@ export async function onRequestPost({request,env}){
       await env.DB.prepare("INSERT INTO oxide_warrior_weapons(id,name,weapon_type,damage,rarity,unlock_method,points_price,ads_required,hand_rule,image_key,image_url,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(newId,name,weaponType,damage,rarity,unlockMethod,pointsPrice,adsRequired,hand,key,url,now,now).run();
       return json({success:true,id:newId});
     }
+    if(action==="count-owners"){
+      const id=String(form.get("id")||"").trim();if(!id)return json({success:false,error:"INVALID_ID"},400);
+      const exists=await env.DB.prepare("SELECT 1 FROM oxide_warrior_weapons WHERE id=?").bind(id).first();if(!exists)return json({success:false,error:"WEAPON_NOT_FOUND"},404);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_weapons(user_uuid TEXT NOT NULL,weapon_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,weapon_id))").run();
+      const count=await env.DB.prepare("SELECT COUNT(DISTINCT user_uuid) AS total FROM oxide_user_warrior_weapons WHERE weapon_id=?").bind(id).first();
+      return json({success:true,owners:Number(count?.total||0)});
+    }
     if(action==="delete"){
       const id=String(form.get("id")||"").trim();if(!id)return json({success:false,error:"INVALID_ID"},400);
       const row=await env.DB.prepare("SELECT image_key FROM oxide_warrior_weapons WHERE id=?").bind(id).first();
