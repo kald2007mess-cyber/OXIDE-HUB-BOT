@@ -7595,6 +7595,11 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 #oxideWarriorCenter.oxide-warrior-center[hidden]{display:block!important}
 @media(prefers-reduced-motion:reduce){.oxide-warrior-edge-toggle span,#oxideWarriorCenter.oxide-warrior-center{transition:none!important}}
 </style>
+<style id="oxide-warrior-home-only-toggle">
+/* The warrior edge button belongs to the home page only. */
+body:not(.oxide-warrior-home-active) .oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+</style>
 <script id="oxideWarriorHomeScript">
 (function(){
  const toggle=document.getElementById("oxideWarriorEdgeToggle");
