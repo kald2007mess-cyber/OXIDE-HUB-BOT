@@ -2734,14 +2734,14 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   position:fixed!important;inset:0!important;z-index:2147483647!important;
   display:block!important;width:100vw!important;height:100dvh!important;
   margin:0!important;padding:0!important;overflow:hidden!important;
-  border:0!important;border-radius:0!important;background:#000!important;
+  border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 12% 50%,rgba(255,20,35,.32),transparent 58%),radial-gradient(ellipse at 88% 50%,rgba(0,95,255,.34),transparent 58%),linear-gradient(90deg,#180307 0%,#050611 50%,#02091b 100%)!important;
 }
 #oxideBattleImagePage[hidden]{display:none!important}
 #oxideBattleImagePage>img{
   position:absolute!important;left:50%!important;top:50%!important;
   transform:translate(-50%,-50%)!important;
   display:block!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;object-fit:fill!important;
+  max-width:none!important;max-height:none!important;object-fit:contain!important;
   object-position:center!important;border:0!important;border-radius:0!important;
   box-shadow:none!important;
 }
