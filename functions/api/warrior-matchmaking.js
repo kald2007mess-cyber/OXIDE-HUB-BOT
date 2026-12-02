@@ -137,7 +137,8 @@ export async function onRequestPost({ request, env }) {
 
     return json({ success:false,error:'INVALID_ACTION' },400);
   } catch (error) {
-    console.error('OXIDE matchmaking failed:',error);
-    return json({ success:false,error:'MATCHMAKING_FAILED' },500);
+    const detail = String(error?.message || error || 'UNKNOWN_ERROR').slice(0, 240);
+    console.error('OXIDE matchmaking failed:', detail, error?.stack || '');
+    return json({ success:false,error:'MATCHMAKING_FAILED',diagnostic:detail },500);
   }
 }
