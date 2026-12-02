@@ -2838,6 +2838,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   </section>
   <section id="oxideBattleImagePage" class="oxide-battle-image-page" hidden aria-label="صفحة المعركة">
     <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/3f82d395d57ccf80649f13df3ec3e9b002220420/images/file_00000000fcf0824396c3564b845483ed.png" alt="">
+    <div class="oxide-battle-image-avatar"><img id="oxideBattleImageAvatar" alt="صورة حسابك"></div>
+    <div id="oxideBattleImageTimer" class="oxide-battle-image-timer">00:00</div>
+    <div class="oxide-battle-image-status">جارٍ البحث عن خصم مناسب ...</div>
   </section>
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
     <div class="oxide-battle-search-card">
@@ -7960,6 +7963,26 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    loading.hidden=true;
    const imagePage=document.getElementById("oxideBattleImagePage");
    if(imagePage)imagePage.hidden=false;
+   // Load the Telegram account photo directly into the artwork's empty left avatar circle.
+   const imageAvatar=document.getElementById("oxideBattleImageAvatar");
+   try{
+     const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
+     const profile=await response.json();
+     const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
+     const photo=profile?.photoUrl||tgUser?.photo_url||"";
+     if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
+   }catch(e){
+     const photo=window.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url||"";
+     if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
+   }
+   // Start the visible match-search clock at 00:00.
+   const imageTimer=document.getElementById("oxideBattleImageTimer");
+   if(imageTimer){
+     if(window.oxideBattleImageClock)clearInterval(window.oxideBattleImageClock);
+     const startedAt=Date.now();
+     const tick=()=>{const seconds=Math.floor((Date.now()-startedAt)/1000);imageTimer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");};
+     tick();window.oxideBattleImageClock=setInterval(tick,1000);
+   }
  }
  async function openBattleSearch(){
    battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
@@ -9371,3 +9394,33 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 }
 </style>
 
+
+
+<style id="oxide-battle-image-overlay-elements">
+#oxideBattleImagePage .oxide-battle-image-avatar{
+ position:absolute!important;z-index:5!important;left:27.5%!important;top:54.5%!important;
+ transform:translate(-50%,-50%)!important;width:22vw!important;height:22vw!important;
+ max-width:145px!important;max-height:145px!important;min-width:72px!important;min-height:72px!important;
+ overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important;
+ box-shadow:none!important;pointer-events:none!important;
+}
+#oxideBattleImagePage .oxide-battle-image-avatar img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+ border:0!important;border-radius:50%!important;visibility:hidden;
+}
+#oxideBattleImagePage .oxide-battle-image-timer{
+ position:absolute!important;z-index:5!important;left:52.3%!important;top:68.5%!important;
+ transform:translate(-50%,-50%)!important;color:#fff!important;background:transparent!important;
+ border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+ font:1000 clamp(19px,6vw,32px)/1 Arial,sans-serif!important;letter-spacing:1px!important;
+ text-shadow:0 0 8px #c04cff,0 0 15px #168dff!important;white-space:nowrap!important;
+ pointer-events:none!important;
+}
+#oxideBattleImagePage .oxide-battle-image-status{
+ position:absolute!important;z-index:5!important;left:50%!important;top:84.1%!important;
+ transform:translate(-50%,-50%)!important;width:76%!important;text-align:center!important;
+ color:#fff!important;font-size:clamp(11px,3.1vw,16px)!important;font-weight:900!important;
+ line-height:1.5!important;text-shadow:0 1px 5px #000,0 0 9px #000!important;
+ pointer-events:none!important;
+}
+</style>
