@@ -2715,13 +2715,14 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     </div>
     <div class="oxide-warrior-info">
       <span class="oxide-warrior-tag">YOUR CHARACTER</span>
-      <h2>المحارب الأساسي</h2>
-      <div class="oxide-warrior-stats oxide-warrior-icon-stats oxide-home-combat-stats" aria-label="إحصائيات المحارب والسلاح">
+      <div class="oxide-home-character-title-row">
+        <h2>المحارب الأساسي</h2>
+        <span class="home-weapon-slot" aria-label="السلاح المجهز"><img id="oxideHomeEquippedWeapon" alt="" hidden></span>
+      </div>
+      <div class="oxide-warrior-stats oxide-warrior-icon-stats" aria-label="إحصائيات المحارب">
         <span class="home-stat-defense" aria-label="الدفاع"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeShieldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be0ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M24 4 41 10v12c0 11-7 18-17 22C14 40 7 33 7 22V10z" fill="url(#homeShieldFill)" stroke="#c7f1ff" stroke-width="2" stroke-linejoin="round"/><path d="m16 24 5 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-home-stat="defense">100</b></span>
         <span class="home-stat-health" aria-label="الصحة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeHeartFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ba5"/><stop offset="1" stop-color="#e91e63"/></linearGradient></defs><path d="M24 41S5 29 5 16.5C5 5 19 2 24 13 29 2 43 5 43 16.5 43 29 24 41 24 41z" fill="url(#homeHeartFill)" stroke="#ffc0d1" stroke-width="2"/></svg><b data-home-stat="health">100</b></span>
         <span class="home-stat-power" aria-label="القوة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M8 26c-3-3-3-8 0-11l5-5c3-3 8-3 11 0l3 3 4-4c2-2 5-2 7 0s2 5 0 7l-4 4 3 3c3 3 3 8 0 11l-5 5c-3 3-8 3-11 0l-3-3-4 4c-2 2-5 2-7 0s-2-5 0-7l4-4z" fill="#f59e0b" stroke="#ffe0a3" stroke-width="1.8" stroke-linejoin="round"/><path d="m18 17 13 14" stroke="#fff2cf" stroke-width="3" stroke-linecap="round"/></svg><b data-home-stat="strength">100</b></span>
-        <span class="home-stat-damage" aria-label="الضرر"><span class="home-stat-emoji" aria-hidden="true">💥</span><b data-home-stat="damage">0</b></span>
-        <span class="home-weapon-slot" aria-label="السلاح المجهز"><img id="oxideHomeEquippedWeapon" alt="" hidden></span>
       </div>
       <div class="oxide-warrior-level">
         <div class="oxide-warrior-level-label"><b>LVL 0</b><span>المستوى</span></div>
@@ -7805,12 +7806,10 @@ window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof wi
    layer.src=w.imageUrl;layer.dataset.hand=handFor[w.weaponType]||"one";layer.classList.add("is-equipped");
   });
   const homeWeapon=document.getElementById("oxideHomeEquippedWeapon");
-  if(homeWeapon){
-   if(w&&w.imageUrl){homeWeapon.src=w.imageUrl;homeWeapon.hidden=false;}
-   else{homeWeapon.removeAttribute("src");homeWeapon.hidden=true;}
-  }
-  const homeDamage=document.querySelector('[data-home-stat="damage"]');
-  if(homeDamage)homeDamage.textContent=w?String(w.damage??w.attackDamage??0):"0";
+  const homeWeaponSlot=homeWeapon&&homeWeapon.closest(".home-weapon-slot");
+  if(homeWeaponSlot)homeWeaponSlot.hidden=!(w&&w.imageUrl);
+  if(homeWeapon&&w&&w.imageUrl){homeWeapon.src=w.imageUrl;homeWeapon.hidden=false;}
+  else if(homeWeapon){homeWeapon.removeAttribute("src");homeWeapon.hidden=true;}
   try{localStorage.setItem("oxideEquippedWeapon",w?w.id:"");}catch(e){}
  }
  function makeVital(icon,label,value){
@@ -8811,14 +8810,12 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
 body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
+
 <style id="oxide-home-combat-stats">
-.oxide-warrior-icon-stats.oxide-home-combat-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.oxide-warrior-icon-stats.oxide-home-combat-stats>span{min-width:0;min-height:46px;gap:3px;padding:5px 2px}
-.oxide-warrior-icon-stats.oxide-home-combat-stats svg{width:22px;height:22px;flex-basis:22px}
-.oxide-warrior-icon-stats.oxide-home-combat-stats b{font-size:13px;margin:0}
-.oxide-home-combat-stats .home-stat-damage{display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffb347;border:1px solid rgba(255,179,71,.34)}
-.oxide-home-combat-stats .home-stat-emoji{font-size:21px;line-height:1}
-.oxide-home-combat-stats .home-weapon-slot{display:flex;align-items:center;justify-content:center;border:1px dashed rgba(174,146,255,.45);background:rgba(95,65,160,.16)}
-.oxide-home-combat-stats .home-weapon-slot img{display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(150,110,255,.55))}
-@media(max-width:360px){.oxide-warrior-icon-stats.oxide-home-combat-stats{gap:4px}.oxide-warrior-icon-stats.oxide-home-combat-stats>span{padding:4px 1px}.oxide-home-combat-stats .home-weapon-slot img{width:29px;height:29px}}
+.oxide-home-character-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:5px 0 10px}
+.oxide-home-character-title-row h2{margin:0!important;flex:1;text-align:right}
+.oxide-home-character-title-row .home-weapon-slot{display:flex;align-items:center;justify-content:center;flex:0 0 76px;width:76px;height:66px;border:1px dashed rgba(174,146,255,.55);border-radius:13px;background:linear-gradient(145deg,rgba(95,65,160,.25),rgba(5,12,31,.55));box-shadow:inset 0 0 14px rgba(150,110,255,.12)}
+.oxide-home-character-title-row .home-weapon-slot[hidden]{display:none!important}
+.oxide-home-character-title-row .home-weapon-slot img{display:block;width:62px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(150,110,255,.6))}
+@media(max-width:360px){.oxide-home-character-title-row{gap:8px}.oxide-home-character-title-row .home-weapon-slot{flex-basis:66px;width:66px;height:60px}.oxide-home-character-title-row .home-weapon-slot img{width:54px;height:50px}}
 </style>
