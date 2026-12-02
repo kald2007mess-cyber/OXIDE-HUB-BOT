@@ -7796,40 +7796,60 @@ window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof wi
  const typeNames={hammer:"مطرقة",pistol:"مسدس",smg:"رشاش",assault:"سلاح هجوم",sniper:"قناصة"};
  const handFor={hammer:"one",pistol:"one",smg:"two",assault:"two",sniper:"shoulder"};
  const handNames={one:"بيد واحدة",two:"بكلتا اليدين",shoulder:"على الكتف"};
- function addLayer(host,extraClass){
-  if(!host)return null;
-  let layer=host.querySelector(".oxide-equipped-weapon");
-  if(!layer){layer=document.createElement("img");layer.className="oxide-equipped-weapon "+(extraClass||"");layer.alt="السلاح المجهّز";host.appendChild(layer);}
-  return layer;
- }
+ const rarity={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],very_rare:["🟣 نادر","rgba(180,90,255,.13)","rgba(195,125,255,.5)","rgba(180,90,255,.14)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
  function applyWeapon(w){
-  const targets=[document.querySelector(".oxide-warrior-character"),document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side")];
-  targets.forEach(host=>{
-   const layer=addLayer(host);
-   if(!layer)return;
+  [document.querySelector(".oxide-warrior-character"),document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side")].forEach(host=>{
+   if(!host)return;let layer=host.querySelector(".oxide-equipped-weapon");
+   if(!layer){layer=document.createElement("img");layer.className="oxide-equipped-weapon";layer.alt="السلاح المجهّز";host.appendChild(layer);}
    if(!w){layer.removeAttribute("src");layer.classList.remove("is-equipped");return;}
    layer.src=w.imageUrl;layer.dataset.hand=handFor[w.weaponType]||"one";layer.classList.add("is-equipped");
   });
   try{localStorage.setItem("oxideEquippedWeapon",w?w.id:"");}catch(e){}
  }
- try{
-  const r=await fetch("/api/warrior-weapons",{cache:"no-store"}),d=await r.json();
-  if(!r.ok||!d.success||!Array.isArray(d.weapons))throw new Error("تعذر تحميل الأسلحة");
-  const weapons=d.weapons;
-  if(!weapons.length){status.textContent="لا توجد أسلحة منشورة بعد.";return;}
-  status.textContent="اختر السلاح الذي تريد أن يحمله محاربك.";
-  let selectedId="";try{selectedId=localStorage.getItem("oxideEquippedWeapon")||"";}catch(e){}
-  const selected=weapons.find(w=>w.id===selectedId)||null;applyWeapon(selected);
-  weapons.forEach(w=>{
-   const hand=handFor[w.weaponType]||"one",card=document.createElement("article");card.className="oxide-weapon-card"+(w.id===selectedId?" is-selected":"");
-   const img=document.createElement("img");img.src=w.imageUrl;img.alt=w.name;img.loading="lazy";
-   const name=document.createElement("b");name.textContent=w.name;
-   const meta=document.createElement("small");meta.textContent=(typeNames[w.weaponType]||"سلاح")+" • "+handNames[hand]+" • 💥 "+Number(w.damage||0);
-   const btn=document.createElement("button");btn.type="button";btn.textContent=w.id===selectedId?"مجهّز حالياً":"تجهيز السلاح";
-   btn.addEventListener("click",()=>{selectedId=w.id;applyWeapon(w);list.querySelectorAll(".oxide-weapon-card").forEach(x=>x.classList.remove("is-selected"));list.querySelectorAll("button").forEach(x=>x.textContent="تجهيز السلاح");card.classList.add("is-selected");btn.textContent="مجهّز حالياً";});
-   card.append(img,name,meta,btn);list.appendChild(card);
-  });
- }catch(e){status.textContent=e.message||"تعذر تحميل الأسلحة.";}
+ function makeVital(icon,label,value){
+  const row=document.createElement("div");row.className="oxide-warrior-vital-line";
+  const symbol=document.createElement("span");symbol.className="oxide-vital-svg";symbol.textContent=icon;
+  const val=document.createElement("b");val.textContent=String(value);
+  const caption=document.createElement("small");caption.textContent=label;
+  row.append(symbol,val,caption);return row;
+ }
+ async function loadWeapons(){
+  status.textContent="جارٍ تحديث ترسانة المحارب...";
+  try{
+   const r=await fetch("/api/warrior-weapons?refresh="+Date.now(),{cache:"no-store",credentials:"same-origin"});
+   const d=await r.json();
+   if(!r.ok||!d.success||!Array.isArray(d.weapons))throw new Error(d.error||"تعذر تحميل الأسلحة المنشورة");
+   const weapons=d.weapons;list.replaceChildren();
+   if(!weapons.length){status.textContent="لا توجد أسلحة منشورة حالياً. عند نشر سلاح من لوحة SKIN سيظهر هنا.";applyWeapon(null);return;}
+   status.textContent="الأسلحة المنشورة: "+weapons.length+" • اختر سلاحاً لتجهيزه.";
+   let selectedId="";try{selectedId=localStorage.getItem("oxideEquippedWeapon")||"";}catch(e){}
+   const selected=weapons.find(w=>w.id===selectedId)||null;applyWeapon(selected);
+   weapons.forEach(w=>{
+    const st=rarity[w.rarity]||rarity.common;
+    const card=document.createElement("article");card.className="oxide-published-warrior";card.dataset.weaponId=w.id;
+    card.style.setProperty("--oxide-rarity-bg",st[1]);card.style.setProperty("--oxide-rarity-border",st[2]);card.style.setProperty("--oxide-rarity-glow",st[3]);
+    const layout=document.createElement("div");layout.className="oxide-warrior-character-layout";
+    const visual=document.createElement("div");visual.className="oxide-warrior-character-side";
+    const img=document.createElement("img");img.src=w.imageUrl;img.alt=w.name||"سلاح المحارب";img.loading="lazy";
+    const name=document.createElement("h3");name.textContent=w.name||"سلاح جديد";
+    const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];
+    visual.append(img,name,tag);
+    const vitals=document.createElement("div");vitals.className="oxide-warrior-vitals-side";
+    vitals.append(makeVital("💥","الضرر",Number(w.damage||0)),makeVital("🖐️","طريقة الحمل",handNames[handFor[w.weaponType]]||w.handRule||"بيد واحدة"),makeVital("⚔️","النوع",typeNames[w.weaponType]||w.weaponType));
+    const actions=document.createElement("div");actions.className="oxide-published-warrior-actions";
+    const btn=document.createElement("button");btn.type="button";btn.className=w.id===selectedId?"oxide-warrior-unequip":"oxide-warrior-equip";btn.textContent=w.id===selectedId?"إلغاء التجهيز":"تجهيز السلاح";
+    btn.addEventListener("click",()=>{
+     if(w.id===selectedId){selectedId="";applyWeapon(null);btn.textContent="تجهيز السلاح";btn.className="oxide-warrior-equip";card.classList.remove("is-equipped");}
+     else{selectedId=w.id;applyWeapon(w);list.querySelectorAll(".oxide-published-warrior").forEach(x=>{x.classList.remove("is-equipped");const b=x.querySelector("button");if(b){b.textContent="تجهيز السلاح";b.className="oxide-warrior-equip";}});btn.textContent="إلغاء التجهيز";btn.className="oxide-warrior-unequip";card.classList.add("is-equipped");}
+    });
+    actions.append(btn);vitals.append(actions);layout.append(visual,vitals);card.append(layout);list.append(card);
+    if(w.id===selectedId)card.classList.add("is-equipped");
+   });
+  }catch(e){list.replaceChildren();status.textContent=(e.message||"تعذر تحميل الأسلحة.")+" — أعد فتح تبويب الأسلحة للمحاولة مجدداً.";}
+ }
+ const tab=document.querySelector('[data-warrior-tab="weapons"]');
+ if(tab)tab.addEventListener("click",()=>loadWeapons());
+ await loadWeapons();
 })();
 </script>
 
