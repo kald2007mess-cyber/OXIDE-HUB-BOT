@@ -7856,6 +7856,10 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  const battleSearchTimer=document.getElementById("oxideBattleSearchTimer");
  const battleSearchProgress=document.getElementById("oxideBattleSearchProgress");
  const battleSearchCancel=document.getElementById("oxideBattleSearchCancel");
+ // Keep both battle dialogs outside the Home page container so they remain visible
+ // even if page navigation changes the Home section's display state.
+ if(battleSearchOverlay)document.body.appendChild(battleSearchOverlay);
+ if(requirements)document.body.appendChild(requirements);
  let battleSearchActive=false;
  let battleSearchStartedAt=0;
  let battleSearchTimerId=null;
@@ -7911,7 +7915,12 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  battleSearchCancel.addEventListener("click",cancelBattleSearch);
 
  function setBattleCondition(node,complete){if(node)node.classList.toggle("is-complete",!!complete);}
- if(requirementsOk)requirementsOk.addEventListener("click",function(){closeBattleRequirements();openBattleSearch();});
+ if(requirementsOk)requirementsOk.addEventListener("click",function(event){
+   event.preventDefault();
+   event.stopPropagation();
+   closeBattleRequirements();
+   openBattleSearch();
+ });
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battleTopButton&&requirements)battleTopButton.addEventListener("click",async function(){
    try{
