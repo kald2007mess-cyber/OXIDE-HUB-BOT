@@ -74,7 +74,7 @@ export async function onRequestPost({request,env}){
     if(action==="buy"){
       const userId=await getVisitor(request,env);if(!userId)return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
       const id=String(form.get("id")||"");const character=await env.DB.prepare("SELECT id,points_price,unlock_method FROM oxide_warrior_characters WHERE id=? AND id<>'default-warrior'").bind(id).first();
-      if(!character||character.unlock_method!=="points")return json({success:false,error:"CHARACTER_NOT_FOR_SALE"},404);
+      if(!character)return json({success:false,error:"CHARACTER_NOT_FOUND"},404);
       const owned=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_characters WHERE user_uuid=? AND character_id=?").bind(userId,id).first();if(owned)return json({success:true,alreadyOwned:true});
       const now=Math.floor(Date.now()/1000),cost=Math.max(0,Number(character.points_price||0)),ref=crypto.randomUUID();
       const results=await env.DB.batch([
