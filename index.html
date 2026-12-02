@@ -2773,12 +2773,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
         <div id="oxidePublishedWarriors" class="oxide-published-warriors" aria-label="الشخصيات المنشورة"></div>
       </section>
 
-      <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden>
-        <div class="oxide-warrior-panel-symbol">⚔️</div><span class="oxide-warrior-panel-kicker">WEAPON INVENTORY</span>
-        <h3>الأسلحة</h3><p>استعرض أسلحة المحارب ومعداته القتالية</p>
-        <div class="oxide-warrior-item-card"><span>🗡️</span><div><b>السلاح الأساسي</b><small>لا يوجد سلاح مجهّز حالياً</small></div><em class="is-locked">قريباً</em></div>
-        <p class="oxide-warrior-panel-note">نظام الأسلحة والمخزون قيد التجهيز</p>
-      </section>
+      <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden></section>
 
       <section class="oxide-warrior-panel" data-warrior-panel="upgrade" hidden>
         <div class="oxide-warrior-panel-symbol">✨</div><span class="oxide-warrior-panel-kicker">CHARACTER UPGRADE</span>
@@ -8616,8 +8611,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
 .oxide-warrior-upgrade-row{display:flex;justify-content:space-between;margin:10px 0;padding:15px;color:#dce5ff;font-size:13px}
 .oxide-warrior-upgrade-row b{color:#bba3ff}
 .oxide-warrior-bottom-tabs{
- position:fixed!important;z-index:2147483002!important;bottom:0!important;left:0!important;right:0!important;
- width:100%!important;margin:0!important;
+ position:sticky!important;z-index:2147483002!important;bottom:0!important;left:0!important;right:0!important;
+ width:calc(100% + 30px)!important;margin:18px -15px -30px!important;
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
  padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important;
  border-top:1px solid rgba(164,145,255,.25)!important;
