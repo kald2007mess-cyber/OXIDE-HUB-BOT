@@ -8646,3 +8646,33 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
 }
 @media(prefers-reduced-motion:reduce){#oxideWarriorCenter.oxide-warrior-center{transition:none!important}}
 </style>
+
+
+<style id="oxide-warrior-uniform-home-cards">
+/* Keep every warrior card and character preview visually consistent. */
+.oxide-warrior-card{
+  min-height:560px!important;
+  height:auto!important;
+}
+.oxide-warrior-card .oxide-warrior-character{
+  height:340px!important;
+  min-height:340px!important;
+  flex:0 0 340px!important;
+  overflow:hidden!important;
+}
+.oxide-warrior-card .oxide-warrior-character>img{
+  width:auto!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:340px!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+}
+@media(max-width:360px){
+  .oxide-warrior-card{min-height:520px!important}
+  .oxide-warrior-card .oxide-warrior-character{
+    height:310px!important;min-height:310px!important;flex-basis:310px!important;
+  }
+  .oxide-warrior-card .oxide-warrior-character>img{max-height:310px!important}
+}
+</style>
