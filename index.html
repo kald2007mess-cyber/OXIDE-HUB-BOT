@@ -7931,10 +7931,28 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  async function loadBattleAccountAvatar(){
    const avatar=document.getElementById("oxideBattleMyAvatar");
    if(!avatar)return;
+   let photo="";
+   const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
+   if(tgUser&&tgUser.photo_url)photo=tgUser.photo_url;
    try{
      const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
-     const profile=await response.json();
-     const tgUser=window.Telegram?.WebAasync function startBattleLoading(){
+     if(response.ok){
+       const profile=await response.json();
+       const user=profile.user||profile.profile||profile;
+       photo=photo||user.photo_url||user.avatar_url||user.image_url||"";
+     }
+   }catch(error){console.warn("Battle avatar load failed",error);}
+   if(photo){avatar.src=photo;avatar.style.visibility="visible";}
+   // Start the visible match-search clock at 00:00.
+   const imageTimer=document.getElementById("oxideBattleImageTimer");
+   if(imageTimer){
+     if(window.oxideBattleImageClock)clearInterval(window.oxideBattleImageClock);
+     const startedAt=Date.now();
+     const tick=()=>{const seconds=Math.floor((Date.now()-startedAt)/1000);imageTimer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");};
+     tick();window.oxideBattleImageClock=setInterval(tick,1000);
+   }
+ }
+ async function startBattleLoading(){
    const loading=document.getElementById("oxideBattleLoading");
    const bar=document.getElementById("oxideBattleLoadingBar");
    const percent=document.getElementById("oxideBattleLoadingPercent");
@@ -7944,17 +7962,6 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    loading.hidden=true;
    const imagePage=document.getElementById("oxideBattleImagePage");if(imagePage)imagePage.hidden=true;
    await openBattleSearch();
- }
- if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
-   }
-   // Start the visible match-search clock at 00:00.
-   const imageTimer=document.getElementById("oxideBattleImageTimer");
-   if(imageTimer){
-     if(window.oxideBattleImageClock)clearInterval(window.oxideBattleImageClock);
-     const startedAt=Date.now();
-     const tick=()=>{const seconds=Math.floor((Date.now()-startedAt)/1000);imageTimer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");};
-     tick();window.oxideBattleImageClock=setInterval(tick,1000);
-   }
  }
  async function openBattleSearch(){
    battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
