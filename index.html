@@ -2635,18 +2635,18 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 /* Free CSS breathing loop for the warrior artwork in Home and Warrior Center. */
 @keyframes oxideWarriorBreathing{
   0%,100%{transform:translate3d(0,0,0) scaleY(1)}
-  50%{transform:translate3d(0,-2px,0) scaleY(1.018)}
+  50%{transform:translate3d(0,-4px,0) scaleY(1.035)}
 }
 .oxide-warrior-character>img,
 #oxideWarriorCenter .oxide-warrior-character-side>img{
   transform-origin:50% 82%;
-  animation:oxideWarriorBreathing 4.2s ease-in-out infinite;
+  animation:oxideWarriorBreathing 6.2s ease-in-out infinite;
   will-change:transform;
 }
-/* Published character artwork also gets a calm breathing motion. */
+/* Published characters use the same slower, clearer breathing motion as the main warrior. */
 #oxidePublishedWarriors .oxide-warrior-character-side>img{
   transform-origin:50% 80%;
-  animation:oxideWarriorBreathing 4.2s ease-in-out infinite;
+  animation:oxideWarriorBreathing 6.2s ease-in-out infinite;
   will-change:transform;
 }
 @media(prefers-reduced-motion:reduce){
