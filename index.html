@@ -2775,7 +2775,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
 
   <button class="oxide-warrior-edge-toggle" id="oxideWarriorEdgeToggle" type="button" aria-label="فتح مركز المحارب" aria-expanded="false" aria-controls="oxideWarriorCenter">
-    <span aria-hidden="true">➜</span>
+    <span aria-hidden="true"><svg class="oxide-warrior-backpack-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5.5V4.8A2.8 2.8 0 0 1 10.8 2h2.4A2.8 2.8 0 0 1 16 4.8v.7"/><rect x="4" y="5.5" width="16" height="16" rx="3"/><path d="M4 11h16M9 11v2.2a3 3 0 0 0 6 0V11M8 8.5h.01M16 8.5h.01"/></svg></span>
   </button>
 
   <section class="oxide-warrior-center" id="oxideWarriorCenter" hidden aria-label="مركز المحارب">
@@ -7652,8 +7652,6 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    selectWarriorTab("character");
    toggle.setAttribute("aria-expanded","true");
    toggle.setAttribute("aria-label","إغلاق مركز المحارب");
-   const arrow=toggle.querySelector("span");
-   if(arrow)arrow.textContent="⬅️";
    center.hidden=false;
    if(bottomTabs)bottomTabs.hidden=false;
    requestAnimationFrame(()=>center.classList.add("is-drawer-open"));
@@ -7662,8 +7660,6 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  function closeCenter(){
    toggle.setAttribute("aria-expanded","false");
    toggle.setAttribute("aria-label","فتح مركز المحارب");
-   const arrow=toggle.querySelector("span");
-   if(arrow)arrow.textContent="➡️";
    center.classList.remove("is-drawer-open");
    if(bottomTabs)bottomTabs.hidden=true;
    document.body.classList.remove("oxide-warrior-lock");
@@ -8814,4 +8810,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"] 
 <style id="oxide-warrior-hide-open-arrow-fix">
 /* The open state must override the home-only display:flex rule. */
 body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+
+<style id="oxide-warrior-backpack-svg-icon">
+#oxideWarriorEdgeToggle .oxide-warrior-backpack-icon{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
