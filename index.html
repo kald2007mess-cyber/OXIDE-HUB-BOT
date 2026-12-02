@@ -7579,7 +7579,7 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 }
 .oxide-warrior-edge-toggle:active{filter:brightness(1.25)!important}
 .oxide-warrior-edge-toggle span{display:block;line-height:1;transition:transform .25s ease}
-.oxide-warrior-edge-toggle[aria-expanded="true"] span{transform:rotate(180deg)}
+.oxide-warrior-edge-toggle[aria-expanded="true"] span{transform:none}
 #oxideWarriorCenter.oxide-warrior-center{
  position:fixed!important;z-index:100040!important;left:0!important;top:0!important;bottom:0!important;
  width:min(88vw,390px)!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;
@@ -7637,6 +7637,8 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
    selectWarriorTab("character");
    toggle.setAttribute("aria-expanded","true");
    toggle.setAttribute("aria-label","إغلاق مركز المحارب");
+   const arrow=toggle.querySelector("span");
+   if(arrow)arrow.textContent="⬅️";
    center.hidden=false;
    requestAnimationFrame(()=>center.classList.add("is-drawer-open"));
    document.body.classList.add("oxide-warrior-lock");
@@ -7644,6 +7646,8 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  function closeCenter(){
    toggle.setAttribute("aria-expanded","false");
    toggle.setAttribute("aria-label","فتح مركز المحارب");
+   const arrow=toggle.querySelector("span");
+   if(arrow)arrow.textContent="➡️";
    center.classList.remove("is-drawer-open");
    document.body.classList.remove("oxide-warrior-lock");
  }
