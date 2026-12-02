@@ -2697,14 +2697,16 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 
 <style id="oxide-published-weapons-styles">
-.oxide-published-weapons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px;width:100%;}
-.oxide-published-weapon-card{min-width:0;display:flex;align-items:center;gap:9px;padding:10px;border:1px solid rgba(170,183,225,.2);border-radius:13px;background:linear-gradient(145deg,rgba(18,28,55,.92),rgba(5,12,30,.88));}
-.oxide-published-weapon-image{width:64px;height:64px;flex:0 0 64px;object-fit:contain;border-radius:9px;background:rgba(255,255,255,.05);}
-.oxide-published-weapon-details{min-width:0;display:flex;flex-direction:column;gap:5px;color:#fff;}
-.oxide-published-weapon-name{font-size:12px;overflow-wrap:anywhere;}
-.oxide-published-weapon-stats,.oxide-published-weapon-rarity{font-size:10px;color:#c7d4ee;}
+.oxide-published-weapons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 22px;width:100%;align-items:stretch}
+.oxide-published-weapon-card{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:10px 9px 13px;border:1px solid var(--oxide-rarity-border,rgba(145,160,220,.22));border-radius:16px;background:linear-gradient(145deg,var(--oxide-rarity-bg,rgba(12,25,48,.35)),rgba(5,13,34,.88));box-shadow:0 0 16px var(--oxide-rarity-glow,rgba(0,145,255,.08));overflow:hidden}
+.oxide-published-weapon-card:before{content:"";position:absolute;inset:0 0 auto;height:105px;background:radial-gradient(ellipse at 50% 0,rgba(113,91,255,.2),transparent 72%);pointer-events:none}
+.oxide-published-weapon-image{position:relative;z-index:1;display:block;width:100%;height:155px;object-fit:contain;object-position:center;border:1px solid var(--oxide-rarity-border,rgba(145,160,220,.22));border-radius:13px;background:rgba(5,13,34,.35);filter:drop-shadow(0 8px 16px rgba(120,100,255,.2))}
+.oxide-published-weapon-details{position:relative;z-index:1;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 7px;border:1px solid var(--oxide-rarity-border,rgba(145,160,220,.22));border-radius:13px;background:rgba(5,13,34,.3);color:#fff;text-align:center}
+.oxide-published-weapon-name{font-size:14px;font-weight:900;overflow-wrap:anywhere;color:#fff}
+.oxide-published-weapon-stats{font-size:12px;font-weight:800;color:#fff}
+.oxide-published-weapon-rarity{display:inline-flex;align-items:center;justify-content:center;margin-top:1px;padding:4px 10px;border:1px solid var(--oxide-rarity-border,rgba(145,160,220,.35));border-radius:20px;background:rgba(5,13,34,.42);font-size:10px;font-weight:900;color:#fff}
 .oxide-weapons-empty,.oxide-weapons-loading{grid-column:1/-1;margin:8px 0;padding:14px;text-align:center;color:#c5d2e9;font-size:12px;border:1px dashed rgba(170,183,225,.25);border-radius:12px;}
-@media(max-width:360px){.oxide-published-weapons{gap:7px}.oxide-published-weapon-card{padding:7px;gap:6px}.oxide-published-weapon-image{width:52px;height:52px;flex-basis:52px}}
+@media(max-width:360px){.oxide-published-weapons{gap:7px}.oxide-published-weapon-card{padding:8px 7px 10px;gap:7px}.oxide-published-weapon-image{height:125px}.oxide-published-weapon-details{padding:8px 5px}.oxide-published-weapon-name{font-size:12px}}
 </style>
 </head>
 <body>
@@ -7648,11 +7650,14 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    }
    items.forEach(item=>{
      const card=document.createElement("article");card.className="oxide-published-weapon-card";
+     const rarityStyles={common:["rgba(12,25,48,.35)","rgba(145,160,220,.3)","rgba(0,145,255,.08)"],uncommon:["rgba(15,65,45,.32)","rgba(80,210,145,.55)","rgba(40,210,130,.13)"],rare:["rgba(15,45,90,.38)","rgba(75,155,255,.6)","rgba(55,130,255,.16)"],very_rare:["rgba(35,25,95,.4)","rgba(135,105,255,.65)","rgba(115,80,255,.18)"],epic:["rgba(75,20,95,.4)","rgba(210,95,255,.65)","rgba(190,65,255,.18)"],legendary:["rgba(100,55,10,.4)","rgba(255,180,65,.7)","rgba(255,155,35,.2)"],diamond:["rgba(5,75,85,.4)","rgba(90,235,245,.7)","rgba(65,220,245,.2)"]};
+     const rarityKey=String(item.rarity||"common"),tone=rarityStyles[rarityKey]||rarityStyles.common;
+     card.style.setProperty("--oxide-rarity-bg",tone[0]);card.style.setProperty("--oxide-rarity-border",tone[1]);card.style.setProperty("--oxide-rarity-glow",tone[2]);
      const image=document.createElement("img");image.className="oxide-published-weapon-image";image.src=item.imageUrl||"";image.alt=String(item.name||"سلاح");image.loading="lazy";image.onerror=()=>{image.style.visibility="hidden"};
      const details=document.createElement("div");details.className="oxide-published-weapon-details";
      const name=document.createElement("b");name.className="oxide-published-weapon-name";name.textContent=String(item.name||"سلاح");
      const stats=document.createElement("span");stats.className="oxide-published-weapon-stats";stats.textContent="💥 "+Number(item.damage||0)+" ضرر";
-     const rarity=document.createElement("small");rarity.className="oxide-published-weapon-rarity";rarity.textContent=({common:"عادي",uncommon:"غير شائع",rare:"نادر",very_rare:"نادر جداً",epic:"ملحمي",legendary:"أسطوري",diamond:"ماسي"})[item.rarity]||"سلاح";
+     const rarity=document.createElement("small");rarity.className="oxide-published-weapon-rarity";rarity.textContent=({common:"عادي",uncommon:"غير شائع",rare:"نادر",very_rare:"نادر جداً",epic:"ملحمي",legendary:"أسطوري",diamond:"ماسي"})[rarityKey]||"سلاح";
      details.append(name,stats,rarity);card.append(image,details);publishedWeaponsHost.appendChild(card);
    });
  }
