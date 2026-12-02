@@ -8572,6 +8572,8 @@ html,body{overflow-x:hidden!important}
 /* Keep the Warrior Center edge toggle exclusively on the Home tab. */
 .oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+/* Always hide the opener while the Warrior Center is open. */
+.oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
 <style id="oxide-warrior-fullscreen-tabs">
