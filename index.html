@@ -7869,9 +7869,6 @@ if(host){host.replaceChildren();extras.forEach(c=>{
  if(owned.has(c.id)){
   if(equippedId===c.id){button.textContent="إلغاء التجهيز";button.className="oxide-warrior-unequip";button.onclick=()=>window.oxideSetWarrior(c.id,"unequip");}
   else{button.textContent="تجهيز";button.className="oxide-warrior-equip";button.onclick=()=>window.oxideSetWarrior(c.id,"equip");}
- }else if(c.unlockMethod==="ads"){
-  const done=Number(adProgress[c.id]||0),need=Math.max(1,Number(c.adsRequired||1));
-  button.textContent="🔵 مشاهدة الإعلانات "+done+"/"+need;button.className="oxide-warrior-locked";button.onclick=()=>window.oxideUnlockWarriorAd(c.id);
  }else{
   button.textContent="💜 "+Number(c.pointsPrice||0).toLocaleString()+" OXIDE COINS";button.className="oxide-warrior-locked";button.onclick=()=>window.oxideBuyWarrior(c.id,c.name);
  }
