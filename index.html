@@ -9207,6 +9207,61 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 #oxideBattleSearchCancel{width:100%;min-height:45px;border:1px solid rgba(255,119,137,.55);border-radius:13px;background:linear-gradient(135deg,#7c2e4a,#4b2038);color:#fff;font-weight:900}
 @media(max-width:360px){.oxide-battle-search-card{padding:15px 12px}.oxide-battle-search-art img{max-height:32vh}}
 </style>
+/* Battle artwork is the full-screen page background, not a framed image/card. */
+.oxide-battle-search-overlay{
+  padding:0!important;
+  background:transparent!important;
+  backdrop-filter:none!important;
+}
+.oxide-battle-search-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:12px!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  padding:24px 18px max(24px,env(safe-area-inset-bottom))!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.oxide-battle-search-art{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#020611 url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png") center center/cover no-repeat!important;
+  box-shadow:none!important;
+}
+.oxide-battle-search-art>img{display:none!important}
+.oxide-battle-player-avatar{z-index:2!important}
+.oxide-battle-center-timer{
+  z-index:2!important;
+  border:0!important;
+  border-radius:0!important;
+  padding:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.oxide-battle-search-close,
+#oxideBattleSearchClose{position:absolute!important;top:max(16px,env(safe-area-inset-top))!important;right:16px!important;z-index:5!important}
+.oxide-battle-search-card h2,
+.oxide-battle-search-status,
+#oxideBattleSearchCancel{position:relative!important;z-index:3!important}
+.oxide-battle-search-card h2,
+.oxide-battle-search-status{text-shadow:0 2px 9px #000,0 0 16px #000}
+#oxideBattleSearchCancel{width:min(100%,360px)!important}
+
 
 <style id="oxide-battle-loading-and-arena-style">
 .oxide-battle-loading{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#172c58 0%,#080f25 48%,#020611 100%);color:#fff}
