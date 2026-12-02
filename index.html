@@ -7580,6 +7580,7 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
    selectWarriorTab("character");
    toggle.setAttribute("aria-expanded","true");
    toggle.setAttribute("aria-label","إغلاق مركز المحارب");
+   toggle.hidden=true;
    center.hidden=false;
    if(bottomTabs)bottomTabs.hidden=false;
    requestAnimationFrame(()=>center.classList.add("is-drawer-open"));
@@ -7588,6 +7589,7 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  function closeCenter(){
    toggle.setAttribute("aria-expanded","false");
    toggle.setAttribute("aria-label","فتح مركز المحارب");
+   toggle.hidden=false;
    center.classList.remove("is-drawer-open");
    if(bottomTabs)bottomTabs.hidden=true;
    document.body.classList.remove("oxide-warrior-lock");
