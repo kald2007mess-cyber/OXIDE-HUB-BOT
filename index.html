@@ -7933,6 +7933,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      else{avatar.removeAttribute("src");avatar.style.visibility="hidden";}
    }
  }
+ const battleImagePage=document.getElementById("oxideBattleImagePage");
+ if(battleImagePage)document.body.appendChild(battleImagePage);
  async function startBattleLoading(){
    const loading=document.getElementById("oxideBattleLoading");
    const bar=document.getElementById("oxideBattleLoadingBar");
