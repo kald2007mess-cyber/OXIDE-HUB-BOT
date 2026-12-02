@@ -7650,7 +7650,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    }
    items.forEach(item=>{
      const card=document.createElement("article");card.className="oxide-published-warrior oxide-published-weapon-card";
-     const rarityStyles={common:["rgba(12,25,48,.35)","rgba(145,160,220,.3)","rgba(0,145,255,.08)"],uncommon:["rgba(15,65,45,.32)","rgba(80,210,145,.55)","rgba(40,210,130,.13)"],rare:["rgba(15,45,90,.38)","rgba(75,155,255,.6)","rgba(55,130,255,.16)"],very_rare:["rgba(35,25,95,.4)","rgba(135,105,255,.65)","rgba(115,80,255,.18)"],epic:["rgba(75,20,95,.4)","rgba(210,95,255,.65)","rgba(190,65,255,.18)"],legendary:["rgba(100,55,10,.4)","rgba(255,180,65,.7)","rgba(255,155,35,.2)"],diamond:["rgba(5,75,85,.4)","rgba(90,235,245,.7)","rgba(65,220,245,.2)"]};
+     const rarityStyles={common:["rgba(12,25,48,.35)","rgba(145,160,220,.3)","rgba(0,145,255,.08)"],uncommon:["rgba(15,65,45,.32)","rgba(80,210,145,.55)","rgba(40,210,130,.13)"],rare:["rgba(15,45,90,.38)","rgba(75,155,255,.6)","rgba(55,130,255,.16)"],very_rare:["rgba(35,25,95,.4)","rgba(135,105,255,.65)","rgba(115,80,255,.18)"],epic:["rgba(75,20,95,.4)","rgba(210,95,255,.65)","rgba(190,65,255,.18)"],legendary:["rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],diamond:["rgba(5,75,85,.4)","rgba(90,235,245,.7)","rgba(65,220,245,.2)"]};
      const rarityKey=String(item.rarity||"common"),tone=rarityStyles[rarityKey]||rarityStyles.common;
      card.style.setProperty("--oxide-rarity-bg",tone[0]);card.style.setProperty("--oxide-rarity-border",tone[1]);card.style.setProperty("--oxide-rarity-glow",tone[2]);
      const layout=document.createElement("div");layout.className="oxide-warrior-character-layout";
