@@ -29,8 +29,19 @@ button{border:0;border-radius:10px;padding:11px 13px;font-weight:bold;font-famil
 <button class="tile" id="openCharacters"><span class="icon">🧍</span><strong>الشخصية</strong><small>إضافة وتعديل الشخصيات وخصائصها</small></button>
 <div class="tile"><span class="icon">🛡️</span><strong>الملابس</strong><small>إدارة أزياء ودروع المحارب</small></div>
 <button class="tile" id="openWeapons"><span class="icon">⚔️</span><strong>الأسلحة</strong><small>إضافة ونشر وتعديل أسلحة المحارب</small></button>
+<button class="tile" id="openBattleSettings"><span class="icon">⚔️</span><strong>شروط فتح المعركة</strong><small>تشغيل أو إيقاف ظهور الشروط</small></button>
 <button class="tile" id="resetAcquisitions" style="border-color:#a94b62;background:linear-gradient(145deg,#4a1e35ee,#241326ee)"><span class="icon">🗑️</span><strong>تصفير المشتريات</strong><small>مسح الشخصيات والأسلحة المكتسبة لكل المستخدمين</small></button>
 </div>
+<section id="battleSettingsPanel" style="display:none;margin-top:16px;padding:16px;border:1px solid #52618c;border-radius:18px;background:#101a32">
+<div class="panelHead"><h2>⚔️ شروط فتح المعركة</h2><button class="muted small" id="battleSettingsBack" type="button">رجوع</button></div>
+<div style="padding:14px;border:1px solid #35476d;border-radius:13px;background:#091225">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><b style="display:block;color:#fff;font-size:14px">إظهار شروط فتح المعركة</b><small style="display:block;color:#aab8d6;margin-top:6px;line-height:1.7">ON: تظهر شروط المستوى وعدد المستخدمين. OFF: يتم تجاوز نافذة الشروط.</small></div>
+<button type="button" id="battleRequirementsToggle" class="primary" style="min-width:92px">جارٍ التحميل…</button>
+</div>
+<div id="battleSettingsStatus" class="sub" style="margin-top:12px;text-align:center">جارٍ تحميل الإعداد…</div>
+</div>
+</section>
 <section id="characterPanel">
 <div class="panelHead"><h2>🧍 إدارة الشخصيات</h2><button class="muted small" id="backBtn">رجوع</button></div>
 <form id="characterForm">
@@ -116,6 +127,37 @@ fileInput.addEventListener("change",async()=>{
 form.addEventListener("submit",async e=>{e.preventDefault();const btn=document.getElementById("saveBtn");btn.disabled=true;btn.textContent="جارٍ الحفظ…";setProgress(0,"بدء الحفظ","يتم تجهيز بيانات الشخصية…");try{let imageKey="";if(uploadedImage){const up=new FormData();up.append("action","upload");up.append("file",uploadedImage);const u=await post(up,p=>setProgress(p*75,"جارٍ رفع الصورة", "تم رفع "+Math.round(p*100)+"% من الصورة…"));imageKey=u.imageKey;setProgress(82,"اكتمل رفع الصورة","جارٍ حفظ بيانات الشخصية في قاعدة البيانات…");}else{setProgress(82,"جارٍ حفظ البيانات","يتم حفظ الشخصية في قاعدة البيانات…");}const data=new FormData();data.append("action","save");data.append("id",document.getElementById("characterId").value);data.append("name",document.getElementById("characterName").value.trim());data.append("health",document.getElementById("health").value);data.append("defense",document.getElementById("defense").value);data.append("strength",document.getElementById("strength").value);data.append("rarity",document.getElementById("characterRarity").value);data.append("unlockMethod",unlockMethod.value);data.append("pointsPrice",document.getElementById("pointsPrice").value);data.append("adsRequired",document.getElementById("adsRequired").value);if(imageKey)data.append("imageKey",imageKey);setProgress(92,"جارٍ تأكيد الحفظ","انتظر تأكيد قاعدة البيانات…");await post(data);setProgress(100,"تم حفظ الشخصية بنجاح","اكتمل الحفظ بنسبة 100%.");reset();try{await apiGet();}catch(refreshError){setProgress(100,"تم حفظ الشخصية بنجاح","تم الحفظ، لكن تعذر تحديث القائمة. أعد فتح القسم لتحديثها.");}}catch(err){setProgress(0,"تعذر إكمال الحفظ",err.message||"حدث خطأ غير متوقع");}finally{btn.disabled=false;btn.textContent="حفظ الشخصية";}});
 list.addEventListener("click",async e=>{const info=e.target.closest("[data-info]"),edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(info){const c=characters.find(x=>x.id===info.dataset.info);if(!c)return;try{const data=new FormData();data.append("action","count-owners");data.append("id",c.id);const result=await post(data);alert("📊 معلومات البطاقة: "+c.name+"\n👥 عدد اللاعبين الذين يملكونها: "+Number(result.owners||0));}catch(error){alert("تعذر جلب المعلومات: "+error.message);}}else if(edit){const c=characters.find(x=>x.id===edit.dataset.edit);if(!c)return;document.getElementById("characterId").value=c.id;document.getElementById("characterName").value=c.name;document.getElementById("health").value=c.health;document.getElementById("defense").value=c.defense;document.getElementById("strength").value=c.strength;document.getElementById("characterRarity").value=c.rarity||"common";unlockMethod.value=c.unlockMethod||"points";document.getElementById("pointsPrice").value=Number(c.pointsPrice||0);document.getElementById("adsRequired").value=Number(c.adsRequired||3);updateUnlockFields();uploadedImage=null;fileInput.value="";preview.src=c.imageUrl;preview.style.display="block";document.getElementById("saveBtn").textContent="حفظ التعديلات";form.scrollIntoView({behavior:"smooth",block:"start"});}else if(del){const c=characters.find(x=>x.id===del.dataset.delete);if(!c||!confirm('هل تريد حذف الشخصية "'+c.name+'"؟'))return;try{const d=new FormData();d.append("action","delete");d.append("id",c.id);await post(d);await apiGet();reset();alert("تم حذف الشخصية");}catch(err){alert(err.message);}}});
 
+const battleSettingsPanel=document.getElementById("battleSettingsPanel");
+const battleSettingsToggle=document.getElementById("battleRequirementsToggle");
+const battleSettingsStatus=document.getElementById("battleSettingsStatus");
+let battleRequirementsEnabled=true;
+function renderBattleSetting(){
+ if(!battleSettingsToggle)return;
+ battleSettingsToggle.textContent=battleRequirementsEnabled?"ON":"OFF";
+ battleSettingsToggle.style.background=battleRequirementsEnabled?"linear-gradient(135deg,#168b62,#116b4d)":"linear-gradient(135deg,#8b3448,#632638)";
+ battleSettingsStatus.textContent=battleRequirementsEnabled?"🟢 الشروط مفعّلة — ستظهر للاعبين قبل المعركة.":"🔴 الشروط متوقفة — سيتم تجاوز نافذة الشروط.";
+}
+async function loadBattleSetting(){
+ const r=await fetch("/api/skin-battle-settings",{headers:{"X-Telegram-Init-Data":initData},cache:"no-store"});
+ const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"تعذر تحميل إعداد المعركة");
+ battleRequirementsEnabled=d.enabled!==false;renderBattleSetting();
+}
+document.getElementById("openBattleSettings").addEventListener("click",async()=>{
+ sections.classList.add("hidden");document.getElementById("characterPanel").style.display="none";weaponPanel.style.display="none";battleSettingsPanel.style.display="block";status.style.display="none";
+ try{await loadBattleSetting();}catch(e){battleSettingsStatus.textContent="تعذر تحميل الإعداد: "+e.message;}
+});
+document.getElementById("battleSettingsBack").addEventListener("click",()=>{
+ battleSettingsPanel.style.display="none";sections.classList.remove("hidden");status.style.display="block";
+});
+battleSettingsToggle.addEventListener("click",async()=>{
+ const next=!battleRequirementsEnabled;battleSettingsToggle.disabled=true;
+ try{
+  const r=await fetch("/api/skin-battle-settings",{method:"POST",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},body:JSON.stringify({enabled:next,initData})});
+  const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||"تعذر حفظ الإعداد");
+  battleRequirementsEnabled=d.enabled!==false;renderBattleSetting();
+ }catch(e){battleSettingsStatus.textContent="فشل الحفظ: "+e.message;}
+ finally{battleSettingsToggle.disabled=false;}
+});
 const weaponPanel=document.getElementById("weaponPanel"),weaponForm=document.getElementById("weaponForm"),weaponList=document.getElementById("weaponList"),weaponFile=document.getElementById("weaponImageFile"),weaponPreview=document.getElementById("weaponPreview");
 let weapons=[],weaponImage=null;
 const weaponTypes={hammer:"بيد واحدة",pistol:"بيد واحدة",smg:"بكلتا اليدين",assault:"بكلتا اليدين",sniper:"بيد واحدة + على الكتف"};
