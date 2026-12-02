@@ -110,7 +110,7 @@ export async function onRequestPost({request,env}){
     if(action==="upload"){
       if(!env.PLATFORM_MEDIA)return json({success:false,error:"R2_BINDING_MISSING"},500);
       const file=form.get("file");
-      if(!file||typeof file.arrayBuffer!=="function"||!file.size||file.size>100*1024*1024)return json({success:false,error:"INVALID_FILE_SIZE"},400);
+      if(!file||typeof file.arrayBuffer!=="function"||!file.size||file.size>20*1024*1024)return json({success:false,error:"INVALID_FILE_SIZE"},400);
       const types={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"};
       const ext=types[file.type];if(!ext)return json({success:false,error:"INVALID_IMAGE_TYPE"},400);
       uploadedKey="warrior-characters/"+crypto.randomUUID()+"."+ext;
