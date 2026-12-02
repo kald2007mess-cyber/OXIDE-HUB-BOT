@@ -7798,7 +7798,7 @@ window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof wi
  function applyWeapon(w){
   [document.querySelector(".oxide-warrior-character"),document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side")].forEach(host=>{
    if(!host)return;let layer=host.querySelector(".oxide-equipped-weapon");
-   if(!layer){layer=document.createElement("img");layer.className="oxide-equipped-weapon";layer.alt="السلاح المجهّز";host.appendChild(layer);}
+   if(!layer){layer=document.createElement("img");layer.className="oxide-equipped-weapon";layer.alt="";host.appendChild(layer);}
    if(!w){layer.removeAttribute("src");layer.classList.remove("is-equipped");return;}
    layer.src=w.imageUrl;layer.dataset.hand=handFor[w.weaponType]||"one";layer.classList.add("is-equipped");
   });
