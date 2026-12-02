@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
     if (!active) return json({ success: false, error: 'ACCOUNT_NOT_ACTIVE' }, 403);
 
     if (action === 'join') {
-      const existing = await DB.prepare("SELECT id,status,blue_user_uuid,blue_is_bot,blue_snapshot,created_at FROM oxide_battle_matches WHERE (red_user_uuid=? OR blue_user_uuid=?) AND status IN ('ready','active') ORDER BY created_at DESC LIMIT 1").bind(userUuid,userUuid).first();
+      const existing = await DB.prepare("SELECT id,status,red_user_uuid,blue_user_uuid,blue_is_bot,red_snapshot,blue_snapshot,created_at FROM oxide_battle_matches WHERE (red_user_uuid=? OR blue_user_uuid=?) AND status IN ('ready','active') ORDER BY created_at DESC LIMIT 1").bind(userUuid,userUuid).first();
       if (existing) return json({ success: true, matched: true, match: { id: existing.id, status: existing.status, opponent: JSON.parse(existing.red_user_uuid===userUuid?existing.blue_snapshot:existing.red_snapshot), opponentIsBot: existing.blue_user_uuid===userUuid ? false : !!existing.blue_is_bot, startedAt: existing.created_at } });
 
       await DB.prepare("INSERT INTO oxide_battle_queue(user_uuid,status,joined_at,updated_at) VALUES(?,'waiting',?,?) ON CONFLICT(user_uuid) DO UPDATE SET status='waiting',joined_at=excluded.joined_at,updated_at=excluded.updated_at").bind(userUuid,now,now).run();
