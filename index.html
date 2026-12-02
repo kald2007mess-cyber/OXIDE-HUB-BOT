@@ -2640,6 +2640,12 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 .oxide-battle-requirements-card p{margin:13px 0;padding:12px;border:1px solid rgba(115,169,255,.2);border-radius:11px;background:rgba(40,68,115,.22);font-size:14px;line-height:1.8}
 .oxide-battle-requirements-card strong{color:#70d9ff}
 .oxide-battle-requirements-card button{display:block;width:58%;min-height:44px;margin:22px auto 0;border:1px solid #8be2ff;border-radius:11px;background:linear-gradient(110deg,#2468d8,#6844c9);color:white;font-size:16px;font-weight:900;box-shadow:0 0 18px rgba(63,157,255,.3)}
+.oxide-battle-condition{display:flex;align-items:center;justify-content:space-between;gap:10px;transition:color .2s,border-color .2s,background .2s}
+.oxide-battle-condition-text{min-width:0;flex:1}
+.oxide-battle-condition-check{display:none;flex:0 0 28px;width:28px;height:28px;color:#39e68b;filter:drop-shadow(0 0 5px rgba(57,230,139,.35))}
+.oxide-battle-condition.is-complete{color:#48e994!important;border-color:rgba(57,230,139,.5)!important;background:rgba(27,130,75,.17)!important}
+.oxide-battle-condition.is-complete .oxide-battle-condition-text{text-decoration:line-through;text-decoration-color:#39e68b;text-decoration-thickness:2px}
+.oxide-battle-condition.is-complete .oxide-battle-condition-check{display:block}
 </style>
 
 <style id="oxide-warrior-breathing-animation">
@@ -2801,8 +2807,8 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <section id="oxideBattleRequirements" class="oxide-battle-requirements" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleRequirementsTitle">
     <div class="oxide-battle-requirements-card">
       <h2 id="oxideBattleRequirementsTitle">شروط فتح معركة ⛔</h2>
-      <p>📌 يجب أن يصل مستواك إلى <strong>Lv 3</strong> على الأقل.</p>
-      <p>📌 عدد مستخدمي البوت: <strong id="oxideBattleUsersCount">جارٍ التحميل...</strong> / 1000</p>
+      <p class="oxide-battle-condition" id="oxideBattleLevelCondition"><span class="oxide-battle-condition-text">📌 يجب أن يصل مستواك إلى <strong>Lv 3</strong> على الأقل.</span><svg class="oxide-battle-condition-check" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m8.5 14.2 3.6 3.6 7.5-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+      <p class="oxide-battle-condition" id="oxideBattleUsersCondition"><span class="oxide-battle-condition-text">📌 عدد مستخدمي البوت: <strong id="oxideBattleUsersCount">جارٍ التحميل...</strong> / 1000</span><svg class="oxide-battle-condition-check" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m8.5 14.2 3.6 3.6 7.5-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
       <button type="button" id="oxideBattleRequirementsOk">حسناً</button>
     </div>
   </section>
@@ -7826,19 +7832,32 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  const requirements=document.getElementById("oxideBattleRequirements");
  const requirementsOk=document.getElementById("oxideBattleRequirementsOk");
  const usersCount=document.getElementById("oxideBattleUsersCount");
+ const levelCondition=document.getElementById("oxideBattleLevelCondition");
+ const usersCondition=document.getElementById("oxideBattleUsersCondition");
  function closeBattleRequirements(){if(requirements)requirements.hidden=true;}
+ function setBattleCondition(node,complete){if(node)node.classList.toggle("is-complete",!!complete);}
  if(requirementsOk)requirementsOk.addEventListener("click",closeBattleRequirements);
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battle&&requirements)battle.addEventListener("click",async function(){
    requirements.hidden=false;
-   if(usersCount&&usersCount.dataset.loaded!=="1"){
-     try{
-       const response=await fetch("/api/warrior-battle-info",{method:"GET",credentials:"same-origin",cache:"no-store"});
-       const data=await response.json();
-       if(!response.ok||!data.success)throw new Error("COUNT_FAILED");
-       usersCount.textContent=Number(data.totalUsers||0).toLocaleString("en-US");
-       usersCount.dataset.loaded="1";
-     }catch{usersCount.textContent="غير متاح حالياً";}
+   try{
+     const [profileResponse,countResponse]=await Promise.all([
+       fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"}),
+       fetch("/api/warrior-battle-info",{method:"GET",credentials:"same-origin",cache:"no-store"})
+     ]);
+     const [profile,count]=await Promise.all([profileResponse.json(),countResponse.json()]);
+     if(!profileResponse.ok||!profile.success)throw new Error("PROFILE_FAILED");
+     if(!countResponse.ok||!count.success)throw new Error("COUNT_FAILED");
+     const points=Math.max(0,Number(profile.points)||0);
+     const currentLevel=Math.floor(points/500)+1;
+     const totalUsers=Math.max(0,Number(count.totalUsers)||0);
+     setBattleCondition(levelCondition,currentLevel>=3);
+     setBattleCondition(usersCondition,totalUsers>=1000);
+     if(usersCount)usersCount.textContent=totalUsers.toLocaleString("en-US");
+   }catch(error){
+     if(usersCount)usersCount.textContent="تعذر التحقق";
+     setBattleCondition(levelCondition,false);
+     setBattleCondition(usersCondition,false);
    }
  });
  selectWarriorTab("character");
