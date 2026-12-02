@@ -9315,3 +9315,59 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 #oxideBattleSearchCancel{width:min(100%,360px);min-height:47px;border:1px solid rgba(255,119,137,.55);border-radius:13px;background:linear-gradient(135deg,#7c2e4a,#4b2038);color:#fff;font-weight:900}
 @media(max-width:380px){.oxide-battle-search-card{gap:11px;padding-left:10px;padding-right:10px}.oxide-battle-search-art{height:62dvh;min-height:230px}.oxide-battle-player-avatar{left:12%;width:clamp(44px,12vw,66px)}}
 </style>
+
+<style id="oxide-battle-reference-layout-v2">
+/* Match the supplied OXIDE HUB battle artwork: clean full-screen image, avatar, timer and bottom message. */
+#oxideBattleSearchOverlay{padding:0!important;background:#020611!important;backdrop-filter:none!important}
+#oxideBattleSearchOverlay .oxide-battle-search-card{
+ position:relative!important;display:block!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;background:#020611!important;
+ box-shadow:none!important;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-art{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-height:0!important;margin:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:#020611 url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png") center center/100% 100% no-repeat!important;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-art>img{display:none!important}
+#oxideBattleSearchOverlay .oxide-battle-player-avatar{
+ position:absolute!important;left:27.5%!important;top:54.5%!important;
+ transform:translate(-50%,-50%)!important;width:22vw!important;height:22vw!important;
+ max-width:142px!important;max-height:142px!important;min-width:72px!important;min-height:72px!important;
+ aspect-ratio:1!important;border:0!important;border-radius:50%!important;overflow:hidden!important;
+ background:transparent!important;box-shadow:none!important;z-index:3!important;
+}
+#oxideBattleSearchOverlay .oxide-battle-player-avatar img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+ border:0!important;border-radius:50%!important;visibility:hidden;
+}
+#oxideBattleSearchOverlay .oxide-battle-center-timer{
+ position:absolute!important;left:52.3%!important;top:68.5%!important;
+ transform:translate(-50%,-50%)!important;min-width:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:#fff!important;font:1000 clamp(19px,6vw,31px)/1 Arial,sans-serif!important;
+ letter-spacing:1px!important;text-shadow:0 0 8px #a65cff,0 0 15px #168dff!important;
+ white-space:nowrap!important;z-index:3!important;
+}
+#oxideBattleSearchOverlay #oxideBattleSearchTitle,
+#oxideBattleSearchOverlay #oxideBattleSearchCancel{display:none!important}
+#oxideBattleSearchOverlay #oxideBattleSearchStatus{
+ position:absolute!important;left:50%!important;top:84.1%!important;
+ transform:translate(-50%,-50%)!important;width:76%!important;min-height:0!important;
+ margin:0!important;padding:0!important;background:transparent!important;border:0!important;
+ color:#fff!important;font-size:clamp(11px,3.1vw,15px)!important;font-weight:900!important;
+ line-height:1.5!important;text-align:center!important;text-shadow:0 1px 5px #000,0 0 9px #000!important;
+ z-index:4!important;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-close{
+ position:absolute!important;top:max(10px,env(safe-area-inset-top))!important;right:12px!important;
+ z-index:8!important;width:34px!important;height:34px!important;border:0!important;
+ border-radius:50%!important;background:rgba(0,0,0,.38)!important;color:#fff!important;
+}
+@media(max-width:380px){
+ #oxideBattleSearchOverlay .oxide-battle-player-avatar{width:22vw!important;height:22vw!important;min-width:65px!important;min-height:65px!important}
+}
+</style>
+
