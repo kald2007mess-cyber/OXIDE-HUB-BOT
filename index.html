@@ -2573,13 +2573,13 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 .oxide-warrior-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .oxide-warrior-stats span{padding:10px 8px;border:1px solid rgba(124,153,255,.25);border-radius:10px;background:rgba(45,52,100,.28);color:#b9c9e1;font-size:12px}
 .oxide-warrior-stats b{color:#fff;margin-inline-start:5px;font-size:15px}
-.oxide-warrior-health{margin-top:12px;padding:10px;border-radius:10px;background:rgba(3,10,27,.45);border:1px solid rgba(124,153,255,.18)}
-.oxide-warrior-health-label{display:flex;justify-content:space-between;color:#b9c9e1;font-size:11px;margin-bottom:8px}
-.oxide-warrior-health-label b{color:#6ff0a8}
-.oxide-warrior-health-track{height:8px;border-radius:20px;background:#26344b;overflow:hidden}
-.oxide-warrior-health-track span{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#20c878,#7df5a8);box-shadow:0 0 10px rgba(54,229,139,.5)}
-.oxide-warrior-equipment{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:#9fb2cf;font-size:11px}
-.oxide-warrior-equipment b{color:#e4d2ff}
+.oxide-warrior-icon-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.oxide-warrior-icon-stats span{display:grid;place-items:center;min-height:48px;padding:7px;font-size:25px;line-height:1}
+.oxide-warrior-level{margin-top:12px;padding:10px 12px;border:1px solid rgba(124,153,255,.2);border-radius:11px;background:rgba(3,10,27,.48);text-align:right}
+.oxide-warrior-level-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#b9c9e1;font-size:11px}
+.oxide-warrior-level-label b{color:#9edcff;font-size:13px;letter-spacing:1px}
+.oxide-warrior-level-track{height:9px;border-radius:20px;background:#26344b;overflow:hidden}
+.oxide-warrior-level-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#25bfff,#8ce7ff);box-shadow:0 0 10px rgba(54,190,255,.45)}
 .oxide-warrior-battle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:55px;margin:15px 0 5px;border:1px solid #c09aff;border-radius:13px;background:linear-gradient(110deg,#5d36c9,#2867d8 55%,#753dd0);color:#fff;font-family:Arial,sans-serif;font-size:16px;font-weight:900;box-shadow:0 0 18px rgba(111,74,255,.32),inset 0 1px rgba(255,255,255,.2);cursor:pointer;transition:transform .15s,filter .15s}
 .oxide-warrior-battle:active{transform:scale(.98);filter:brightness(1.15)}
 .oxide-warrior-message{min-height:17px;margin:3px 0 6px;color:#ffd36a;font-size:10px;line-height:1.5}
@@ -2710,15 +2710,15 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     <div class="oxide-warrior-info">
       <span class="oxide-warrior-tag">YOUR CHARACTER</span>
       <h2>المحارب الأساسي</h2>
-      <div class="oxide-warrior-stats">
-        <span>المستوى <b>5</b></span>
-        <span>القوة <b>120</b></span>
+      <div class="oxide-warrior-stats oxide-warrior-icon-stats" aria-label="إحصائيات المحارب">
+        <span aria-label="الصحة">❤️</span>
+        <span aria-label="الدفاع">🛡️</span>
+        <span aria-label="القوة">💪</span>
       </div>
-      <div class="oxide-warrior-health">
-        <div class="oxide-warrior-health-label"><span>الصحة</span><b>100 / 100</b></div>
-        <div class="oxide-warrior-health-track"><span></span></div>
+      <div class="oxide-warrior-level">
+        <div class="oxide-warrior-level-label"><b>LVL 0</b><span>المستوى</span></div>
+        <div class="oxide-warrior-level-track"><span></span></div>
       </div>
-      <div class="oxide-warrior-equipment"><span>المعدات الحالية</span><b>ملابس المبتدئ</b></div>
     </div>
   </section>
 
