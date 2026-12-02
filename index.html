@@ -7965,6 +7965,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  }
  let oxideBattlePollId=null,oxideBattleCurrentMatchId="",oxideBattleLastTurn=0,oxideBattleFinished=false;
 const arena=document.getElementById("oxideBattleArena");
+if(arena && arena.parentElement!==document.body)document.body.appendChild(arena);
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
  if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;
