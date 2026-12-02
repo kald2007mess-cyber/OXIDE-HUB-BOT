@@ -7636,6 +7636,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  const weaponCategoryTabs=Array.from(center.querySelectorAll("[data-weapon-category]"));
  const weaponCategoryCaption=center.querySelector("#oxideWeaponCategoryCaption");
  let warriorWeapons=[];
+ let warriorWeaponOwned=new Set();
+ let warriorEquippedWeaponId="";
  let warriorWeaponsLoaded=false;
  let warriorWeaponsLoading=false;
  const publishedWeaponsHost=center.querySelector("#oxidePublishedWeapons");
@@ -7643,7 +7645,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    if(!publishedWeaponsHost)return;
    const typeByCategory={pickaxe:"hammer",pistol:"pistol",smg:"smg",ak:"assault",sniper:"sniper"};
    const selectedType=typeByCategory[category]||"hammer";
-   const items=warriorWeapons.filter(item=>item.weaponType===selectedType);
+   const items=warriorWeapons.filter(item=>item.weaponType===selectedType).sort((a,b)=>({common:0,uncommon:1,rare:2,very_rare:3,epic:4,legendary:5,diamond:6}[a.rarity]??99)-({common:0,uncommon:1,rare:2,very_rare:3,epic:4,legendary:5,diamond:6}[b.rarity]??99));
    publishedWeaponsHost.replaceChildren();
    if(!items.length){
      const empty=document.createElement("p");empty.className="oxide-weapons-empty";empty.textContent="لا توجد أسلحة منشورة في هذا التصنيف حالياً.";publishedWeaponsHost.appendChild(empty);return;
@@ -7669,9 +7671,51 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
        const caption=document.createElement("small");caption.textContent=label;
        line.append(icon,val,caption);statsSide.appendChild(line);
      });
+     card.dataset.weaponId=item.id;
+     const actions=document.createElement("div");actions.className="oxide-published-warrior-actions";
+     const action=document.createElement("button");action.type="button";
+     if(warriorWeaponOwned.has(item.id)){
+       if(warriorEquippedWeaponId===item.id){action.textContent="مجهز حالياً";action.className="oxide-warrior-equip";action.disabled=true;}
+       else{action.textContent="تجهيز";action.className="oxide-warrior-equip";action.onclick=()=>window.oxideEquipWarriorWeapon(item.id);}
+     }else{
+       action.textContent="💜 "+Number(item.pointsPrice||0).toLocaleString()+" OXIDE COINS";action.className="oxide-warrior-locked";action.onclick=()=>window.oxideBuyWarriorWeapon(item.id,item.name);
+     }
+     actions.append(action);statsSide.append(actions);
      layout.append(weaponSide,statsSide);card.appendChild(layout);publishedWeaponsHost.appendChild(card);
    });
  }
+ async function refreshWarriorWeapons(){
+   const response=await fetch("/api/warrior-weapons",{cache:"no-store",credentials:"same-origin"});
+   const data=await response.json();
+   if(!response.ok||!data.success)throw new Error(data.error||"تعذر تحديث الأسلحة");
+   warriorWeapons=data.weapons||[];warriorWeaponOwned=new Set(data.owned||[]);warriorEquippedWeaponId=data.equippedWeaponId||"";
+   warriorWeaponsLoaded=true;
+   const active=weaponCategoryTabs.find(tab=>tab.classList.contains("is-active"));
+   renderWarriorWeapons(active?.getAttribute("data-weapon-category")||"pickaxe");
+ }
+ window.oxideBuyWarriorWeapon=async function(id,name){
+   if(!confirm("شراء "+name+"؟"))return;
+   const card=publishedWeaponsHost.querySelector('[data-weapon-id="'+CSS.escape(id)+'"]');
+   const button=card?.querySelector(".oxide-published-warrior-actions button");
+   try{
+     if(button){button.disabled=true;button.textContent="جارٍ الشراء...";}
+     const form=new FormData();form.append("action","buy");form.append("id",id);
+     const response=await fetch("/api/warrior-weapons",{method:"POST",credentials:"same-origin",body:form});
+     const result=await response.json();
+     if(!response.ok||!result.success)throw new Error(result.error==="INSUFFICIENT_BALANCE"?"رصيد OXIDE COINS غير كافٍ":result.error||"تعذر شراء السلاح");
+     await refreshWarriorWeapons();
+     alert("تم شراء السلاح بنجاح 💜 يمكنك الآن تجهيزه.");
+   }catch(error){alert(error.message);if(button){button.disabled=false;button.textContent="💜 شراء السلاح";}}
+ };
+ window.oxideEquipWarriorWeapon=async function(id){
+   try{
+     const form=new FormData();form.append("action","equip");form.append("id",id);
+     const response=await fetch("/api/warrior-weapons",{method:"POST",credentials:"same-origin",body:form});
+     const result=await response.json();
+     if(!response.ok||!result.success)throw new Error(result.error||"تعذر تجهيز السلاح");
+     await refreshWarriorWeapons();
+   }catch(error){alert(error.message);}
+ };
  async function loadWarriorWeapons(){
    if(warriorWeaponsLoaded||warriorWeaponsLoading)return;
    warriorWeaponsLoading=true;
@@ -7680,7 +7724,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      if(!response.ok)throw new Error("HTTP_"+response.status);
      const data=await response.json();
      if(!data||data.success!==true||!Array.isArray(data.weapons))throw new Error("INVALID_WEAPONS_RESPONSE");
-     warriorWeapons=data.weapons;warriorWeaponsLoaded=true;
+     warriorWeapons=data.weapons;warriorWeaponOwned=new Set(data.owned||[]);warriorEquippedWeaponId=data.equippedWeaponId||"";warriorWeaponsLoaded=true;
      const active=weaponCategoryTabs.find(tab=>tab.classList.contains("is-active"));
      renderWarriorWeapons(active?.getAttribute("data-weapon-category")||"pickaxe");
    }catch(error){
@@ -7773,7 +7817,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
 #oxideWarriorCenter .oxide-published-warrior .oxide-warrior-vital-line{margin:0}
 #oxideWarriorCenter .oxide-published-warrior-actions{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:9px}
 #oxideWarriorCenter .oxide-published-warrior-actions button{width:100%;min-height:38px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:900;color:#fff;cursor:pointer}
-#oxideWarriorCenter .oxide-published-warrior-actions .oxide-warrior-equip{background:linear-gradient(110deg,#087d49,#16a765);border:1px solid rgba(115,255,185,.7);box-shadow:0 0 12px rgba(22,167,101,.2)}
+#oxideWarriorCenter .oxide-published-warrior-actions .oxide-warrior-equip{background:linear-gradient(110deg,#087d49,#16a765);border:1px solid rgba(115,255,185,.7);box-shadow:none!important;filter:none!important;text-shadow:none!important}
 #oxideWarriorCenter .oxide-published-warrior-actions .oxide-warrior-unequip{background:linear-gradient(110deg,#a91f35,#e04452);border:1px solid rgba(255,145,155,.72);box-shadow:0 0 12px rgba(224,68,82,.2)}
 #oxideWarriorCenter .oxide-published-warrior-actions .oxide-warrior-locked{background:linear-gradient(115deg,#147de8 0%,#5264e8 48%,#963fe0 100%);border:1px solid rgba(165,190,255,.78);box-shadow:0 0 12px rgba(70,110,255,.24),0 0 18px rgba(147,65,232,.18)}
 #oxideWarriorCenter .oxide-published-warrior-actions button:disabled{opacity:.55;cursor:wait}
