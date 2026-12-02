@@ -107,6 +107,12 @@ export async function onRequestPost({request,env}){
       return json({success:true,equippedCharacterId:"default-warrior"});
     }
     const denied=await authorize(request,env,String(form.get("initData")||""));if(denied)return denied;
+    if(action==="count-owners"){
+      const id=String(form.get("id")||"").trim();if(!id)return json({success:false,error:"INVALID_ID"},400);
+      const exists=await env.DB.prepare("SELECT 1 FROM oxide_warrior_characters WHERE id=?").bind(id).first();if(!exists)return json({success:false,error:"CHARACTER_NOT_FOUND"},404);
+      const count=await env.DB.prepare("SELECT COUNT(DISTINCT user_uuid) AS total FROM oxide_user_warrior_characters WHERE character_id=?").bind(id).first();
+      return json({success:true,owners:Number(count?.total||0)});
+    }
     if(action==="clear-all-acquisitions"){
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_weapons(user_uuid TEXT NOT NULL,weapon_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,weapon_id))").run();
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_equipped_weapon(user_uuid TEXT PRIMARY KEY,weapon_id TEXT NOT NULL,updated_at INTEGER NOT NULL)").run();
