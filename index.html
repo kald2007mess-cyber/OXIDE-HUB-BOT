@@ -2674,6 +2674,10 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 .oxide-weapon-category .oxide-weapon-ak-reference,.oxide-weapon-category .oxide-weapon-reference{display:block;width:34px;height:34px;object-fit:contain;filter:brightness(0) invert(1)}
 .oxide-weapon-category b{font-size:10px;color:#fff;white-space:nowrap}
+/* Clean white transparent SVG weapon icons */
+.oxide-weapon-category svg.oxide-weapon-icon{display:block;width:34px;height:34px;fill:none!important;stroke:#FFFFFF!important;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.oxide-weapon-category svg.oxide-weapon-icon path{fill:none!important;stroke:#FFFFFF!important}
+
 .oxide-weapon-category.is-active{
  border-color:rgba(255,255,255,.52);
  background:linear-gradient(145deg,rgba(104,111,148,.38),rgba(37,48,82,.72));
@@ -2813,19 +2817,19 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden>
         <nav class="oxide-weapon-categories" aria-label="تصنيفات الأسلحة" role="tablist">
           <button type="button" class="oxide-weapon-category is-active" role="tab" aria-selected="true" data-weapon-category="pickaxe">
-            <img class="oxide-weapon-reference" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXiSeIvDY_oGx3zXEMyr9Vl769YkW1Qucw7_prw54InexEYZ5Ch8-Ilps&s=10" alt="" aria-hidden="true" loading="lazy"/><b>المعول</b>
+            <svg class="oxide-weapon-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 17 18 8l9 8-7 7 8 8-5 5-8-8-7 7-5-5 7-7-6-6z"/><path d="m25 30 7-7 7 7-7 7z"/><path d="m33 34 7 7-4 4-7-7z"/><path d="m37 43 5 5-4 4-5-5z"/><path d="m42 48 5 5-4 4-5-5z"/></svg><b>المعول</b>
           </button>
           <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="pistol">
-            <img class="oxide-weapon-reference" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3fcIYurNQtArd5TJIFHbfZlPw333SgukfrFP3EsXsvp9TbKX9SxUlWKk&s=10" alt="" aria-hidden="true" loading="lazy"/><b>مسدس</b>
+            <svg class="oxide-weapon-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 17h35l8 5-2 8H34l-2 8H21l-2-8H8z"/><path d="M19 38h13l-2 13H20z"/><path d="M35 30h7v5h-7z"/><path d="M12 21h29M45 23l3 3M22 42h7"/></svg><b>مسدس</b>
           </button>
           <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="smg">
-            <img class="oxide-weapon-reference" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIuebYKzTuQYB1mvP51exi48UbLMr2tyQG0ZO2phyHNx5x_741XwVtQ0k&s=10" alt="" aria-hidden="true" loading="lazy"/><b>رشاش</b>
+            <svg class="oxide-weapon-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M5 20h28l5 4h8v7h-9l-4 5H21l-3-5H5z"/><path d="M36 20h18v4H36z"/><path d="M46 24h8v4h-8z"/><path d="M24 36h12l-2 7H26z"/><path d="M29 43h7l-2 8h-7z"/><path d="M10 24h8M21 24h7M42 31h6"/></svg><b>رشاش</b>
           </button>
           <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="ak">
             <img class="oxide-weapon-ak-reference" src="https://static.thenounproject.com/png/196724-200.png" alt="" aria-hidden="true" loading="lazy"/><b>AK-47</b>
           </button>
           <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="sniper">
-            <img class="oxide-weapon-reference" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI6mSMODW_DG9pJg4YnDhJRouGATuL0TbaRWhmH8tIKvAWYOLodWlc0xQ&s=10" alt="" aria-hidden="true" loading="lazy"/><b>قناصة</b>
+            <svg class="oxide-weapon-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 21h16l5-4h10l3 4h22v4H39l-4 4H23l-4-4H4z"/><path d="M11 21v-4h13v4M29 29h11l-2 5H29z"/><path d="M33 34h7l-3 8h-7z"/><path d="M43 21v-4h8v4M7 25h10M46 25h8"/></svg><b>قناصة</b>
           </button>
         </nav>
         <div class="oxide-weapon-category-caption" id="oxideWeaponCategoryCaption" aria-live="polite">المعول</div>
