@@ -107,6 +107,17 @@ export async function onRequestPost({request,env}){
       return json({success:true,equippedCharacterId:"default-warrior"});
     }
     const denied=await authorize(request,env,String(form.get("initData")||""));if(denied)return denied;
+    if(action==="clear-all-acquisitions"){
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_weapons(user_uuid TEXT NOT NULL,weapon_id TEXT NOT NULL,acquired_at INTEGER NOT NULL,PRIMARY KEY(user_uuid,weapon_id))").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_warrior_equipped_weapon(user_uuid TEXT PRIMARY KEY,weapon_id TEXT NOT NULL,updated_at INTEGER NOT NULL)").run();
+      const results=await env.DB.batch([
+        env.DB.prepare("DELETE FROM oxide_user_warrior_characters"),
+        env.DB.prepare("DELETE FROM oxide_user_warrior_equipped"),
+        env.DB.prepare("DELETE FROM oxide_user_warrior_weapons"),
+        env.DB.prepare("DELETE FROM oxide_user_warrior_equipped_weapon")
+      ]);
+      return json({success:true,deletedCharacters:Number(results?.[0]?.meta?.changes||0),deletedWeapons:Number(results?.[2]?.meta?.changes||0)});
+    }
     if(action==="upload"){
       if(!env.PLATFORM_MEDIA)return json({success:false,error:"R2_BINDING_MISSING"},500);
       const file=form.get("file");
