@@ -121,8 +121,9 @@ export async function onRequestPost({ request, env }) {
         SELECT u.user_uuid FROM users u
         WHERE u.status='active' AND u.user_uuid<>?
           AND NOT EXISTS (SELECT 1 FROM oxide_battle_queue q WHERE q.user_uuid=u.user_uuid AND q.status='waiting')
+          AND NOT EXISTS (SELECT 1 FROM oxide_battle_presence p WHERE p.user_uuid=u.user_uuid AND p.last_seen_at>=?)
         ORDER BY RANDOM() LIMIT 1
-      `).bind(userUuid).first();
+      `).bind(userUuid,now-ONLINE_SECONDS).first();
       if (!opponent) return json({ success:true,matched:false,searching:true,botUnavailable:true });
       const botMatch = await makeMatch(DB,userUuid,opponent.user_uuid,true,now);
       if (!botMatch) return json({ success:true,matched:false,searching:true });
