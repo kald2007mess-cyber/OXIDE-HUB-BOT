@@ -7961,7 +7961,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;}
  async function battleMatchRequest(action){
    const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
-   const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"MATCHMAKING_FAILED");return d;
+   const d=await r.json();if(!r.ok||!d.success)throw new Error((d.error||"MATCHMAKING_FAILED")+(d.diagnostic?": "+d.diagnostic:""));return d;
  }
  let oxideBattlePollId=null,oxideBattleCurrentMatchId="",oxideBattleLastTurn=0,oxideBattleFinished=false;
 const arena=document.getElementById("oxideBattleArena");
