@@ -2655,6 +2655,42 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   #oxidePublishedWarriors .oxide-warrior-character-side>img{animation:none!important}
 }
 </style>
+<style id="oxide-warrior-weapon-category-tabs">
+.oxide-weapon-categories{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+ width:100%;margin:0 auto 18px;padding:7px;
+ border:1px solid rgba(170,183,225,.2);border-radius:15px;
+ background:rgba(4,10,27,.72);
+}
+.oxide-weapon-category{
+ min-width:0;min-height:78px;padding:8px 2px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ border:1px solid transparent;border-radius:11px;background:transparent;
+ color:#fff;font-family:Arial,sans-serif;cursor:pointer;
+}
+.oxide-weapon-category svg{
+ display:block;width:29px;height:29px;fill:none;stroke:#fff;stroke-width:2.2;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.oxide-weapon-category b{font-size:10px;color:#fff;white-space:nowrap}
+.oxide-weapon-category.is-active{
+ border-color:rgba(255,255,255,.52);
+ background:linear-gradient(145deg,rgba(104,111,148,.38),rgba(37,48,82,.72));
+ box-shadow:0 0 13px rgba(255,255,255,.1),inset 0 1px rgba(255,255,255,.12);
+}
+.oxide-weapon-category-caption{
+ min-height:42px;display:grid;place-items:center;margin-top:12px;
+ color:#fff;font-size:14px;font-weight:800;
+ border:1px solid rgba(170,183,225,.16);border-radius:12px;
+ background:rgba(5,13,34,.42);
+}
+@media(max-width:360px){
+ .oxide-weapon-categories{gap:2px;padding:5px}
+ .oxide-weapon-category{min-height:70px}
+ .oxide-weapon-category svg{width:25px;height:25px}
+ .oxide-weapon-category b{font-size:9px}
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2773,7 +2809,26 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
         <div id="oxidePublishedWarriors" class="oxide-published-warriors" aria-label="الشخصيات المنشورة"></div>
       </section>
 
-      <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden></section>
+      <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden>
+        <nav class="oxide-weapon-categories" aria-label="تصنيفات الأسلحة" role="tablist">
+          <button type="button" class="oxide-weapon-category is-active" role="tab" aria-selected="true" data-weapon-category="pickaxe">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17 17 7l8 2 5 5-7 7-5-5-8 8-3-7Z"/><path d="m20 20 18 18-5 5-18-18"/></svg><b>المعول</b>
+          </button>
+          <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="pistol">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 16h31v8H25l-3 5h-7l2-5H7z"/><path d="M29 24v7h-7l-2-7M35 16v-4h5v4"/></svg><b>مسدس</b>
+          </button>
+          <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="smg">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 17h35v8H28l-2 5h-7l1-5H5z"/><path d="M12 17v-5h18v5M34 25v8h-6l-2-8M38 17v-4h4v4"/></svg><b>رشاش</b>
+          </button>
+          <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="ak">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 17h27l5 4h8v5h-9l-4-3H20l-3 5h-6l2-5H4z"/><path d="M18 17v-5h9v5M29 26l-2 10h-6l1-10M36 21l3-5"/></svg><b>AK</b>
+          </button>
+          <button type="button" class="oxide-weapon-category" role="tab" aria-selected="false" data-weapon-category="sniper">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 19h39v5H4zM15 19v-5h12v5M20 24l-3 8h-6l2-8M31 24l2 8h6l-2-8"/><path d="M25 14V9h8v5M29 9V6"/></svg><b>قناصة</b>
+          </button>
+        </nav>
+        <div class="oxide-weapon-category-caption" id="oxideWeaponCategoryCaption" aria-live="polite">المعول</div>
+      </section>
 
       <section class="oxide-warrior-panel" data-warrior-panel="upgrade" hidden>
         <div class="oxide-warrior-panel-symbol">✨</div><span class="oxide-warrior-panel-kicker">CHARACTER UPGRADE</span>
@@ -7553,6 +7608,18 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  const closeButton=center.querySelector(".oxide-warrior-close");
  const tabs=Array.from(center.querySelectorAll("[data-warrior-tab]"));
  const panels=Array.from(center.querySelectorAll("[data-warrior-panel]"));
+ const weaponCategoryTabs=Array.from(center.querySelectorAll("[data-weapon-category]"));
+ const weaponCategoryCaption=center.querySelector("#oxideWeaponCategoryCaption");
+ function selectWeaponCategory(name){
+   weaponCategoryTabs.forEach(tab=>{
+     const active=tab.getAttribute("data-weapon-category")===name;
+     tab.classList.toggle("is-active",active);
+     tab.setAttribute("aria-selected",active?"true":"false");
+   });
+   const selected=weaponCategoryTabs.find(tab=>tab.getAttribute("data-weapon-category")===name);
+   if(weaponCategoryCaption&&selected)weaponCategoryCaption.textContent=selected.querySelector("b").textContent;
+ }
+ weaponCategoryTabs.forEach(tab=>tab.addEventListener("click",()=>selectWeaponCategory(tab.getAttribute("data-weapon-category"))));
 
  function selectWarriorTab(name){
    tabs.forEach(tab=>{
