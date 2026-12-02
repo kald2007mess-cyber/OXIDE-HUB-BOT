@@ -2805,6 +2805,20 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
 
+
+  <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
+    <div class="oxide-battle-search-card">
+      <div class="oxide-battle-search-top"><span>OXIDE HUB • MATCHMAKING</span><button type="button" id="oxideBattleSearchClose" aria-label="إغلاق البحث">×</button></div>
+      <h2 id="oxideBattleSearchTitle">البحث عن خصم</h2>
+      <p class="oxide-battle-search-subtitle">استعد للمواجهة… نبحث عن محارب يناسبك</p>
+      <div class="oxide-battle-search-art"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/main/images/file_00000000952081f4918c3a9a5afb913c.png" alt="واجهة البحث عن خصم في OXIDE HUB" loading="eager"></div>
+      <div class="oxide-battle-search-vs"><span>YOU</span><b>VS</b><span>?</span></div>
+      <div class="oxide-battle-search-status" id="oxideBattleSearchStatus">جاري البحث عن خصم ...</div>
+      <div class="oxide-battle-search-timer" id="oxideBattleSearchTimer">00:30</div>
+      <div class="oxide-battle-search-progress"><span id="oxideBattleSearchProgress"></span></div>
+      <button type="button" id="oxideBattleSearchCancel">إلغاء البحث</button>
+    </div>
+  </section>
   <section id="oxideBattleRequirements" class="oxide-battle-requirements" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleRequirementsTitle">
     <div class="oxide-battle-requirements-card">
       <h2 id="oxideBattleRequirementsTitle">شروط فتح معركة ⛔</h2>
@@ -7837,15 +7851,74 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  const levelCondition=document.getElementById("oxideBattleLevelCondition");
  const usersCondition=document.getElementById("oxideBattleUsersCondition");
  function closeBattleRequirements(){if(requirements)requirements.hidden=true;}
+ const battleSearchOverlay=document.getElementById("oxideBattleSearchOverlay");
+ const battleSearchStatus=document.getElementById("oxideBattleSearchStatus");
+ const battleSearchTimer=document.getElementById("oxideBattleSearchTimer");
+ const battleSearchProgress=document.getElementById("oxideBattleSearchProgress");
+ const battleSearchCancel=document.getElementById("oxideBattleSearchCancel");
+ let battleSearchActive=false;
+ let battleSearchStartedAt=0;
+ let battleSearchTimerId=null;
+ let battleSearchPollId=null;
+ function stopBattleSearchTimers(){if(battleSearchTimerId)clearInterval(battleSearchTimerId);if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchTimerId=null;battleSearchPollId=null;}
+ function updateBattleSearchClock(seconds){
+   const left=Math.max(0,Number(seconds)||0);battleSearchTimer.textContent="00:"+String(left).padStart(2,"0");
+   battleSearchProgress.style.width=((30-left)/30*100)+"%";
+ }
+ function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;}
+ async function battleMatchRequest(action){
+   const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
+   const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"MATCHMAKING_FAILED");return d;
+ }
+ function showBattleMatchFound(match){
+   stopBattleSearchTimers();
+   battleSearchStatus.textContent=match?.opponentIsBot?"تم العثور على خصم! جارٍ تجهيز المواجهة":"تم العثور على محارب متصل! جارٍ تجهيز المواجهة";
+   battleSearchTimer.textContent="✓";battleSearchProgress.style.width="100%";
+   battleSearchCancel.textContent="إغلاق";
+   battleSearchCancel.onclick=closeBattleSearch;
+ }
+ async function pollBattleSearch(){
+   if(!battleSearchActive)return;
+   try{
+     const d=await battleMatchRequest("status");
+     if(d.matched&&d.match){showBattleMatchFound(d.match);return;}
+     if(!d.searching){battleSearchStatus.textContent="انتهى البحث. حاول مرة أخرى.";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;return;}
+     if(d.botUnavailable)battleSearchStatus.textContent="لم نعثر على خصم متاح بعد… نواصل البحث";
+     if(typeof d.secondsRemaining==="number")updateBattleSearchClock(d.secondsRemaining);
+   }catch(e){battleSearchStatus.textContent="حدث خطأ أثناء البحث. حاول مجددًا.";}
+   battleSearchPollId=setTimeout(pollBattleSearch,2000);
+ }
+ async function openBattleSearch(){
+   battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
+   battleSearchStatus.textContent="جاري البحث عن خصم ...";battleSearchCancel.textContent="إلغاء البحث";battleSearchCancel.onclick=cancelBattleSearch;
+   updateBattleSearchClock(30);
+   try{
+     const joined=await battleMatchRequest("join");
+     if(joined.matched&&joined.match){showBattleMatchFound(joined.match);return;}
+     battleSearchTimerId=setInterval(()=>{
+       const elapsed=Math.floor((Date.now()-battleSearchStartedAt)/1000);
+       updateBattleSearchClock(Math.max(0,30-elapsed));
+     },250);
+     pollBattleSearch();
+   }catch(e){battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;battleSearchTimer.textContent="—";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;}
+ }
+ async function cancelBattleSearch(){
+   try{await battleMatchRequest("cancel");}catch(e){}
+   closeBattleSearch();
+ }
+ document.getElementById("oxideBattleSearchClose").addEventListener("click",cancelBattleSearch);
+ battleSearchOverlay.addEventListener("click",e=>{if(e.target===battleSearchOverlay)cancelBattleSearch();});
+ battleSearchCancel.addEventListener("click",cancelBattleSearch);
+
  function setBattleCondition(node,complete){if(node)node.classList.toggle("is-complete",!!complete);}
- if(requirementsOk)requirementsOk.addEventListener("click",closeBattleRequirements);
+ if(requirementsOk)requirementsOk.addEventListener("click",function(){closeBattleRequirements();openBattleSearch();});
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battleTopButton&&requirements)battleTopButton.addEventListener("click",async function(){
    try{
      const settingsResponse=await fetch("/api/skin-battle-settings",{method:"GET",credentials:"same-origin",cache:"no-store"});
      const settings=await settingsResponse.json();
      if(!settingsResponse.ok||!settings.success)throw new Error("BATTLE_SETTINGS_FAILED");
-     if(settings.enabled===false){requirements.hidden=true;return;}
+     if(settings.enabled===false){requirements.hidden=true;openBattleSearch();return;}
      requirements.hidden=false;
      const [profileResponse,countResponse]=await Promise.all([
        fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"}),
@@ -9065,3 +9138,24 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
   window.addEventListener("pageshow",heartbeat);
 })();
 </script>
+
+<style id="oxide-battle-search-style">
+.oxide-battle-search-overlay{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 15%,rgba(55,89,170,.34),transparent 55%),rgba(2,5,17,.94);backdrop-filter:blur(12px)}
+.oxide-battle-search-overlay[hidden]{display:none!important}
+.oxide-battle-search-card{width:min(100%,440px);max-height:calc(100dvh - 36px);overflow:auto;padding:19px 17px 20px;border:1px solid rgba(136,155,255,.45);border-radius:25px;background:linear-gradient(155deg,#111d3c 0%,#080e20 58%,#10152f 100%);box-shadow:0 22px 70px rgba(0,0,0,.65),0 0 35px rgba(85,91,255,.18);text-align:center;color:#fff}
+.oxide-battle-search-top{display:flex;justify-content:space-between;align-items:center;color:#aebcf4;font:800 10px Arial,sans-serif;letter-spacing:2px}
+.oxide-battle-search-top button{width:34px;height:34px;border:1px solid #45527b;border-radius:50%;background:#182344;color:#fff;font-size:23px}
+.oxide-battle-search-card h2{margin:8px 0 5px;font-size:23px;font-weight:900}
+.oxide-battle-search-subtitle{margin:0 0 15px;color:#aab7d6;font-size:12px}
+.oxide-battle-search-art{width:100%;overflow:hidden;border:1px solid rgba(132,157,255,.42);border-radius:17px;background:#080e20;box-shadow:0 0 24px rgba(71,117,255,.17)}
+.oxide-battle-search-art img{display:block;width:100%;height:auto;max-height:36vh;object-fit:contain}
+.oxide-battle-search-vs{display:flex;align-items:center;justify-content:center;gap:25px;margin:15px auto 9px}
+.oxide-battle-search-vs span{display:grid;place-items:center;width:43px;height:43px;border:1px solid #6579c5;border-radius:50%;background:linear-gradient(145deg,#293d78,#111a36);font:900 11px Arial;color:#dbe5ff}
+.oxide-battle-search-vs b{font:1000 23px Arial;font-style:italic;color:#f7c66c;text-shadow:0 0 15px rgba(255,184,73,.45)}
+.oxide-battle-search-status{font-size:13px;font-weight:800;color:#dce5ff}
+.oxide-battle-search-timer{margin:8px 0;font:900 27px/1 Arial,sans-serif;letter-spacing:2px;color:#fff}
+.oxide-battle-search-progress{height:7px;margin:0 auto 17px;overflow:hidden;border-radius:20px;background:#273252}
+.oxide-battle-search-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a04eff,#3bbdff);box-shadow:0 0 12px #638dff;transition:width .3s}
+#oxideBattleSearchCancel{width:100%;min-height:45px;border:1px solid rgba(255,119,137,.55);border-radius:13px;background:linear-gradient(135deg,#7c2e4a,#4b2038);color:#fff;font-weight:900}
+@media(max-width:360px){.oxide-battle-search-card{padding:15px 12px}.oxide-battle-search-art img{max-height:32vh}}
+</style>
