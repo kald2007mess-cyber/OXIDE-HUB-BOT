@@ -2733,12 +2733,18 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 #oxideBattleImagePage.oxide-battle-image-page{
   position:fixed!important;inset:0!important;z-index:2147483647!important;
   display:block!important;width:100vw!important;height:100dvh!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;isolation:isolate!important;
   border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 12% 50%,rgba(255,20,35,.32),transparent 58%),radial-gradient(ellipse at 88% 50%,rgba(0,95,255,.34),transparent 58%),linear-gradient(90deg,#180307 0%,#050611 50%,#02091b 100%)!important;
 }
 #oxideBattleImagePage[hidden]{display:none!important}
+#oxideBattleImagePage.oxide-battle-image-page::before{
+  content:""!important;position:absolute!important;inset:-24px!important;z-index:0!important;
+  background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png")!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  filter:blur(22px) brightness(.48)!important;transform:scale(1.06)!important;
+}
 #oxideBattleImagePage>img{
-  position:absolute!important;inset:0!important;
+  position:absolute!important;inset:0!important;z-index:1!important;
   display:block!important;width:100%!important;height:100%!important;
   max-width:100%!important;max-height:100%!important;
   object-fit:contain!important;object-position:center!important;
