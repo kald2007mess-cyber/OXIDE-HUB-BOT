@@ -84,8 +84,8 @@ async function readSnapshot(DB, match, viewerId, now) {
       is_critical AS critical, created_at AS createdAt
     FROM oxide_battle_events WHERE match_id=? ORDER BY turn_no DESC LIMIT 40
   `).bind(match.id).all();
-  const redHp = Math.max(0, Number(match.red_hp || red.health));
-  const blueHp = Math.max(0, Number(match.blue_hp || blue.health));
+  const redHp = Math.max(0, Number(match.red_hp == null ? red.health : match.red_hp));
+  const blueHp = Math.max(0, Number(match.blue_hp == null ? blue.health : match.blue_hp));
   return {
     success: true,
     match: {
