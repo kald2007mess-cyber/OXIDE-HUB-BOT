@@ -2843,19 +2843,20 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     <div class="oxide-battle-image-status">جارٍ البحث عن خصم مناسب ...</div>
   </section>
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
-    <div class="oxide-battle-search-card">
-      <button type="button" class="oxide-battle-search-close" id="oxideBattleSearchClose" aria-label="إغلاق البحث">×</button>
-      <div class="oxide-battle-search-art">
-        <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png" alt="ساحة البحث عن معركة" loading="eager">
-        <div class="oxide-battle-player-avatar"><img id="oxideBattleMyAvatar" alt="صورة حسابك"></div>
-        <div class="oxide-battle-center-timer" id="oxideBattleSearchTimer">00:00</div>
+    <div class="oxide-battle-search-card oxide-matchmaking-screen">
+      <button type="button" class="oxide-battle-search-close" id="oxideBattleSearchClose" aria-label="إلغاء البحث">×</button>
+      <header class="oxide-matchmaking-heading"><span>⚔ OXIDE BATTLE ⚔</span><strong id="oxideBattleSearchTitle">SEARCHING FOR OPPONENT</strong><small>جارٍ البحث عن خصم مناسب</small></header>
+      <div class="oxide-matchmaking-players">
+        <article class="oxide-matchmaking-player oxide-matchmaking-red"><b>🔴 RED TEAM</b><div class="oxide-matchmaking-avatar"><img id="oxideBattleMyAvatar" alt="صورة حسابك"><span>YOU</span></div><strong id="oxideMatchMyName">أنت</strong><small id="oxideMatchMyLevel">LVL --</small><em>اللاعب الخاص بك</em></article>
+        <div class="oxide-matchmaking-vs">VS</div>
+        <article class="oxide-matchmaking-player oxide-matchmaking-blue"><b>🔵 BLUE TEAM</b><div class="oxide-matchmaking-avatar oxide-matchmaking-unknown"><span>?</span></div><strong>??????</strong><small>LVL ??</small><em>بانتظار الخصم</em></article>
       </div>
-      <h2 id="oxideBattleSearchTitle">جاري البحث عن خصم</h2>
-      <p class="oxide-battle-search-status" id="oxideBattleSearchStatus">نبحث عن محارب لمواجهتك...</p>
-      <button type="button" id="oxideBattleSearchCancel">إلغاء البحث</button>
+      <div class="oxide-matchmaking-clock"><small>SEARCH TIME</small><strong id="oxideBattleSearchTimer">00:00</strong><div class="oxide-matchmaking-track"><span></span></div><p id="oxideBattleSearchStatus">جارٍ البحث عن خصم مناسب ...</p></div>
+      <div class="oxide-matchmaking-footer">MATCHMAKING SYSTEM · البحث عن محارب لمواجهتك</div>
+      <button type="button" id="oxideBattleSearchCancel">✕ إلغاء البحث</button>
     </div>
   </section>
-  <section id="oxideBattleRequirements" class="oxide-battle-requirements" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleRequirementsTitle">
+<section id="oxideBattleRequirements" class="oxide-battle-requirements" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleRequirementsTitle">
     <div class="oxide-battle-requirements-card">
       <h2 id="oxideBattleRequirementsTitle">شروط فتح معركة ⛔</h2>
       <p class="oxide-battle-condition" id="oxideBattleLevelCondition"><span class="oxide-battle-condition-text">📌 يجب أن يصل مستواك إلى <strong>Lv 3</strong> على الأقل.</span><svg class="oxide-battle-condition-check" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m8.5 14.2 3.6 3.6 7.5-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
@@ -7933,47 +7934,18 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    try{
      const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
      const profile=await response.json();
-     const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
-     const photo=profile?.photoUrl||tgUser?.photo_url||"";
-     if(photo){avatar.src=photo;avatar.style.visibility="visible";}
-     else{avatar.removeAttribute("src");avatar.style.visibility="hidden";}
-   }catch(e){
-     const photo=window.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url||"";
-     if(photo){avatar.src=photo;avatar.style.visibility="visible";}
-     else{avatar.removeAttribute("src");avatar.style.visibility="hidden";}
-   }
- }
- const battleImagePage=document.getElementById("oxideBattleImagePage");
- if(battleImagePage)document.body.appendChild(battleImagePage);
- async function startBattleLoading(){
+     const tgUser=window.Telegram?.WebAasync function startBattleLoading(){
    const loading=document.getElementById("oxideBattleLoading");
    const bar=document.getElementById("oxideBattleLoadingBar");
    const percent=document.getElementById("oxideBattleLoadingPercent");
    if(!loading||!bar||!percent){openBattleSearch();return;}
-   loading.hidden=false;
-   let value=0;
-   bar.style.width="0%";percent.textContent="0%";
-   await new Promise(resolve=>{
-     const step=setInterval(()=>{
-       value=Math.min(100,value+2);
-       bar.style.width=value+"%";percent.textContent=value+"%";
-       if(value>=100){clearInterval(step);setTimeout(resolve,180);}
-     },35);
-   });
+   loading.hidden=false;let value=0;bar.style.width="0%";percent.textContent="0%";
+   await new Promise(resolve=>{const step=setInterval(()=>{value=Math.min(100,value+2);bar.style.width=value+"%";percent.textContent=value+"%";if(value>=100){clearInterval(step);setTimeout(resolve,180);}},35);});
    loading.hidden=true;
-   const imagePage=document.getElementById("oxideBattleImagePage");
-   if(imagePage)imagePage.hidden=false;
-   // Load the Telegram account photo directly into the artwork's empty left avatar circle.
-   const imageAvatar=document.getElementById("oxideBattleImageAvatar");
-   try{
-     const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
-     const profile=await response.json();
-     const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
-     const photo=profile?.photoUrl||tgUser?.photo_url||"";
-     if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
-   }catch(e){
-     const photo=window.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url||"";
-     if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
+   const imagePage=document.getElementById("oxideBattleImagePage");if(imagePage)imagePage.hidden=true;
+   await openBattleSearch();
+ }
+ if(imageAvatar&&photo){imageAvatar.src=photo;imageAvatar.style.visibility="visible";}
    }
    // Start the visible match-search clock at 00:00.
    const imageTimer=document.getElementById("oxideBattleImageTimer");
@@ -8211,6 +8183,13 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"]{
 body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"] span{
  transform:none!important;
 }
+</style>
+<style id="oxide-matchmaking-professional-ui">
+#oxideBattleSearchOverlay{position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:0!important;background:radial-gradient(ellipse at 10% 20%,rgba(155,48,220,.28),transparent 45%),radial-gradient(ellipse at 90% 65%,rgba(20,116,255,.25),transparent 48%),#080817!important;backdrop-filter:none!important}#oxideBattleSearchOverlay[hidden]{display:none!important}
+#oxideBattleSearchOverlay .oxide-battle-search-card.oxide-matchmaking-screen{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;gap:clamp(12px,3vh,26px)!important;width:100%!important;height:100dvh!important;max-width:620px!important;max-height:none!important;margin:0!important;padding:max(24px,env(safe-area-inset-top)) 15px max(18px,env(safe-area-inset-bottom))!important;overflow:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.oxide-matchmaking-heading{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}.oxide-matchmaking-heading span{font-size:clamp(23px,6vw,32px);font-weight:1000;letter-spacing:2px;color:#d58aff;text-shadow:0 0 18px #9b45ff}.oxide-matchmaking-heading strong{font-size:clamp(14px,4vw,19px);color:#fff;letter-spacing:1.5px}.oxide-matchmaking-heading small{font-size:13px;color:#b9a8d5}
+.oxide-matchmaking-players{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:center;gap:7px;width:100%}.oxide-matchmaking-player{min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 7px;border-radius:22px;background:linear-gradient(160deg,rgba(105,35,105,.42),rgba(35,13,42,.75));border:1px solid rgba(207,116,255,.55);box-shadow:0 0 24px rgba(173,72,255,.16);color:white}.oxide-matchmaking-blue{background:linear-gradient(160deg,rgba(25,91,157,.42),rgba(8,23,48,.8));border-color:rgba(85,177,255,.6);box-shadow:0 0 24px rgba(48,145,255,.16)}.oxide-matchmaking-player>b{font-size:clamp(10px,2.8vw,13px);letter-spacing:.7px}.oxide-matchmaking-red>b{color:#ff8ba7}.oxide-matchmaking-blue>b{color:#80caff}.oxide-matchmaking-avatar{position:relative;width:clamp(76px,22vw,116px);height:clamp(76px,22vw,116px);display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #d58aff;background:radial-gradient(circle,#61317b,#21132e 70%);box-shadow:0 0 20px rgba(196,94,255,.5);overflow:hidden}.oxide-matchmaking-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;visibility:hidden}.oxide-matchmaking-avatar span{position:absolute;font-size:12px;font-weight:1000;color:white;text-shadow:0 0 8px #b65cff}.oxide-matchmaking-unknown{border-color:#65bfff;background:radial-gradient(circle,#245b91,#10213c 70%);box-shadow:0 0 20px rgba(68,163,255,.5)}.oxide-matchmaking-unknown span{font-size:48px;color:#8fd2ff}.oxide-matchmaking-player>strong{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.oxide-matchmaking-player>small{color:#e0b6ff;font-weight:900}.oxide-matchmaking-blue>small{color:#9bd6ff}.oxide-matchmaking-player>em{font-size:10px;color:#c7bad8;font-style:normal}.oxide-matchmaking-vs{font-size:20px;font-weight:1000;text-align:center;color:#fff;text-shadow:0 0 12px #9d58ff,0 0 18px #168dff}
+.oxide-matchmaking-clock{width:100%;padding:17px 15px;border-radius:20px;text-align:center;background:linear-gradient(135deg,rgba(54,28,77,.82),rgba(17,27,55,.9));border:1px solid rgba(173,128,255,.35)}.oxide-matchmaking-clock>small{display:block;color:#c8a8f3;font-size:11px;font-weight:900;letter-spacing:2px}.oxide-matchmaking-clock>strong{display:block;margin:5px 0 10px;color:white;font:1000 clamp(34px,10vw,48px)/1.1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 0 14px #9c55ff;font-variant-numeric:tabular-nums}.oxide-matchmaking-track{height:6px;width:100%;border-radius:99px;background:#35254d;overflow:hidden}.oxide-matchmaking-track span{display:block;width:35%;height:100%;border-radius:99px;background:linear-gradient(90deg,#bd55ff,#4baaff);box-shadow:0 0 12px #a65cff;animation:oxideMatchSearchPulse 1.5s ease-in-out infinite alternate}@keyframes oxideMatchSearchPulse{from{transform:translateX(-35%)}to{transform:translateX(210%)}}.oxide-matchmaking-clock p{margin:12px 0 0;color:#d9b9ff;font-size:clamp(12px,3.4vw,15px);font-weight:900}.oxide-matchmaking-footer{text-align:center;color:#7f86a8;font-size:9px;letter-spacing:1.2px}#oxideBattleSearchOverlay #oxideBattleSearchCancel{display:block!important;width:100%!important;min-height:48px!important;margin:0!important;border:1px solid rgba(255,112,143,.5)!important;border-radius:14px!important;background:linear-gradient(135deg,#742d4a,#421b36)!important;color:#fff!important;font-weight:900!important}#oxideBattleSearchOverlay .oxide-battle-search-close{top:max(12px,env(safe-area-inset-top))!important;right:12px!important;z-index:5!important;width:34px!important;height:34px!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:50%!important;background:rgba(0,0,0,.35)!important;color:#fff!important}
 </style>
 </body>
 </html>
