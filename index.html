@@ -9584,3 +9584,65 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
  pointer-events:none!important;
 }
 </style>
+
+
+<style id="oxide-battle-fullscreen-layout">
+/* Full-screen battle view: match the immersive matchmaking screen */
+#oxideBattleArena{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;
+ padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:clamp(12px,2.2vh,24px)!important;border:0!important;border-radius:0!important;
+ background:linear-gradient(180deg,rgba(3,7,22,.72),rgba(3,7,18,.9)),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/main/background.png") center/cover fixed!important;
+}
+#oxideBattleArena[hidden]{display:none!important}
+#oxideBattleArena .oxide-arena-top,
+#oxideBattleArena .oxide-arena-fighters,
+#oxideBattleArena .oxide-battle-log-panel{width:100%!important;max-width:none!important}
+#oxideBattleArena .oxide-arena-top{min-height:46px}
+#oxideBattleArena .oxide-arena-brand{font-size:15px}
+#oxideBattleArena .oxide-arena-brand-mark{width:38px;height:38px;font-size:13px}
+#oxideBattleArena .oxide-arena-round{font-size:11px;padding:8px 13px}
+#oxideBattleArena #oxideArenaClose{width:40px;height:40px;font-size:26px}
+#oxideBattleArena .oxide-arena-vsline{font-size:12px;gap:16px}
+#oxideBattleArena .oxide-arena-fighters{
+ flex:1 0 auto;min-height:clamp(360px,48svh,620px);
+ grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)!important;gap:clamp(7px,2vw,16px)!important;
+ align-items:stretch!important;
+}
+#oxideBattleArena .oxide-fighter-card{
+ min-height:100%;padding:clamp(12px,2.2vh,24px) clamp(8px,2vw,18px)!important;
+ border-radius:22px!important;display:flex;flex-direction:column;justify-content:flex-start;
+}
+#oxideBattleArena .oxide-fighter-team{font-size:clamp(10px,2.7vw,14px)}
+#oxideBattleArena .oxide-fighter-avatar-wrap{width:clamp(88px,24vw,165px)!important;height:clamp(88px,24vw,165px)!important;margin:clamp(14px,2.5vh,24px) auto 12px!important}
+#oxideBattleArena .oxide-fighter-name{font-size:clamp(13px,3.5vw,19px)!important}
+#oxideBattleArena .oxide-fighter-character{font-size:clamp(10px,2.5vw,13px)!important}
+#oxideBattleArena .oxide-fighter-hp-head{font-size:clamp(10px,2.6vw,14px)!important;margin:clamp(18px,3vh,28px) 0 8px!important}
+#oxideBattleArena .oxide-fighter-hp-head b{font-size:clamp(11px,2.8vw,15px)!important}
+#oxideBattleArena .oxide-fighter-hp-track{height:11px!important}
+#oxideBattleArena .oxide-fighter-stats{gap:6px!important;margin-top:clamp(14px,2.5vh,22px)!important}
+#oxideBattleArena .oxide-fighter-stats>div{padding:10px 2px!important;gap:5px!important;border-radius:11px!important}
+#oxideBattleArena .oxide-fighter-stats svg{width:clamp(18px,4.8vw,25px)!important;height:clamp(18px,4.8vw,25px)!important}
+#oxideBattleArena .oxide-fighter-stats small{font-size:clamp(8px,2vw,11px)!important}
+#oxideBattleArena .oxide-fighter-stats b{font-size:clamp(11px,2.8vw,15px)!important}
+#oxideBattleArena .oxide-fighter-weapon{margin-top:auto;padding:9px 4px!important;font-size:clamp(8px,2.1vw,11px)!important}
+#oxideBattleArena .oxide-arena-center{gap:10px!important}
+#oxideBattleArena .oxide-arena-vs{font-size:clamp(21px,5vw,30px)!important}
+#oxideBattleArena .oxide-arena-countdown{width:clamp(38px,10vw,54px);height:clamp(38px,10vw,54px);display:grid;place-items:center;font-size:clamp(14px,3.5vw,19px)}
+#oxideBattleArena .oxide-arena-center small{font-size:clamp(7px,1.8vw,9px)}
+#oxideBattleArena .oxide-arena-status{font-size:clamp(8px,2vw,11px)}
+#oxideBattleArena .oxide-battle-log-panel{padding:14px!important;border-radius:18px!important}
+#oxideBattleArena .oxide-battle-log-panel header>span{font-size:12px}
+#oxideBattleArena .oxide-battle-log-panel header small{font-size:10px}
+#oxideBattleArena .oxide-battle-log{max-height:24svh!important;min-height:80px!important}
+#oxideBattleArena .oxide-log-item{font-size:11px;padding:10px}
+#oxideBattleArena .oxide-arena-footer{margin-top:auto;padding:8px 0;font-size:10px}
+@media(max-width:380px){
+ #oxideBattleArena{padding-left:8px!important;padding-right:8px!important}
+ #oxideBattleArena .oxide-arena-fighters{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)!important;gap:4px!important}
+ #oxideBattleArena .oxide-fighter-card{padding-left:5px!important;padding-right:5px!important}
+}
+</style>
