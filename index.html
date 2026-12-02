@@ -7649,16 +7649,27 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      const empty=document.createElement("p");empty.className="oxide-weapons-empty";empty.textContent="لا توجد أسلحة منشورة في هذا التصنيف حالياً.";publishedWeaponsHost.appendChild(empty);return;
    }
    items.forEach(item=>{
-     const card=document.createElement("article");card.className="oxide-published-weapon-card";
+     const card=document.createElement("article");card.className="oxide-published-warrior oxide-published-weapon-card";
      const rarityStyles={common:["rgba(12,25,48,.35)","rgba(145,160,220,.3)","rgba(0,145,255,.08)"],uncommon:["rgba(15,65,45,.32)","rgba(80,210,145,.55)","rgba(40,210,130,.13)"],rare:["rgba(15,45,90,.38)","rgba(75,155,255,.6)","rgba(55,130,255,.16)"],very_rare:["rgba(35,25,95,.4)","rgba(135,105,255,.65)","rgba(115,80,255,.18)"],epic:["rgba(75,20,95,.4)","rgba(210,95,255,.65)","rgba(190,65,255,.18)"],legendary:["rgba(100,55,10,.4)","rgba(255,180,65,.7)","rgba(255,155,35,.2)"],diamond:["rgba(5,75,85,.4)","rgba(90,235,245,.7)","rgba(65,220,245,.2)"]};
      const rarityKey=String(item.rarity||"common"),tone=rarityStyles[rarityKey]||rarityStyles.common;
      card.style.setProperty("--oxide-rarity-bg",tone[0]);card.style.setProperty("--oxide-rarity-border",tone[1]);card.style.setProperty("--oxide-rarity-glow",tone[2]);
-     const image=document.createElement("img");image.className="oxide-published-weapon-image";image.src=item.imageUrl||"";image.alt=String(item.name||"سلاح");image.loading="lazy";image.onerror=()=>{image.style.visibility="hidden"};
-     const details=document.createElement("div");details.className="oxide-published-weapon-details";
-     const name=document.createElement("b");name.className="oxide-published-weapon-name";name.textContent=String(item.name||"سلاح");
-     const stats=document.createElement("span");stats.className="oxide-published-weapon-stats";stats.textContent="💥 "+Number(item.damage||0)+" ضرر";
-     const rarity=document.createElement("small");rarity.className="oxide-published-weapon-rarity";rarity.textContent=({common:"عادي",uncommon:"غير شائع",rare:"نادر",very_rare:"نادر جداً",epic:"ملحمي",legendary:"أسطوري",diamond:"ماسي"})[rarityKey]||"سلاح";
-     details.append(name,stats,rarity);card.append(image,details);publishedWeaponsHost.appendChild(card);
+     const layout=document.createElement("div");layout.className="oxide-warrior-character-layout";
+     const weaponSide=document.createElement("div");weaponSide.className="oxide-warrior-character-side";
+     const image=document.createElement("img");image.src=item.imageUrl||"";image.alt=String(item.name||"سلاح");image.loading="lazy";image.onerror=()=>{image.style.visibility="hidden"};
+     const name=document.createElement("h3");name.textContent=String(item.name||"سلاح");
+     const rarity=document.createElement("span");rarity.className="oxide-rarity-label";rarity.textContent=({common:"عادي",uncommon:"غير شائع",rare:"نادر",very_rare:"نادر جداً",epic:"ملحمي",legendary:"أسطوري",diamond:"ماسي"})[rarityKey]||"عادي";
+     weaponSide.append(image,name,rarity);
+     const statsSide=document.createElement("div");statsSide.className="oxide-warrior-vitals-side";
+     const weaponTypes={hammer:"مطرقة",pistol:"مسدس",smg:"رشاش",assault:"سلاح هجوم",sniper:"قناصة"};
+     const handRule=String(item.handRule||({hammer:"بيد واحدة",pistol:"بيد واحدة",smg:"بكلتا اليدين",assault:"بكلتا اليدين",sniper:"بيد واحدة + على الكتف"})[item.weaponType]||"غير محدد");
+     [["⚔️",String(Number(item.damage||0)),"الضرر"],["✋",handRule,"طريقة الحمل"],["🔨",weaponTypes[item.weaponType]||"سلاح","النوع"]].forEach(([symbol,value,label],index)=>{
+       const line=document.createElement("div");line.className="oxide-warrior-vital-line "+(index===0?"vital-power":index===1?"vital-health":"vital-defense");
+       const icon=document.createElement("span");icon.textContent=symbol;
+       const val=document.createElement("b");val.textContent=value;
+       const caption=document.createElement("small");caption.textContent=label;
+       line.append(icon,val,caption);statsSide.appendChild(line);
+     });
+     layout.append(weaponSide,statsSide);card.appendChild(layout);publishedWeaponsHost.appendChild(card);
    });
  }
  async function loadWarriorWeapons(){
