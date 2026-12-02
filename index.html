@@ -2574,7 +2574,13 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 .oxide-warrior-stats span{padding:10px 8px;border:1px solid rgba(124,153,255,.25);border-radius:10px;background:rgba(45,52,100,.28);color:#b9c9e1;font-size:12px}
 .oxide-warrior-stats b{color:#fff;margin-inline-start:5px;font-size:15px}
 .oxide-warrior-icon-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
-.oxide-warrior-icon-stats span{display:grid;place-items:center;min-height:48px;padding:7px;font-size:25px;line-height:1}
+.oxide-warrior-icon-stats span{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:7px;font-size:14px;line-height:1;border-radius:11px;background:rgba(5,12,31,.42)}
+.oxide-warrior-icon-stats svg{display:block;width:27px;height:27px;flex:0 0 27px;filter:drop-shadow(0 2px 5px currentColor)}
+.oxide-warrior-icon-stats b{font-size:16px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.oxide-warrior-icon-stats .home-stat-defense{color:#63caff;border:1px solid rgba(99,202,255,.3)}
+.oxide-warrior-icon-stats .home-stat-health{color:#ff6486;border:1px solid rgba(255,100,134,.3)}
+.oxide-warrior-icon-stats .home-stat-power{color:#ffc15b;border:1px solid rgba(255,193,91,.3)}
+@media(max-width:360px){.oxide-warrior-icon-stats{gap:6px}.oxide-warrior-icon-stats span{gap:4px;padding:6px 3px}.oxide-warrior-icon-stats svg{width:23px;height:23px;flex-basis:23px}.oxide-warrior-icon-stats b{font-size:14px}}
 .oxide-warrior-level{margin-top:12px;padding:10px 12px;border:1px solid rgba(124,153,255,.2);border-radius:11px;background:rgba(3,10,27,.48);text-align:right}
 .oxide-warrior-level-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#b9c9e1;font-size:11px}
 .oxide-warrior-level-label b{color:#9edcff;font-size:13px;letter-spacing:1px}
@@ -2711,9 +2717,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <span class="oxide-warrior-tag">YOUR CHARACTER</span>
       <h2>المحارب الأساسي</h2>
       <div class="oxide-warrior-stats oxide-warrior-icon-stats" aria-label="إحصائيات المحارب">
-        <span aria-label="الصحة">❤️</span>
-        <span aria-label="الدفاع">🛡️</span>
-        <span aria-label="القوة">💪</span>
+        <span class="home-stat-defense" aria-label="الدفاع"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeShieldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be0ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M24 4 41 10v12c0 11-7 18-17 22C14 40 7 33 7 22V10z" fill="url(#homeShieldFill)" stroke="#c7f1ff" stroke-width="2" stroke-linejoin="round"/><path d="m16 24 5 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-home-stat="defense">100</b></span>
+        <span class="home-stat-health" aria-label="الصحة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeHeartFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ba5"/><stop offset="1" stop-color="#e91e63"/></linearGradient></defs><path d="M24 41S5 29 5 16.5C5 5 19 2 24 13 29 2 43 5 43 16.5 43 29 24 41 24 41z" fill="url(#homeHeartFill)" stroke="#ffc0d1" stroke-width="2"/></svg><b data-home-stat="health">100</b></span>
+        <span class="home-stat-power" aria-label="القوة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M8 26c-3-3-3-8 0-11l5-5c3-3 8-3 11 0l3 3 4-4c2-2 5-2 7 0s2 5 0 7l-4 4 3 3c3 3 3 8 0 11l-5 5c-3 3-8 3-11 0l-3-3-4 4c-2 2-5 2-7 0s-2-5 0-7l4-4z" fill="#f59e0b" stroke="#ffe0a3" stroke-width="1.8" stroke-linejoin="round"/><path d="m18 17 13 14" stroke="#fff2cf" stroke-width="3" stroke-linecap="round"/></svg><b data-home-stat="strength">100</b></span>
       </div>
       <div class="oxide-warrior-level">
         <div class="oxide-warrior-level-label"><b>LVL 0</b><span>المستوى</span></div>
@@ -7620,6 +7626,11 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
 (async function(){try{
 const r=await fetch("/api/skin-characters",{cache:"no-store"});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.characters))return;
 const styles={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
+function oxideUpdateHomeStats(character){
+ const card=document.querySelector(".oxide-warrior-card");if(!card||!character)return;
+ const values={health:character.health,defense:character.defense,strength:character.strength};
+ Object.entries(values).forEach(([key,value])=>{const node=card.querySelector('[data-home-stat="'+key+'"]');if(node)node.textContent=String(Number(value??0));});
+}
 const equippedId=d.equippedCharacterId||"default-warrior";
 const defaultWarrior=d.characters.find(x=>x.id==="default-warrior");
 const base=d.characters.find(x=>x.id===equippedId)||defaultWarrior;
@@ -7629,6 +7640,7 @@ if(defaultWarrior){
  if(center){const img=center.querySelector("img"),name=center.querySelector("h3");if(img)img.src=defaultWarrior.imageUrl;if(name)name.textContent=defaultWarrior.name;center.classList.add("oxide-rarity-surface");center.style.setProperty("--oxide-rarity-bg",st[1]);center.style.setProperty("--oxide-rarity-border",st[2]);center.style.setProperty("--oxide-rarity-glow",st[3]);let tag=center.querySelector(".oxide-rarity-label");if(!tag){tag=document.createElement("span");tag.className="oxide-rarity-label";if(name)name.after(tag);}tag.textContent=st[0];}
 }
 if(base){
+ oxideUpdateHomeStats(base);
  const st=styles[base.rarity]||styles.common;
  const home=document.querySelector(".oxide-warrior-card");
  if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",st[1]);home.style.setProperty("--oxide-rarity-border",st[2]);home.style.setProperty("--oxide-rarity-glow",st[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];info.insertBefore(tag,info.querySelector("h2"));}}
@@ -7668,6 +7680,7 @@ function oxideApplyEquippedCharacter(id,characters){
  const selected=characters.find(x=>x.id===id)||characters.find(x=>x.id==="default-warrior");
  if(!selected)return;
  const st=styles[selected.rarity]||styles.common;
+ oxideUpdateHomeStats(selected);
  const targets=[
   {root:document.querySelector(".oxide-warrior-card"),image:".oxide-warrior-character img",name:".oxide-warrior-info h2"}
  ];
