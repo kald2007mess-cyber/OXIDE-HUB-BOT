@@ -7912,10 +7912,62 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||"MATCHMAKING_FAILED");return d;
  }
  function showBattleMatchFound(match){
-   stopBattleSearchTimers();
-   battleSearchStatus.textContent=match?.opponentIsBot?"تم العثور على خصم! جارٍ تجهيز المواجهة":"تم العثور على محارب متصل! جارٍ تجهيز المواجهة";
+   if(!battleSearchActive)return;
+   if(battleSearchPollId)clearTimeout(battleSearchPollId);
+   battleSearchPollId=null;
+   if(battleSearchTimerId)clearInterval(battleSearchTimerId);
+   battleSearchStartedAt=Date.now();
+   const opponent=match?.opponent||{};
+   const opponentName=opponent.username?("@"+String(opponent.username).replace(/^@/,"")):(opponent.name||opponent.first_name||"الخصم");
+   const opponentLevel=opponent.level??opponent.warriorLevel??opponent.lvl??"--";
+   const blueCard=document.querySelector("#oxideBattleSearchOverlay .oxide-matchmaking-blue");
+   if(blueCard){
+     const name=blueCard.querySelector("strong");
+     const level=blueCard.querySelector("small");
+     const waiting=blueCard.querySelector("em");
+     if(name)name.textContent=opponentName;
+     if(level)level.textContent="LVL "+opponentLevel;
+     if(waiting)waiting.textContent=match?.opponentIsBot?"خصم آلي":"تم العثور على الخصم";
+     const avatar=blueCard.querySelector(".oxide-matchmaking-avatar");
+     if(avatar&&opponent.photoUrl){
+       avatar.classList.remove("oxide-matchmaking-unknown");
+       avatar.innerHTML="";
+       const image=document.createElement("img");
+       image.src=opponent.photoUrl;image.alt=opponentName;
+       image.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";
+       avatar.appendChild(image);
+     }
+   }
+   battleSearchStatus.textContent=match?.opponentIsBot?"تم العثور على خصم! تبدأ المواجهة بعد 10 ثوانٍ":"تم العثور على محارب! تبدأ المواجهة بعد 10 ثوانٍ";
    battleSearchCancel.textContent="إغلاق";
    battleSearchCancel.onclick=closeBattleSearch;
+   battleSearchTimer.textContent="00:00";
+   const foundAt=Date.now();
+   battleSearchTimerId=setInterval(()=>{
+     if(!battleSearchActive){stopBattleSearchTimers();return;}
+     const elapsed=Math.min(10,Math.floor((Date.now()-foundAt)/1000));
+     battleSearchTimer.textContent="00:"+String(elapsed).padStart(2,"0");
+     if(elapsed>=10){
+       stopBattleSearchTimers();
+       battleSearchActive=false;
+       battleSearchOverlay.hidden=true;
+       const imagePage=document.getElementById("oxideBattleImagePage");
+       const imageTimer=document.getElementById("oxideBattleImageTimer");
+       const imageStatus=imagePage?.querySelector(".oxide-battle-image-status");
+       const myAvatar=document.getElementById("oxideBattleMyAvatar");
+       const battleAvatar=document.getElementById("oxideBattleImageAvatar");
+       if(myAvatar&&battleAvatar&&myAvatar.src)battleAvatar.src=myAvatar.src;
+       if(imageTimer)imageTimer.textContent="00:00";
+       if(imageStatus)imageStatus.textContent="بدأت المعركة!";
+       if(imagePage)imagePage.hidden=false;
+       if(window.oxideBattleImageClock)clearInterval(window.oxideBattleImageClock);
+       let battleSeconds=0;
+       window.oxideBattleImageClock=setInterval(()=>{
+         battleSeconds++;
+         if(imageTimer)imageTimer.textContent=String(Math.floor(battleSeconds/60)).padStart(2,"0")+":"+String(battleSeconds%60).padStart(2,"0");
+       },1000);
+     }
+   },200);
  }
  async function pollBattleSearch(){
    if(!battleSearchActive)return;
@@ -7932,25 +7984,31 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    const avatar=document.getElementById("oxideBattleMyAvatar");
    if(!avatar)return;
    let photo="";
+   let username="";
+   let displayName="";
+   let level="--";
    const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
-   if(tgUser&&tgUser.photo_url)photo=tgUser.photo_url;
+   if(tgUser){
+     photo=tgUser.photo_url||"";
+     username=tgUser.username?("@"+tgUser.username):"";
+     displayName=[tgUser.first_name,tgUser.last_name].filter(Boolean).join(" ");
+   }
    try{
      const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
      if(response.ok){
        const profile=await response.json();
        const user=profile.user||profile.profile||profile;
        photo=photo||user.photo_url||user.avatar_url||user.image_url||"";
+       username=username||(user.username?("@"+String(user.username).replace(/^@/,"")):"");
+       displayName=displayName||user.name||[user.first_name,user.last_name].filter(Boolean).join(" ");
+       level=user.level??user.warrior_level??user.warriorLevel??user.lvl??"--";
      }
-   }catch(error){console.warn("Battle avatar load failed",error);}
+   }catch(error){console.warn("Battle profile load failed",error);}
+   const nameNode=document.getElementById("oxideMatchMyName");
+   const levelNode=document.getElementById("oxideMatchMyLevel");
+   if(nameNode)nameNode.textContent=username||displayName||"لاعب";
+   if(levelNode)levelNode.textContent="LVL "+level;
    if(photo){avatar.src=photo;avatar.style.visibility="visible";}
-   // Start the visible match-search clock at 00:00.
-   const imageTimer=document.getElementById("oxideBattleImageTimer");
-   if(imageTimer){
-     if(window.oxideBattleImageClock)clearInterval(window.oxideBattleImageClock);
-     const startedAt=Date.now();
-     const tick=()=>{const seconds=Math.floor((Date.now()-startedAt)/1000);imageTimer.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");};
-     tick();window.oxideBattleImageClock=setInterval(tick,1000);
-   }
  }
  async function startBattleLoading(){
    const loading=document.getElementById("oxideBattleLoading");
