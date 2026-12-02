@@ -2806,16 +2806,24 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
 
 
+  <section id="oxideBattleLoading" class="oxide-battle-loading" hidden role="status" aria-live="polite">
+    <div class="oxide-battle-loading-card">
+      <div class="oxide-battle-loading-mark">OXIDE <span>HUB</span></div>
+      <h2>جاري تحميل</h2>
+      <div class="oxide-battle-loading-track"><span id="oxideBattleLoadingBar"></span></div>
+      <div class="oxide-battle-loading-percent" id="oxideBattleLoadingPercent">0%</div>
+    </div>
+  </section>
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
     <div class="oxide-battle-search-card">
-      <div class="oxide-battle-search-top"><span>OXIDE HUB • MATCHMAKING</span><button type="button" id="oxideBattleSearchClose" aria-label="إغلاق البحث">×</button></div>
-      <h2 id="oxideBattleSearchTitle">البحث عن خصم</h2>
-      <p class="oxide-battle-search-subtitle">استعد للمواجهة… نبحث عن محارب يناسبك</p>
-      <div class="oxide-battle-search-art"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/main/images/file_00000000952081f4918c3a9a5afb913c.png" alt="واجهة البحث عن خصم في OXIDE HUB" loading="eager"></div>
-      <div class="oxide-battle-search-vs"><span>YOU</span><b>VS</b><span>?</span></div>
-      <div class="oxide-battle-search-status" id="oxideBattleSearchStatus">جاري البحث عن خصم ...</div>
-      <div class="oxide-battle-search-timer" id="oxideBattleSearchTimer">00:30</div>
-      <div class="oxide-battle-search-progress"><span id="oxideBattleSearchProgress"></span></div>
+      <button type="button" class="oxide-battle-search-close" id="oxideBattleSearchClose" aria-label="إغلاق البحث">×</button>
+      <div class="oxide-battle-search-art">
+        <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png" alt="ساحة البحث عن معركة" loading="eager">
+        <div class="oxide-battle-player-avatar"><img id="oxideBattleMyAvatar" alt="صورة حسابك"></div>
+        <div class="oxide-battle-center-timer" id="oxideBattleSearchTimer">00:00</div>
+      </div>
+      <h2 id="oxideBattleSearchTitle">جاري البحث عن خصم</h2>
+      <p class="oxide-battle-search-status" id="oxideBattleSearchStatus">نبحث عن محارب لمواجهتك...</p>
       <button type="button" id="oxideBattleSearchCancel">إلغاء البحث</button>
     </div>
   </section>
@@ -7865,9 +7873,9 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  let battleSearchTimerId=null;
  let battleSearchPollId=null;
  function stopBattleSearchTimers(){if(battleSearchTimerId)clearInterval(battleSearchTimerId);if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchTimerId=null;battleSearchPollId=null;}
- function updateBattleSearchClock(seconds){
-   const left=Math.max(0,Number(seconds)||0);battleSearchTimer.textContent="00:"+String(left).padStart(2,"0");
-   battleSearchProgress.style.width=((30-left)/30*100)+"%";
+ function updateBattleSearchClock(){
+   const elapsed=Math.max(0,Math.floor((Date.now()-battleSearchStartedAt)/1000));
+   battleSearchTimer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
  }
  function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;}
  async function battleMatchRequest(action){
@@ -7877,7 +7885,6 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  function showBattleMatchFound(match){
    stopBattleSearchTimers();
    battleSearchStatus.textContent=match?.opponentIsBot?"تم العثور على خصم! جارٍ تجهيز المواجهة":"تم العثور على محارب متصل! جارٍ تجهيز المواجهة";
-   battleSearchTimer.textContent="✓";battleSearchProgress.style.width="100%";
    battleSearchCancel.textContent="إغلاق";
    battleSearchCancel.onclick=closeBattleSearch;
  }
@@ -7892,19 +7899,51 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    }catch(e){battleSearchStatus.textContent="حدث خطأ أثناء البحث. حاول مجددًا.";}
    battleSearchPollId=setTimeout(pollBattleSearch,2000);
  }
+ async function loadBattleAccountAvatar(){
+   const avatar=document.getElementById("oxideBattleMyAvatar");
+   if(!avatar)return;
+   try{
+     const response=await fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"});
+     const profile=await response.json();
+     const tgUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
+     const photo=profile?.photoUrl||tgUser?.photo_url||"";
+     if(photo){avatar.src=photo;avatar.style.visibility="visible";}
+     else{avatar.removeAttribute("src");avatar.style.visibility="hidden";}
+   }catch(e){
+     const photo=window.Telegram?.WebApp?.initDataUnsafe?.user?.photo_url||"";
+     if(photo){avatar.src=photo;avatar.style.visibility="visible";}
+     else{avatar.removeAttribute("src");avatar.style.visibility="hidden";}
+   }
+ }
+ async function startBattleLoading(){
+   const loading=document.getElementById("oxideBattleLoading");
+   const bar=document.getElementById("oxideBattleLoadingBar");
+   const percent=document.getElementById("oxideBattleLoadingPercent");
+   if(!loading||!bar||!percent){openBattleSearch();return;}
+   loading.hidden=false;
+   let value=0;
+   bar.style.width="0%";percent.textContent="0%";
+   await new Promise(resolve=>{
+     const step=setInterval(()=>{
+       value=Math.min(100,value+2);
+       bar.style.width=value+"%";percent.textContent=value+"%";
+       if(value>=100){clearInterval(step);setTimeout(resolve,180);}
+     },35);
+   });
+   loading.hidden=true;
+   openBattleSearch();
+ }
  async function openBattleSearch(){
    battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
-   battleSearchStatus.textContent="جاري البحث عن خصم ...";battleSearchCancel.textContent="إلغاء البحث";battleSearchCancel.onclick=cancelBattleSearch;
-   updateBattleSearchClock(30);
+   battleSearchStatus.textContent="نبحث عن محارب لمواجهتك...";battleSearchCancel.textContent="إلغاء البحث";battleSearchCancel.onclick=cancelBattleSearch;
+   updateBattleSearchClock();
+   loadBattleAccountAvatar();
+   battleSearchTimerId=setInterval(updateBattleSearchClock,250);
    try{
      const joined=await battleMatchRequest("join");
      if(joined.matched&&joined.match){showBattleMatchFound(joined.match);return;}
-     battleSearchTimerId=setInterval(()=>{
-       const elapsed=Math.floor((Date.now()-battleSearchStartedAt)/1000);
-       updateBattleSearchClock(Math.max(0,30-elapsed));
-     },250);
      pollBattleSearch();
-   }catch(e){battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;battleSearchTimer.textContent="—";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;}
+   }catch(e){battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;}
  }
  async function cancelBattleSearch(){
    try{await battleMatchRequest("cancel");}catch(e){}
@@ -7919,7 +7958,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    event.preventDefault();
    event.stopPropagation();
    closeBattleRequirements();
-   openBattleSearch();
+   startBattleLoading();
  });
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battleTopButton&&requirements)battleTopButton.addEventListener("click",async function(){
@@ -7927,7 +7966,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      const settingsResponse=await fetch("/api/skin-battle-settings",{method:"GET",credentials:"same-origin",cache:"no-store"});
      const settings=await settingsResponse.json();
      if(!settingsResponse.ok||!settings.success)throw new Error("BATTLE_SETTINGS_FAILED");
-     if(settings.enabled===false){requirements.hidden=true;openBattleSearch();return;}
+     if(settings.enabled===false){requirements.hidden=true;startBattleLoading();return;}
      requirements.hidden=false;
      const [profileResponse,countResponse]=await Promise.all([
        fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"}),
@@ -9167,4 +9206,29 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 .oxide-battle-search-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a04eff,#3bbdff);box-shadow:0 0 12px #638dff;transition:width .3s}
 #oxideBattleSearchCancel{width:100%;min-height:45px;border:1px solid rgba(255,119,137,.55);border-radius:13px;background:linear-gradient(135deg,#7c2e4a,#4b2038);color:#fff;font-weight:900}
 @media(max-width:360px){.oxide-battle-search-card{padding:15px 12px}.oxide-battle-search-art img{max-height:32vh}}
+</style>
+
+<style id="oxide-battle-loading-and-arena-style">
+.oxide-battle-loading{position:fixed;inset:0;z-index:2147483200;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#172c58 0%,#080f25 48%,#020611 100%);color:#fff}
+.oxide-battle-loading[hidden]{display:none!important}
+.oxide-battle-loading-card{width:min(88vw,360px);text-align:center;padding:34px 24px;border:1px solid rgba(124,161,255,.35);border-radius:24px;background:linear-gradient(145deg,rgba(23,39,76,.96),rgba(5,12,29,.98));box-shadow:0 20px 70px #000b,0 0 35px #3978ff22}
+.oxide-battle-loading-mark{font:1000 15px Arial;letter-spacing:5px;color:#8dc9ff;text-shadow:0 0 18px #398cff}
+.oxide-battle-loading-mark span{color:#fff}
+.oxide-battle-loading-card h2{margin:25px 0 22px;font-size:25px;font-weight:950}
+.oxide-battle-loading-track{height:12px;border-radius:20px;background:#1b2949;overflow:hidden;box-shadow:inset 0 2px 5px #0009}
+.oxide-battle-loading-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#854cff,#3aa9ff,#a5f1ff);box-shadow:0 0 18px #53aaff;transition:width .04s linear}
+.oxide-battle-loading-percent{margin-top:13px;font:900 18px Arial;color:#d7eaff;letter-spacing:1px}
+.oxide-battle-search-overlay{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:0;background:#020611}
+.oxide-battle-search-overlay[hidden]{display:none!important}
+.oxide-battle-search-card{position:relative;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:0;background:radial-gradient(ellipse at 50% 20%,#15294d,#030713 75%);box-shadow:none;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.oxide-battle-search-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:5;width:38px;height:38px;border:1px solid #7385b9;border-radius:50%;background:#101d39dd;color:#fff;font-size:25px}
+.oxide-battle-search-art{position:relative;width:min(100%,760px);height:min(68dvh,760px);min-height:260px;overflow:hidden;border:1px solid rgba(125,165,255,.5);border-radius:20px;background:#070d1d;box-shadow:0 0 34px #367bff30}
+.oxide-battle-search-art>img{display:block;width:100%;height:100%;object-fit:contain}
+.oxide-battle-player-avatar{position:absolute;left:12%;top:50%;transform:translate(-50%,-50%);width:clamp(48px,13vw,88px);aspect-ratio:1;border:3px solid #7bdcff;border-radius:50%;overflow:hidden;background:#071326;box-shadow:0 0 18px #43bfff99}
+.oxide-battle-player-avatar img{display:block;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.oxide-battle-center-timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:104px;padding:10px 13px;border:1px solid rgba(255,255,255,.55);border-radius:14px;background:rgba(2,7,19,.78);box-shadow:0 0 22px #56aaff66;color:#fff;font:1000 clamp(25px,7vw,38px)/1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 0 13px #7fcaff}
+.oxide-battle-search-card h2{margin:0;font-size:23px;font-weight:950;color:#f3f7ff}
+.oxide-battle-search-status{min-height:20px;font-size:13px;font-weight:800;color:#a9c9f4}
+#oxideBattleSearchCancel{width:min(100%,360px);min-height:47px;border:1px solid rgba(255,119,137,.55);border-radius:13px;background:linear-gradient(135deg,#7c2e4a,#4b2038);color:#fff;font-weight:900}
+@media(max-width:380px){.oxide-battle-search-card{gap:11px;padding-left:10px;padding-right:10px}.oxide-battle-search-art{height:62dvh;min-height:230px}.oxide-battle-player-avatar{left:12%;width:clamp(44px,12vw,66px)}}
 </style>
