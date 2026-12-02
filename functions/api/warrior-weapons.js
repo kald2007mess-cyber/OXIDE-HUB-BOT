@@ -31,7 +31,7 @@ export async function onRequestPost({request,env}){
   if(!weapon)return json({success:false,error:"WEAPON_NOT_FOUND"},404);
   const now=Math.floor(Date.now()/1000);
   if(action==="buy"){
-   if(weapon.unlock_method!=="points")return json({success:false,error:"WEAPON_NOT_FOR_SALE"},400);
+
    const existing=await env.DB.prepare("SELECT 1 FROM oxide_user_warrior_weapons WHERE user_uuid=? AND weapon_id=?").bind(userId,id).first();
    if(existing)return json({success:true,alreadyOwned:true});
    const cost=Math.max(0,Math.floor(Number(weapon.points_price||0))),reference=crypto.randomUUID();
