@@ -9405,3 +9405,41 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
  pointer-events:none!important;
 }
 </style>
+
+<style id="oxide-home-only-controls-and-click-layer-fix">
+/* Home-only shortcuts: never leave these floating over other app pages. */
+#oxideRandomBattleTopButton{
+ display:none!important;
+ visibility:hidden!important;
+ opacity:0!important;
+ pointer-events:none!important;
+}
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ z-index:2147482000!important;
+}
+#oxideWarriorEdgeToggle{
+ z-index:2147482001!important;
+}
+body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle,
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"]{
+ display:none!important;
+ visibility:hidden!important;
+ opacity:0!important;
+ pointer-events:none!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ z-index:2147482001!important;
+}
+#oxideRandomBattleTopButton:disabled,
+#oxideWarriorEdgeToggle:disabled{
+ pointer-events:none!important;
+}
+</style>
