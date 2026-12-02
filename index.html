@@ -2633,13 +2633,17 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 
 
 <style id="oxide-battle-requirements-style">
-.oxide-battle-requirements{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,18,.82);backdrop-filter:blur(7px)}
+.oxide-battle-requirements{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 42%,rgba(22,48,91,.48),rgba(2,6,20,.88) 72%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .oxide-battle-requirements[hidden]{display:none!important}
-.oxide-battle-requirements-card{width:100%;max-width:390px;padding:24px 19px;border:1px solid rgba(86,190,255,.65);border-radius:19px;background:linear-gradient(155deg,#111d3c,#080d20 75%);box-shadow:0 0 35px rgba(34,155,255,.25),inset 0 1px rgba(255,255,255,.08);color:#f4f7ff;text-align:right;direction:rtl}
-.oxide-battle-requirements-card h2{margin:0 0 20px;color:#ffcf65;font-size:21px;font-weight:900;text-align:center}
-.oxide-battle-requirements-card p{margin:13px 0;padding:12px;border:1px solid rgba(115,169,255,.2);border-radius:11px;background:rgba(40,68,115,.22);font-size:14px;line-height:1.8}
-.oxide-battle-requirements-card strong{color:#70d9ff}
-.oxide-battle-requirements-card button{display:block;width:58%;min-height:44px;margin:22px auto 0;border:1px solid #8be2ff;border-radius:11px;background:linear-gradient(110deg,#2468d8,#6844c9);color:white;font-size:16px;font-weight:900;box-shadow:0 0 18px rgba(63,157,255,.3)}
+.oxide-battle-requirements-card{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(100%,390px);padding:25px 20px 21px;border:1px solid rgba(112,204,255,.72);border-radius:23px;background:linear-gradient(145deg,#17294b 0%,#101a34 48%,#0b142a 100%);background-clip:padding-box;box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 0 1px rgba(85,164,255,.12),0 0 34px rgba(42,153,255,.22);color:#f4f8ff;text-align:right;direction:rtl}
+.oxide-battle-requirements-card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,rgba(81,181,255,.2),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.035),transparent 38%)}
+.oxide-battle-requirements-card:after{content:"";display:block;width:54px;height:4px;margin:-25px auto 19px;border-radius:10px;background:linear-gradient(90deg,#54c9ff,#a78bfa);box-shadow:0 0 15px rgba(84,201,255,.5)}
+.oxide-battle-requirements-card h2{margin:0 0 21px;color:#ffe09a;font-size:21px;font-weight:900;line-height:1.5;text-align:center;text-shadow:0 2px 14px rgba(255,202,103,.15)}
+.oxide-battle-requirements-card p{display:flex;align-items:center;min-height:54px;box-sizing:border-box;margin:12px 0;padding:12px 13px;border:1px solid rgba(133,177,255,.22);border-radius:14px;background:linear-gradient(110deg,rgba(49,83,139,.26),rgba(24,43,79,.32));font-size:14px;line-height:1.85;box-shadow:inset 0 1px rgba(255,255,255,.035);transition:all .22s ease}
+.oxide-battle-requirements-card strong{color:#8be0ff;font-weight:900}
+.oxide-battle-requirements-card button{display:block;width:min(65%,220px);min-height:47px;margin:22px auto 0;border:1px solid rgba(151,221,255,.9);border-radius:14px;background:linear-gradient(110deg,#237bdc,#5365e8 55%,#7952d6);color:#fff;font-size:16px;font-weight:900;letter-spacing:.2px;box-shadow:0 8px 22px rgba(46,116,224,.3),inset 0 1px rgba(255,255,255,.22);cursor:pointer;transition:transform .16s,filter .16s}
+.oxide-battle-requirements-card button:active{transform:scale(.97);filter:brightness(1.12)}
+@media(max-width:360px){.oxide-battle-requirements{padding:14px}.oxide-battle-requirements-card{padding:22px 14px 18px;border-radius:19px}.oxide-battle-requirements-card h2{font-size:19px}.oxide-battle-requirements-card p{font-size:13px;padding:10px}}
 .oxide-battle-condition{display:flex;align-items:center;justify-content:space-between;gap:10px;transition:color .2s,border-color .2s,background .2s}
 .oxide-battle-condition-text{min-width:0;flex:1}
 .oxide-battle-condition-check{display:none;flex:0 0 28px;width:28px;height:28px;color:#39e68b;filter:drop-shadow(0 0 5px rgba(57,230,139,.35))}
