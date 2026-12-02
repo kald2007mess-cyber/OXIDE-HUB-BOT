@@ -8896,7 +8896,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{
 
 
 <style id="oxide-warrior-backpack-home-only-final">
-/* Show the backpack only while the Home page is active. */
+/* Show the backpack trigger only on Home, and hide it while the warrior center is open. */
+#oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="true"],
 body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;left:12px!important;top:82px!important;right:auto!important;z-index:2147483647!important}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;left:12px!important;top:82px!important;right:auto!important;z-index:2147483647!important}
 </style>
