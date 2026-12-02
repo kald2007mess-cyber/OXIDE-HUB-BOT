@@ -7841,8 +7841,12 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  if(requirementsOk)requirementsOk.addEventListener("click",closeBattleRequirements);
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battleTopButton&&requirements)battleTopButton.addEventListener("click",async function(){
-   requirements.hidden=false;
    try{
+     const settingsResponse=await fetch("/api/skin-battle-settings",{method:"GET",credentials:"same-origin",cache:"no-store"});
+     const settings=await settingsResponse.json();
+     if(!settingsResponse.ok||!settings.success)throw new Error("BATTLE_SETTINGS_FAILED");
+     if(settings.enabled===false){requirements.hidden=true;return;}
+     requirements.hidden=false;
      const [profileResponse,countResponse]=await Promise.all([
        fetch("/api/me",{method:"GET",credentials:"same-origin",cache:"no-store"}),
        fetch("/api/warrior-battle-info",{method:"GET",credentials:"same-origin",cache:"no-store"})
