@@ -480,6 +480,7 @@ export async function onRequestPost({ request, env }) {
     const cookie = await createSessionCookie(env, env.DB, userUuid);
     const response = json({
       success: true,
+      telegramId,
       user: { firstName: String(user.first_name || ""), username: String(user.username || "") }
     });
     const headers = new Headers(response.headers);
