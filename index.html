@@ -2729,6 +2729,21 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 .oxide-weapons-empty,.oxide-weapons-loading{grid-column:1/-1;margin:8px 0;padding:14px;text-align:center;color:#c5d2e9;font-size:12px;border:1px dashed rgba(170,183,225,.25);border-radius:12px;}
 @media(max-width:360px){.oxide-published-weapons{gap:7px}.oxide-published-weapon-card{padding:8px 7px 10px;gap:7px}.oxide-published-weapon-image{height:125px}.oxide-published-weapon-details{padding:8px 5px}.oxide-published-weapon-name{font-size:12px}}
 </style>
+<style id="oxide-battle-image-only-page">
+#oxideBattleImagePage.oxide-battle-image-page{
+  position:fixed!important;inset:0!important;z-index:2147483647!important;
+  display:block!important;width:100vw!important;height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;background:#000!important;
+}
+#oxideBattleImagePage[hidden]{display:none!important}
+#oxideBattleImagePage>img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;object-fit:cover!important;
+  object-position:center!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2813,6 +2828,9 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <div class="oxide-battle-loading-track"><span id="oxideBattleLoadingBar"></span></div>
       <div class="oxide-battle-loading-percent" id="oxideBattleLoadingPercent">0%</div>
     </div>
+  </section>
+  <section id="oxideBattleImagePage" class="oxide-battle-image-page" hidden aria-label="صفحة المعركة">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/8bbeb7f3a6594b659fb473583c05542f30f92aa1/images/file_00000000952081f4918c3a9a5afb913c.png" alt="">
   </section>
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
     <div class="oxide-battle-search-card">
@@ -7931,7 +7949,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      },35);
    });
    loading.hidden=true;
-   openBattleSearch();
+   const imagePage=document.getElementById("oxideBattleImagePage");
+   if(imagePage)imagePage.hidden=false;
  }
  async function openBattleSearch(){
    battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
