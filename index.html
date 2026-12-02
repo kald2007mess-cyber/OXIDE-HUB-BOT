@@ -2723,7 +2723,8 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
         <span class="home-stat-defense" aria-label="الدفاع"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeShieldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be0ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M24 4 41 10v12c0 11-7 18-17 22C14 40 7 33 7 22V10z" fill="url(#homeShieldFill)" stroke="#c7f1ff" stroke-width="2" stroke-linejoin="round"/><path d="m16 24 5 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-home-stat="defense">100</b></span>
         <span class="home-stat-health" aria-label="الصحة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeHeartFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ba5"/><stop offset="1" stop-color="#e91e63"/></linearGradient></defs><path d="M24 41S5 29 5 16.5C5 5 19 2 24 13 29 2 43 5 43 16.5 43 29 24 41 24 41z" fill="url(#homeHeartFill)" stroke="#ffc0d1" stroke-width="2"/></svg><b data-home-stat="health">100</b></span>
         <span class="home-stat-power" aria-label="القوة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M8 26c-3-3-3-8 0-11l5-5c3-3 8-3 11 0l3 3 4-4c2-2 5-2 7 0s2 5 0 7l-4 4 3 3c3 3 3 8 0 11l-5 5c-3 3-8 3-11 0l-3-3-4 4c-2 2-5 2-7 0s-2-5 0-7l4-4z" fill="#f59e0b" stroke="#ffe0a3" stroke-width="1.8" stroke-linejoin="round"/><path d="m18 17 13 14" stroke="#fff2cf" stroke-width="3" stroke-linecap="round"/></svg><b data-home-stat="strength">100</b></span>
-      </div>
+
+        <span class="home-stat-damage" aria-label="ضرر السلاح" hidden>💥</span>      </div>
       <div class="oxide-warrior-level">
         <div class="oxide-warrior-level-label"><b>LVL 0</b><span>المستوى</span></div>
         <div class="oxide-warrior-level-track"><span></span></div>
@@ -7805,6 +7806,8 @@ window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof wi
    if(!w){layer.removeAttribute("src");layer.classList.remove("is-equipped");return;}
    layer.src=w.imageUrl;layer.dataset.hand=handFor[w.weaponType]||"one";layer.classList.add("is-equipped");
   });
+  const homeDamage=document.querySelector(".home-stat-damage");
+  if(homeDamage)homeDamage.hidden=!(w&&w.imageUrl);
   const homeWeapon=document.getElementById("oxideHomeEquippedWeapon");
   const homeWeaponSlot=homeWeapon&&homeWeapon.closest(".home-weapon-slot");
   if(homeWeaponSlot)homeWeaponSlot.hidden=!(w&&w.imageUrl);
