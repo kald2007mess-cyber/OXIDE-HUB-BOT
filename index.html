@@ -7655,7 +7655,7 @@ if(base){
  const home=document.querySelector(".oxide-warrior-card");
  if(home){const img=home.querySelector(".oxide-warrior-character img"),name=home.querySelector(".oxide-warrior-info h2");if(img)img.src=base.imageUrl;if(name)name.textContent=base.name;home.classList.add("oxide-rarity-surface");home.style.setProperty("--oxide-rarity-bg",st[1]);home.style.setProperty("--oxide-rarity-border",st[2]);home.style.setProperty("--oxide-rarity-glow",st[3]);const info=home.querySelector(".oxide-warrior-info");if(info&&!info.querySelector(".oxide-rarity-label")){const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];info.insertBefore(tag,info.querySelector("h2"));}}
 }
-const extras=d.characters.filter(x=>x.id!=="default-warrior");const owned=new Set(d.owned||[]);const adProgress=d.adProgress||{};
+const rarityOrder={common:0,uncommon:1,rare:2,very_rare:3,legendary:4,epic:5,diamond:6};const extras=d.characters.filter(x=>x.id!=="default-warrior").sort((a,b)=>(rarityOrder[a.rarity]??99)-(rarityOrder[b.rarity]??99));const owned=new Set(d.owned||[]);const adProgress=d.adProgress||{};
 const host=document.getElementById("oxidePublishedWarriors");
 if(host){host.replaceChildren();extras.forEach(c=>{
  const st=styles[c.rarity]||styles.common;
