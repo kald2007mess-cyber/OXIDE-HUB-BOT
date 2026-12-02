@@ -9039,3 +9039,25 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{
 body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;left:12px!important;top:82px!important;right:auto!important;z-index:2147483647!important}
 </style>
+
+<!-- OXIDE_WARRIOR_PRESENCE_HEARTBEAT -->
+<script id="oxideWarriorPresenceHeartbeat">
+(function(){
+  if(window.__OXIDE_WARRIOR_PRESENCE_STARTED__)return;
+  window.__OXIDE_WARRIOR_PRESENCE_STARTED__=true;
+  var busy=false;
+  function heartbeat(){
+    if(busy||document.visibilityState==="hidden")return;
+    busy=true;
+    fetch("/api/warrior-presence",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:"{}"})
+      .catch(function(){})
+      .finally(function(){busy=false;});
+  }
+  heartbeat();
+  window.setInterval(heartbeat,15000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")heartbeat();
+  });
+  window.addEventListener("pageshow",heartbeat);
+})();
+</script>
