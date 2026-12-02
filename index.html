@@ -7600,6 +7600,16 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  selectWarriorTab("character");
 })();
 </script>
+<style id="oxide-home-rarity-gradient">
+/* Home warrior card: dark center, gradually fading into a cool blue tint with the equipped character's rarity at the edges */
+.oxide-warrior-card.oxide-rarity-surface{
+ background:
+  radial-gradient(ellipse at center,rgba(4,10,25,.98) 0%,rgba(5,16,38,.91) 34%,rgba(12,48,82,.62) 67%,rgba(20,75,120,.28) 100%),
+  linear-gradient(135deg,var(--oxide-rarity-bg,rgba(65,145,255,.12)) 0%,rgba(5,13,34,.35) 100%)!important;
+ border-color:var(--oxide-rarity-border)!important;
+ box-shadow:0 0 20px var(--oxide-rarity-glow),inset 0 1px rgba(255,255,255,.045)!important;
+}
+</style>
 <style id="oxide-character-rarity-tint">
 .oxide-rarity-surface{border:1px solid var(--oxide-rarity-border)!important;background:linear-gradient(145deg,var(--oxide-rarity-bg),rgba(5,13,34,.55))!important;box-shadow:0 0 18px var(--oxide-rarity-glow),inset 0 1px rgba(255,255,255,.035)!important;border-radius:16px;padding:9px}
 .oxide-rarity-label{display:inline-block;margin-top:5px;padding:3px 8px;border:1px solid var(--oxide-rarity-border);border-radius:20px;background:var(--oxide-rarity-bg);font-size:10px;color:#fff}
