@@ -122,7 +122,7 @@ export async function onRequestPost({request,env}){
       const name=String(form.get("name")||"").trim().slice(0,60);
       const health=Number(form.get("health")),defense=Number(form.get("defense")),strength=Number(form.get("strength"));
       const imageKey=String(form.get("imageKey")||"").trim();
-      const allowedRarities=["common","uncommon","rare","legendary","epic","diamond"];
+      const allowedRarities=["common","uncommon","rare","legendary","very_rare","epic","diamond"];
       const rarity=String(form.get("rarity")||"common");
       const unlockMethod=String(form.get("unlockMethod")||"points"),pointsPrice=Math.floor(Number(form.get("pointsPrice")||0)),adsRequired=Math.floor(Number(form.get("adsRequired")||3));
       if(!["points","ads"].includes(unlockMethod)||!Number.isInteger(pointsPrice)||pointsPrice<0||pointsPrice>100000000||!Number.isInteger(adsRequired)||adsRequired<1||adsRequired>100)return json({success:false,error:"INVALID_UNLOCK_SETTINGS"},400);
