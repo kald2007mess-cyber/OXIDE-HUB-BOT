@@ -8198,6 +8198,39 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"] spa
 .oxide-matchmaking-players{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:center;gap:7px;width:100%}.oxide-matchmaking-player{min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 7px;border-radius:22px;background:linear-gradient(160deg,rgba(105,35,105,.42),rgba(35,13,42,.75));border:1px solid rgba(207,116,255,.55);box-shadow:0 0 24px rgba(173,72,255,.16);color:white}.oxide-matchmaking-blue{background:linear-gradient(160deg,rgba(25,91,157,.42),rgba(8,23,48,.8));border-color:rgba(85,177,255,.6);box-shadow:0 0 24px rgba(48,145,255,.16)}.oxide-matchmaking-player>b{font-size:clamp(10px,2.8vw,13px);letter-spacing:.7px}.oxide-matchmaking-red>b{color:#ff8ba7}.oxide-matchmaking-blue>b{color:#80caff}.oxide-matchmaking-avatar{position:relative;width:clamp(76px,22vw,116px);height:clamp(76px,22vw,116px);display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #d58aff;background:radial-gradient(circle,#61317b,#21132e 70%);box-shadow:0 0 20px rgba(196,94,255,.5);overflow:hidden}.oxide-matchmaking-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;visibility:hidden}.oxide-matchmaking-avatar span{position:absolute;font-size:12px;font-weight:1000;color:white;text-shadow:0 0 8px #b65cff}.oxide-matchmaking-unknown{border-color:#65bfff;background:radial-gradient(circle,#245b91,#10213c 70%);box-shadow:0 0 20px rgba(68,163,255,.5)}.oxide-matchmaking-unknown span{font-size:48px;color:#8fd2ff}.oxide-matchmaking-player>strong{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.oxide-matchmaking-player>small{color:#e0b6ff;font-weight:900}.oxide-matchmaking-blue>small{color:#9bd6ff}.oxide-matchmaking-player>em{font-size:10px;color:#c7bad8;font-style:normal}.oxide-matchmaking-vs{font-size:20px;font-weight:1000;text-align:center;color:#fff;text-shadow:0 0 12px #9d58ff,0 0 18px #168dff}
 .oxide-matchmaking-clock{width:100%;padding:17px 15px;border-radius:20px;text-align:center;background:linear-gradient(135deg,rgba(54,28,77,.82),rgba(17,27,55,.9));border:1px solid rgba(173,128,255,.35)}.oxide-matchmaking-clock>small{display:block;color:#c8a8f3;font-size:11px;font-weight:900;letter-spacing:2px}.oxide-matchmaking-clock>strong{display:block;margin:5px 0 10px;color:white;font:1000 clamp(34px,10vw,48px)/1.1 Arial,sans-serif;letter-spacing:2px;text-shadow:0 0 14px #9c55ff;font-variant-numeric:tabular-nums}.oxide-matchmaking-track{height:6px;width:100%;border-radius:99px;background:#35254d;overflow:hidden}.oxide-matchmaking-track span{display:block;width:35%;height:100%;border-radius:99px;background:linear-gradient(90deg,#bd55ff,#4baaff);box-shadow:0 0 12px #a65cff;animation:oxideMatchSearchPulse 1.5s ease-in-out infinite alternate}@keyframes oxideMatchSearchPulse{from{transform:translateX(-35%)}to{transform:translateX(210%)}}.oxide-matchmaking-clock p{margin:12px 0 0;color:#d9b9ff;font-size:clamp(12px,3.4vw,15px);font-weight:900}.oxide-matchmaking-footer{text-align:center;color:#7f86a8;font-size:9px;letter-spacing:1.2px}#oxideBattleSearchOverlay #oxideBattleSearchCancel{display:block!important;width:100%!important;min-height:48px!important;margin:0!important;border:1px solid rgba(255,112,143,.5)!important;border-radius:14px!important;background:linear-gradient(135deg,#742d4a,#421b36)!important;color:#fff!important;font-weight:900!important}#oxideBattleSearchOverlay .oxide-battle-search-close{top:max(12px,env(safe-area-inset-top))!important;right:12px!important;z-index:5!important;width:34px!important;height:34px!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:50%!important;background:rgba(0,0,0,.35)!important;color:#fff!important}
 </style>
+
+<style id="oxide-matchmaking-backpack-and-background-fix">
+/* Hide the floating backpack only while the opponent search screen is open. */
+body:has(#oxideBattleSearchOverlay:not([hidden])) #oxideWarriorEdgeToggle{
+ display:none!important;
+ visibility:hidden!important;
+ opacity:0!important;
+ pointer-events:none!important;
+}
+/* Space battlefield atmosphere for matchmaking. */
+#oxideBattleSearchOverlay{
+ background:
+   radial-gradient(ellipse at 16% 18%,rgba(255,48,91,.24),transparent 42%),
+   radial-gradient(ellipse at 84% 72%,rgba(25,115,255,.3),transparent 46%),
+   linear-gradient(rgba(4,6,22,.72),rgba(4,6,22,.88)),
+   url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/main/background.png")
+   center center/cover no-repeat,
+   linear-gradient(135deg,#090817,#07142c)!important;
+}
+#oxideBattleSearchOverlay::before{
+ content:""!important;
+ position:absolute!important;
+ inset:0!important;
+ pointer-events:none!important;
+ background:
+   radial-gradient(circle at 50% 48%,transparent 0 22%,rgba(0,0,0,.18) 72%),
+   linear-gradient(90deg,rgba(255,35,70,.08),transparent 48%,rgba(30,115,255,.1))!important;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-card{
+ z-index:1!important;
+}
+</style>
+
 </body>
 </html>
 
