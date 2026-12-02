@@ -2631,6 +2631,17 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 @media(prefers-reduced-motion:reduce){.oxide-warrior-center,.oxide-warrior-chevron{animation:none;transition:none}}
 </style>
 
+
+<style id="oxide-battle-requirements-style">
+.oxide-battle-requirements{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,18,.82);backdrop-filter:blur(7px)}
+.oxide-battle-requirements[hidden]{display:none!important}
+.oxide-battle-requirements-card{width:100%;max-width:390px;padding:24px 19px;border:1px solid rgba(86,190,255,.65);border-radius:19px;background:linear-gradient(155deg,#111d3c,#080d20 75%);box-shadow:0 0 35px rgba(34,155,255,.25),inset 0 1px rgba(255,255,255,.08);color:#f4f7ff;text-align:right;direction:rtl}
+.oxide-battle-requirements-card h2{margin:0 0 20px;color:#ffcf65;font-size:21px;font-weight:900;text-align:center}
+.oxide-battle-requirements-card p{margin:13px 0;padding:12px;border:1px solid rgba(115,169,255,.2);border-radius:11px;background:rgba(40,68,115,.22);font-size:14px;line-height:1.8}
+.oxide-battle-requirements-card strong{color:#70d9ff}
+.oxide-battle-requirements-card button{display:block;width:58%;min-height:44px;margin:22px auto 0;border:1px solid #8be2ff;border-radius:11px;background:linear-gradient(110deg,#2468d8,#6844c9);color:white;font-size:16px;font-weight:900;box-shadow:0 0 18px rgba(63,157,255,.3)}
+</style>
+
 <style id="oxide-warrior-breathing-animation">
 /* Free CSS breathing loop for the warrior artwork in Home and Warrior Center. */
 @keyframes oxideWarriorBreathing{
@@ -2786,6 +2797,16 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     <span aria-hidden="true">💥</span> ابدأ معركة عشوائية
   </button>
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
+
+  <section id="oxideBattleRequirements" class="oxide-battle-requirements" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleRequirementsTitle">
+    <div class="oxide-battle-requirements-card">
+      <h2 id="oxideBattleRequirementsTitle">شروط فتح معركة ⛔</h2>
+      <p>📌 يجب أن يصل مستواك إلى <strong>Lv 3</strong> على الأقل.</p>
+      <p>📌 عدد مستخدمي البوت: <strong id="oxideBattleUsersCount">جارٍ التحميل...</strong> / 1000</p>
+      <button type="button" id="oxideBattleRequirementsOk">حسناً</button>
+    </div>
+  </section>
+
 
   <section class="oxide-warrior-center" id="oxideWarriorCenter" hidden aria-label="مركز المحارب">
     <header class="oxide-warrior-center-heading">
@@ -7802,8 +7823,23 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  document.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true")closeCenter();
  });
- if(battle&&message)battle.addEventListener("click",function(){
-   message.textContent="نظام المواجهات قيد التجهيز وسيكون متاحاً قريباً.";
+ const requirements=document.getElementById("oxideBattleRequirements");
+ const requirementsOk=document.getElementById("oxideBattleRequirementsOk");
+ const usersCount=document.getElementById("oxideBattleUsersCount");
+ function closeBattleRequirements(){if(requirements)requirements.hidden=true;}
+ if(requirementsOk)requirementsOk.addEventListener("click",closeBattleRequirements);
+ if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
+ if(battle&&requirements)battle.addEventListener("click",async function(){
+   requirements.hidden=false;
+   if(usersCount&&usersCount.dataset.loaded!=="1"){
+     try{
+       const response=await fetch("/api/warrior-battle-info",{method:"GET",credentials:"same-origin",cache:"no-store"});
+       const data=await response.json();
+       if(!response.ok||!data.success)throw new Error("COUNT_FAILED");
+       usersCount.textContent=Number(data.totalUsers||0).toLocaleString("en-US");
+       usersCount.dataset.loaded="1";
+     }catch{usersCount.textContent="غير متاح حالياً";}
+   }
  });
  selectWarriorTab("character");
 })();
