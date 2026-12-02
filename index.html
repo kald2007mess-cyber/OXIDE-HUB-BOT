@@ -8676,3 +8676,26 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
   .oxide-warrior-card .oxide-warrior-character>img{max-height:310px!important}
 }
 </style>
+
+
+<style id="oxide-warrior-idle-motion">
+/* Clearer idle motion for every equipped warrior card, including Samurai and Shadow. */
+@keyframes oxideWarriorIdleMotion{
+  0%,100%{transform:translate3d(0,0,0) scaleY(1) rotate(0deg)}
+  22%{transform:translate3d(-1px,-2px,0) scaleY(1.012) rotate(-.35deg)}
+  50%{transform:translate3d(0,-6px,0) scaleY(1.04) rotate(.25deg)}
+  76%{transform:translate3d(1px,-2px,0) scaleY(1.012) rotate(.45deg)}
+}
+.oxide-warrior-character>img,
+#oxideWarriorCenter .oxide-warrior-character-side>img,
+#oxidePublishedWarriors .oxide-warrior-character-side>img{
+  transform-origin:50% 82%!important;
+  animation:oxideWarriorIdleMotion 5.2s ease-in-out infinite!important;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  .oxide-warrior-character>img,
+  #oxideWarriorCenter .oxide-warrior-character-side>img,
+  #oxidePublishedWarriors .oxide-warrior-character-side>img{animation:none!important}
+}
+</style>
