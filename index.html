@@ -3816,10 +3816,14 @@ window.onTelegramAuth=async function(user){
   if(status)status.textContent=(currentLanguage==="ru"?"Ошибка входа: ":"تعذر تسجيل الدخول: ")+String(error?.message||"UNKNOWN_ERROR");
  }
 };
+let oxideAuthenticatedTelegramId="";
 async function loadUserId(){
- if(userIdLoaded)return true;
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ const currentTelegramId=String(tg?.initDataUnsafe?.user?.id||"");
+ if(userIdLoaded&&(!currentTelegramId||currentTelegramId===oxideAuthenticatedTelegramId))return true;
+ const previousTelegramId=oxideAuthenticatedTelegramId;
+ userIdLoaded=false;
  try{
-  const tg=window.Telegram&&window.Telegram.WebApp;
   if(!tg||!tg.initData){
    const response=await fetch("/api/me",{method:"GET",cache:"no-store",credentials:"same-origin"});
    const data=await response.json().catch(()=>({}));
@@ -3843,6 +3847,8 @@ async function loadUserId(){
   const data=await response.json();
   if(!response.ok||!data.success||!data.displayId)throw new Error("User ID loading failed");
   userDisplayId=data.displayId;telegramProfileData=data;userIdLoaded=true;
+  oxideAuthenticatedTelegramId=String(authData.telegramId||currentTelegramId||"");
+  if(previousTelegramId&&oxideAuthenticatedTelegramId&&previousTelegramId!==oxideAuthenticatedTelegramId){window.location.reload();return true;}
   document.body.classList.add("telegram-authorized");
   document.getElementById("userIdValue").textContent=userDisplayId;renderAccountProfile();
   const authButton=document.getElementById("authOpenButton");if(authButton)authButton.textContent="✓ Telegram";
@@ -3854,6 +3860,13 @@ async function loadUserId(){
   return false;
  }
 }
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const id=String(tg?.initDataUnsafe?.user?.id||"");
+  if(id&&oxideAuthenticatedTelegramId&&id!==oxideAuthenticatedTelegramId)loadUserId();
+ }
+});
 async function copyUserId(){if(!userDisplayId)await loadUserId();if(!userDisplayId)return;try{await navigator.clipboard.writeText(userDisplayId);const label=document.getElementById("copyIdButtonText");if(label){label.textContent=currentLanguage==="ru"?"Скопировано":currentLanguage==="ar"?"تم النسخ":"Copied";setTimeout(()=>{label.textContent=t("copyId")},1800)}}catch(error){document.getElementById("userIdValue").textContent=userDisplayId}}
 
 /* OXIDE HUB notification center */
