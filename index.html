@@ -370,6 +370,8 @@ body{padding:18px 10px}
 .rain-glass::before,.rain-glass::after{content:"";position:absolute;inset:-35%;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.92) 0 1.2px,transparent 2.1px),radial-gradient(circle,rgba(161,119,255,.9) 0 1.15px,transparent 2px),radial-gradient(circle,rgba(93,183,255,.9) 0 1.2px,transparent 2.1px),radial-gradient(circle,rgba(255,255,255,.72) 0 .8px,transparent 1.7px),radial-gradient(circle,rgba(177,127,255,.82) 0 1px,transparent 1.9px);background-size:151px 119px,83px 157px,127px 97px,47px 103px,109px 89px;background-position:17px 31px,57px 9px,91px 43px,11px 71px,39px 27px;opacity:.88;will-change:transform;animation:oxideStartupDustFloat 11s linear infinite}
 .rain-glass::after{opacity:.62;animation:oxideStartupDustFloatReverse 14.5s linear infinite}
 #oxideRainCanvas{display:none!important}
+/* Remove the animated star/dust overlays from the full app and startup background. */
+.rain-glass,#oxideStartupDust{display:none!important}
 @keyframes oxideStartupDustFloat{from{transform:translate3d(0,0,0)}to{transform:translate3d(-110px,-78px,0)}}
 @keyframes oxideStartupDustFloatReverse{from{transform:translate3d(0,0,0)}to{transform:translate3d(95px,-65px,0)}}
 
