@@ -7829,6 +7829,20 @@ window.oxideBuyWarrior=async function(id,name){
 window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("نظام الإعلانات غير متاح");const f=new FormData();f.append("action","start-ad");f.append("id",id);const s=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});const sd=await s.json();if(!s.ok||!sd.success)throw new Error(sd.error||"تعذر بدء الإعلان");if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});const shown=await window.oxideAdsgramController.show();if(!shown||shown.done!==true)throw new Error("لم يكتمل الإعلان");let unlocked=false;for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,1500));const q=await fetch("/api/skin-characters",{cache:"no-store",credentials:"same-origin"});const x=await q.json();if((x.owned||[]).includes(id)){unlocked=true;break;}}if(!unlocked)throw new Error("لم يصل تأكيد AdsGram بعد");alert("تم فتح الشخصية 🎉");location.reload();}catch(e){alert(e.message);}};
 }catch(e){console.warn("warrior characters load",e);}})();
 </script>
+
+<style id="oxide-warrior-edge-toggle-final-fix">
+/* The script already switches the arrow text; do not rotate it a second time. */
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle{
+ position:fixed!important;z-index:2147483647!important;
+ visibility:visible!important;pointer-events:auto!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"]{
+ display:flex!important;visibility:visible!important;pointer-events:auto!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"] span{
+ transform:none!important;
+}
+</style>
 </body>
 </html>
 
