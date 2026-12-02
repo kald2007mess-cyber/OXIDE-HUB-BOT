@@ -2,7 +2,8 @@ import { getVisitor, json } from "./_lib/session.js";
 
 const NOW = () => Math.floor(Date.now() / 1000);
 const ONLINE_SECONDS = 45;
-const SEARCH_SECONDS = 30;
+const SEARCH_SECONDS = 10;
+const OFFLINE_FALLBACK_SECONDS = 11;
 
 async function ensureTables(DB) {
   await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_battle_presence (
@@ -115,19 +116,45 @@ export async function onRequestPost({ request, env }) {
       }
       const queue = await DB.prepare("SELECT joined_at,status FROM oxide_battle_queue WHERE user_uuid=?").bind(userUuid).first();
       if (!queue || queue.status !== 'waiting') return json({ success:true,matched:false,searching:false });
-      if (now - Number(queue.joined_at) < SEARCH_SECONDS) return json({ success:true,matched:false,searching:true,secondsRemaining:SEARCH_SECONDS-(now-Number(queue.joined_at)) });
+      const elapsed = now - Number(queue.joined_at);
 
-      const opponent = await DB.prepare(`
+      // First stage: keep looking for a real player who is currently online.
+      const onlineOpponent = await DB.prepare(`
+        SELECT q.user_uuid FROM oxide_battle_queue q
+        INNER JOIN oxide_battle_presence p ON p.user_uuid=q.user_uuid
+        INNER JOIN users u ON u.user_uuid=q.user_uuid AND u.status='active'
+        WHERE q.status='waiting' AND q.user_uuid<>?
+          AND q.joined_at<=? AND p.last_seen_at>=?
+          AND NOT EXISTS (SELECT 1 FROM oxide_battle_matches m
+            WHERE (m.red_user_uuid=q.user_uuid OR m.blue_user_uuid=q.user_uuid)
+              AND m.status IN ('ready','active'))
+        ORDER BY q.joined_at ASC LIMIT 1
+      `).bind(userUuid,now,now-ONLINE_SECONDS).first();
+
+      if (onlineOpponent) {
+        const onlineMatch = await makeMatch(DB,userUuid,onlineOpponent.user_uuid,false,now);
+        if (onlineMatch) return json({ success:true,matched:true,match:onlineMatch });
+      }
+
+      if (elapsed < OFFLINE_FALLBACK_SECONDS) {
+        return json({ success:true,matched:false,searching:true,secondsRemaining:Math.max(0,OFFLINE_FALLBACK_SECONDS-elapsed),stage:'online' });
+      }
+
+      // Second stage: after 11 seconds, select an active account that is currently offline.
+      const offlineOpponent = await DB.prepare(`
         SELECT u.user_uuid FROM users u
         WHERE u.status='active' AND u.user_uuid<>?
           AND NOT EXISTS (SELECT 1 FROM oxide_battle_queue q WHERE q.user_uuid=u.user_uuid AND q.status='waiting')
           AND NOT EXISTS (SELECT 1 FROM oxide_battle_presence p WHERE p.user_uuid=u.user_uuid AND p.last_seen_at>=?)
+          AND NOT EXISTS (SELECT 1 FROM oxide_battle_matches m
+            WHERE (m.red_user_uuid=u.user_uuid OR m.blue_user_uuid=u.user_uuid)
+              AND m.status IN ('ready','active'))
         ORDER BY RANDOM() LIMIT 1
       `).bind(userUuid,now-ONLINE_SECONDS).first();
-      if (!opponent) return json({ success:true,matched:false,searching:true,botUnavailable:true });
-      const botMatch = await makeMatch(DB,userUuid,opponent.user_uuid,true,now);
-      if (!botMatch) return json({ success:true,matched:false,searching:true });
-      return json({ success:true,matched:true,match:botMatch });
+      if (!offlineOpponent) return json({ success:true,matched:false,searching:true,botUnavailable:true,stage:'offline' });
+      const offlineMatch = await makeMatch(DB,userUuid,offlineOpponent.user_uuid,true,now);
+      if (!offlineMatch) return json({ success:true,matched:false,searching:true,stage:'offline' });
+      return json({ success:true,matched:true,match:offlineMatch });
     }
 
     if (action === 'cancel') {
