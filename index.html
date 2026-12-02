@@ -8711,3 +8711,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
   #oxidePublishedWarriors .oxide-warrior-character-side>img{animation:none!important}
 }
 </style>
+
+<style id="oxide-warrior-hide-open-arrow-fix">
+/* The open state must override the home-only display:flex rule. */
+body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
