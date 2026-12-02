@@ -2715,10 +2715,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     </div>
     <div class="oxide-warrior-info">
       <span class="oxide-warrior-tag">YOUR CHARACTER</span>
-      <div class="oxide-home-character-title-row">
-        <h2>المحارب الأساسي</h2>
-        <span class="home-weapon-slot" aria-label="السلاح المجهز"><img id="oxideHomeEquippedWeapon" alt="" hidden></span>
-      </div>
+      <h2>المحارب الأساسي</h2>
       <div class="oxide-warrior-stats oxide-warrior-icon-stats" aria-label="إحصائيات المحارب">
         <span class="home-stat-defense" aria-label="الدفاع"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeShieldFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8be0ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M24 4 41 10v12c0 11-7 18-17 22C14 40 7 33 7 22V10z" fill="url(#homeShieldFill)" stroke="#c7f1ff" stroke-width="2" stroke-linejoin="round"/><path d="m16 24 5 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-home-stat="defense">100</b></span>
         <span class="home-stat-health" aria-label="الصحة"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><defs><linearGradient id="homeHeartFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ba5"/><stop offset="1" stop-color="#e91e63"/></linearGradient></defs><path d="M24 41S5 29 5 16.5C5 5 19 2 24 13 29 2 43 5 43 16.5 43 29 24 41 24 41z" fill="url(#homeHeartFill)" stroke="#ffc0d1" stroke-width="2"/></svg><b data-home-stat="health">100</b></span>
@@ -2777,8 +2774,10 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       </section>
 
       <section class="oxide-warrior-panel" data-warrior-panel="weapons" hidden>
-        <div id="oxideWarriorWeaponStatus" class="oxide-weapon-status" hidden aria-live="polite"></div>
-        <div id="oxideWarriorWeaponList" class="oxide-warrior-weapon-list"></div>
+        <div class="oxide-warrior-panel-symbol">⚔️</div><span class="oxide-warrior-panel-kicker">WEAPON INVENTORY</span>
+        <h3>الأسلحة</h3><p>استعرض أسلحة المحارب ومعداته القتالية</p>
+        <div class="oxide-warrior-item-card"><span>🗡️</span><div><b>السلاح الأساسي</b><small>لا يوجد سلاح مجهّز حالياً</small></div><em class="is-locked">قريباً</em></div>
+        <p class="oxide-warrior-panel-note">نظام الأسلحة والمخزون قيد التجهيز</p>
       </section>
 
       <section class="oxide-warrior-panel" data-warrior-panel="upgrade" hidden>
@@ -7557,13 +7556,8 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
  document.body.appendChild(center);
 
  const closeButton=center.querySelector(".oxide-warrior-close");
- const bottomTabs=center.querySelector(".oxide-warrior-bottom-tabs");
  const tabs=Array.from(center.querySelectorAll("[data-warrior-tab]"));
  const panels=Array.from(center.querySelectorAll("[data-warrior-panel]"));
- if(bottomTabs){
-   document.body.appendChild(bottomTabs);
-   bottomTabs.hidden=true;
- }
 
  function selectWarriorTab(name){
    tabs.forEach(tab=>{
@@ -7581,18 +7575,14 @@ function closeOxideHomeTools(){const menu=document.getElementById('oxideHomeTool
    selectWarriorTab("character");
    toggle.setAttribute("aria-expanded","true");
    toggle.setAttribute("aria-label","إغلاق مركز المحارب");
-   toggle.hidden=true;
    center.hidden=false;
-   if(bottomTabs)bottomTabs.hidden=false;
    requestAnimationFrame(()=>center.classList.add("is-drawer-open"));
    document.body.classList.add("oxide-warrior-lock");
  }
  function closeCenter(){
    toggle.setAttribute("aria-expanded","false");
    toggle.setAttribute("aria-label","فتح مركز المحارب");
-   toggle.hidden=false;
    center.classList.remove("is-drawer-open");
-   if(bottomTabs)bottomTabs.hidden=true;
    document.body.classList.remove("oxide-warrior-lock");
  }
  toggle.addEventListener("click",function(){
@@ -7767,98 +7757,6 @@ window.oxideBuyWarrior=async function(id,name){
 window.oxideUnlockWarriorAd=async function(id){try{if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("نظام الإعلانات غير متاح");const f=new FormData();f.append("action","start-ad");f.append("id",id);const s=await fetch("/api/skin-characters",{method:"POST",credentials:"same-origin",body:f});const sd=await s.json();if(!s.ok||!sd.success)throw new Error(sd.error||"تعذر بدء الإعلان");if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});const shown=await window.oxideAdsgramController.show();if(!shown||shown.done!==true)throw new Error("لم يكتمل الإعلان");let unlocked=false;for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,1500));const q=await fetch("/api/skin-characters",{cache:"no-store",credentials:"same-origin"});const x=await q.json();if((x.owned||[]).includes(id)){unlocked=true;break;}}if(!unlocked)throw new Error("لم يصل تأكيد AdsGram بعد");alert("تم فتح الشخصية 🎉");location.reload();}catch(e){alert(e.message);}};
 }catch(e){console.warn("warrior characters load",e);}})();
 </script>
-
-<style id="oxide-warrior-weapon-display">
-.oxide-warrior-character,.oxide-warrior-character-side{position:relative}
-.oxide-warrior-character .oxide-equipped-weapon,.oxide-warrior-character-side .oxide-equipped-weapon{position:absolute;z-index:3;display:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.72)) drop-shadow(0 0 7px rgba(255,190,85,.35))}
-.oxide-equipped-weapon.is-equipped{display:block}
-.oxide-equipped-weapon[data-hand="one"]{width:30%;height:37%;right:17%;top:39%;transform:rotate(-28deg);transform-origin:70% 80%}
-.oxide-equipped-weapon[data-hand="two"]{width:58%;height:30%;left:21%;top:45%;transform:rotate(-12deg);transform-origin:50% 50%}
-.oxide-equipped-weapon[data-hand="shoulder"]{width:62%;height:30%;left:18%;top:12%;transform:rotate(-24deg);transform-origin:50% 50%}
-.oxide-warrior-character-side .oxide-equipped-weapon[data-hand="one"]{width:38%;height:34%;right:2%;top:42%}
-.oxide-warrior-character-side .oxide-equipped-weapon[data-hand="two"]{width:78%;height:27%;left:8%;top:45%}
-.oxide-warrior-character-side .oxide-equipped-weapon[data-hand="shoulder"]{width:82%;height:27%;left:5%;top:10%}
-.oxide-warrior-weapon-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0 20px}
-.oxide-weapon-card{min-width:0;padding:10px;border:1px solid rgba(130,155,255,.25);border-radius:14px;background:linear-gradient(145deg,rgba(20,29,65,.9),rgba(7,13,34,.95));text-align:center}
-.oxide-weapon-card.is-selected{border-color:#ffc15b;box-shadow:0 0 16px rgba(255,193,91,.2)}
-.oxide-weapon-card img{width:100%;height:105px;object-fit:contain;filter:drop-shadow(0 4px 8px #000)}
-.oxide-weapon-card b{display:block;color:#fff;font-size:12px;margin:5px 0}
-.oxide-weapon-card small{display:block;color:#b9c9e1;font-size:10px}
-.oxide-weapon-card button{width:100%;margin-top:9px;padding:9px 6px;border:1px solid rgba(255,193,91,.5);border-radius:9px;background:linear-gradient(120deg,#8054d9,#bd7b36);color:#fff;font-weight:900;font-size:11px}
-.oxide-weapon-status{margin-top:12px;padding:12px;border:1px dashed rgba(140,160,220,.3);border-radius:12px;color:#bdc9e2;text-align:center;font-size:12px}
-@media(max-width:360px){.oxide-warrior-weapon-list{gap:7px}.oxide-weapon-card{padding:7px}.oxide-weapon-card img{height:88px}}
-</style>
-
-
-<script id="oxide-warrior-weapon-equipment">
-(async function(){
- const list=document.getElementById("oxideWarriorWeaponList"),status=document.getElementById("oxideWarriorWeaponStatus");
- if(!list||!status)return;
- const typeNames={hammer:"مطرقة",pistol:"مسدس",smg:"رشاش",assault:"سلاح هجوم",sniper:"قناصة"};
- const handFor={hammer:"one",pistol:"one",smg:"two",assault:"two",sniper:"shoulder"};
- const handNames={one:"بيد واحدة",two:"بكلتا اليدين",shoulder:"على الكتف"};
- const rarity={common:["⚪ عادي","rgba(170,180,195,.10)","rgba(170,180,195,.35)","rgba(170,180,195,.08)"],uncommon:["🟢 غير شائع","rgba(70,205,120,.11)","rgba(70,205,120,.4)","rgba(70,205,120,.10)"],rare:["🔵 متوسط","rgba(65,145,255,.12)","rgba(65,145,255,.42)","rgba(65,145,255,.12)"],very_rare:["🟣 نادر","rgba(180,90,255,.13)","rgba(195,125,255,.5)","rgba(180,90,255,.14)"],legendary:["🔴 أسطوري","rgba(255,75,85,.12)","rgba(255,75,85,.43)","rgba(255,75,85,.12)"],epic:["🟡 ملحمي","rgba(255,205,65,.12)","rgba(255,205,65,.43)","rgba(255,205,65,.10)"],diamond:["💎 ماسي","rgba(100,225,245,.12)","rgba(100,225,245,.45)","rgba(100,225,245,.12)"]};
- function applyWeapon(w){
-  [document.querySelector(".oxide-warrior-character"),document.querySelector("#oxideWarriorCenter .oxide-warrior-character-side")].forEach(host=>{
-   if(!host)return;let layer=host.querySelector(".oxide-equipped-weapon");
-   if(!layer){layer=document.createElement("img");layer.className="oxide-equipped-weapon";layer.alt="";host.appendChild(layer);}
-   if(!w){layer.removeAttribute("src");layer.classList.remove("is-equipped");return;}
-   layer.src=w.imageUrl;layer.dataset.hand=handFor[w.weaponType]||"one";layer.classList.add("is-equipped");
-  });
-  const homeWeapon=document.getElementById("oxideHomeEquippedWeapon");
-  const homeWeaponSlot=homeWeapon&&homeWeapon.closest(".home-weapon-slot");
-  if(homeWeaponSlot)homeWeaponSlot.hidden=!(w&&w.imageUrl);
-  if(homeWeapon&&w&&w.imageUrl){homeWeapon.src=w.imageUrl;homeWeapon.hidden=false;}
-  else if(homeWeapon){homeWeapon.removeAttribute("src");homeWeapon.hidden=true;}
-  try{localStorage.setItem("oxideEquippedWeapon",w?w.id:"");}catch(e){}
- }
- function makeVital(icon,label,value){
-  const row=document.createElement("div");row.className="oxide-warrior-vital-line";
-  const symbol=document.createElement("span");symbol.className="oxide-vital-svg";symbol.textContent=icon;
-  const val=document.createElement("b");val.textContent=String(value);
-  const caption=document.createElement("small");caption.textContent=label;
-  row.append(symbol,val,caption);return row;
- }
- async function loadWeapons(){
-  status.textContent="جارٍ تحديث ترسانة المحارب...";
-  try{
-   const r=await fetch("/api/warrior-weapons?refresh="+Date.now(),{cache:"no-store",credentials:"same-origin"});
-   const d=await r.json();
-   if(!r.ok||!d.success||!Array.isArray(d.weapons))throw new Error(d.error||"تعذر تحميل الأسلحة المنشورة");
-   const weapons=d.weapons;list.replaceChildren();
-   if(!weapons.length){status.textContent="لا توجد أسلحة منشورة حالياً. عند نشر سلاح من لوحة SKIN سيظهر هنا.";applyWeapon(null);return;}
-   status.textContent="الأسلحة المنشورة: "+weapons.length+" • اختر سلاحاً لتجهيزه.";
-   let selectedId="";try{selectedId=localStorage.getItem("oxideEquippedWeapon")||"";}catch(e){}
-   const selected=weapons.find(w=>w.id===selectedId)||null;applyWeapon(selected);
-   weapons.forEach(w=>{
-    const st=rarity[w.rarity]||rarity.common;
-    const card=document.createElement("article");card.className="oxide-published-warrior";card.dataset.weaponId=w.id;
-    card.style.setProperty("--oxide-rarity-bg",st[1]);card.style.setProperty("--oxide-rarity-border",st[2]);card.style.setProperty("--oxide-rarity-glow",st[3]);
-    const layout=document.createElement("div");layout.className="oxide-warrior-character-layout";
-    const visual=document.createElement("div");visual.className="oxide-warrior-character-side";
-    const img=document.createElement("img");img.src=w.imageUrl;img.alt=w.name||"سلاح المحارب";img.loading="lazy";
-    const name=document.createElement("h3");name.textContent=w.name||"سلاح جديد";
-    const tag=document.createElement("span");tag.className="oxide-rarity-label";tag.textContent=st[0];
-    visual.append(img,name,tag);
-    const vitals=document.createElement("div");vitals.className="oxide-warrior-vitals-side";
-    vitals.append(makeVital("💥","الضرر",Number(w.damage||0)),makeVital("🖐️","طريقة الحمل",handNames[handFor[w.weaponType]]||w.handRule||"بيد واحدة"),makeVital("⚔️","النوع",typeNames[w.weaponType]||w.weaponType));
-    const actions=document.createElement("div");actions.className="oxide-published-warrior-actions";
-    const btn=document.createElement("button");btn.type="button";btn.className=w.id===selectedId?"oxide-warrior-unequip":"oxide-warrior-equip";btn.textContent=w.id===selectedId?"إلغاء التجهيز":"تجهيز السلاح";
-    btn.addEventListener("click",()=>{
-     if(w.id===selectedId){selectedId="";applyWeapon(null);btn.textContent="تجهيز السلاح";btn.className="oxide-warrior-equip";card.classList.remove("is-equipped");}
-     else{selectedId=w.id;applyWeapon(w);list.querySelectorAll(".oxide-published-warrior").forEach(x=>{x.classList.remove("is-equipped");const b=x.querySelector("button");if(b){b.textContent="تجهيز السلاح";b.className="oxide-warrior-equip";}});btn.textContent="إلغاء التجهيز";btn.className="oxide-warrior-unequip";card.classList.add("is-equipped");}
-    });
-    actions.append(btn);vitals.append(actions);layout.append(visual,vitals);card.append(layout);list.append(card);
-    if(w.id===selectedId)card.classList.add("is-equipped");
-   });
-  }catch(e){list.replaceChildren();status.textContent=(e.message||"تعذر تحميل الأسلحة.")+" — أعد فتح تبويب الأسلحة للمحاولة مجدداً.";}
- }
- const tab=document.querySelector('[data-warrior-tab="weapons"]');
- if(tab)tab.addEventListener("click",()=>loadWeapons());
- await loadWeapons();
-})();
-</script>
-
 </body>
 </html>
 
@@ -8665,8 +8563,6 @@ html,body{overflow-x:hidden!important}
 /* Keep the Warrior Center edge toggle exclusively on the Home tab. */
 .oxide-warrior-edge-toggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important;visibility:visible!important;pointer-events:auto!important}
-/* Always hide the opener while the Warrior Center is open. */
-.oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 
 <style id="oxide-warrior-fullscreen-tabs">
@@ -8728,7 +8624,6 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  background:rgba(5,10,27,.97)!important;
  box-shadow:0 -8px 25px rgba(0,0,0,.28)!important;
 }
-.oxide-warrior-bottom-tabs[hidden]{display:none!important}
 .oxide-warrior-bottom-tabs button{
  min-width:0!important;min-height:61px!important;padding:7px 2px!important;
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;
@@ -8803,19 +8698,4 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
   #oxideWarriorCenter .oxide-warrior-character-side>img,
   #oxidePublishedWarriors .oxide-warrior-character-side>img{animation:none!important}
 }
-</style>
-
-<style id="oxide-warrior-hide-open-arrow-fix">
-/* The open state must override the home-only display:flex rule. */
-body.oxide-warrior-home-active .oxide-warrior-edge-toggle[aria-expanded="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
-</style>
-
-
-<style id="oxide-home-combat-stats">
-.oxide-home-character-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:5px 0 10px}
-.oxide-home-character-title-row h2{margin:0!important;flex:1;text-align:right}
-.oxide-home-character-title-row .home-weapon-slot{display:flex;align-items:center;justify-content:center;flex:0 0 76px;width:76px;height:66px;border:1px dashed rgba(174,146,255,.55);border-radius:13px;background:linear-gradient(145deg,rgba(95,65,160,.25),rgba(5,12,31,.55));box-shadow:inset 0 0 14px rgba(150,110,255,.12)}
-.oxide-home-character-title-row .home-weapon-slot[hidden]{display:none!important}
-.oxide-home-character-title-row .home-weapon-slot img{display:block;width:62px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 7px rgba(150,110,255,.6))}
-@media(max-width:360px){.oxide-home-character-title-row{gap:8px}.oxide-home-character-title-row .home-weapon-slot{flex-basis:66px;width:66px;height:60px}.oxide-home-character-title-row .home-weapon-slot img{width:54px;height:50px}}
 </style>
