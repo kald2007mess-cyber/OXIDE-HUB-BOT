@@ -2785,6 +2785,16 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 #oxideBattleArena .oxide-h2h em{display:block;color:#8b98b6;font-size:7px;font-style:normal}
 @media(max-width:380px){#oxideBattleArena .oxide-fighter-character-art{height:clamp(76px,14vh,112px)}#oxideBattleArena .oxide-fighter-stats-four>div{padding:5px 0!important}}
 </style>
+<style id="oxide-hide-warrior-shortcuts-during-startup">
+/* Never show Home battle shortcuts over the startup splash (0%–100%). */
+body:has(#oxideStartupSplash:not(.is-hidden)) #oxideRandomBattleTopButton,
+body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -8710,16 +8720,6 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 }
 </style>
 
-<style id="oxide-hide-warrior-shortcuts-during-startup">
-/* Never show Home battle shortcuts over the startup splash (0%–100%). */
-body:has(#oxideStartupSplash:not(.is-hidden)) #oxideRandomBattleTopButton,
-body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
-  display:none!important;
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
-}
-</style>
 </body>
 </html>
 
