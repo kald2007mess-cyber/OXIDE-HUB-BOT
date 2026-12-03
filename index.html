@@ -4217,7 +4217,7 @@ function refreshOxideAchievementCards(){
   const progress=getOxideAchievementProgress(key),grantStamp=telegramProfileData?.grantedAchievements?.[key],unlocked=progress>=info.need||!!grantStamp;
   if(unlocked&&!dates[key]){dates[key]=grantStamp?new Date(Number(grantStamp)*1000).toISOString():new Date().toISOString();try{localStorage.setItem(window.__oxideAchievementStorageKey,JSON.stringify(dates));}catch(_){}}
   card.classList.toggle("unlocked",unlocked);
-  const small=card.querySelector("small");if(small)small.textContent=grantStamp?"هدية":unlocked?"مكتمل":Math.min(progress,info.need)+"/"+info.need;
+  const small=card.querySelector("small");if(small){const lang=typeof currentLanguage==="string"?currentLanguage:"ar";small.textContent=grantStamp?(lang==="ru"?"Подарок":lang==="en"?"Gift":"هدية"):unlocked?(lang==="ru"?"Выполнено":lang==="en"?"Completed":"مكتمل"):Math.min(progress,info.need)+"/"+info.need;}
  });
  window.__oxideAchievementDates=dates;
 }
