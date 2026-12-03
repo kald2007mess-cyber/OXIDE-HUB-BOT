@@ -8482,6 +8482,118 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 }
 </style>
 
+
+<!-- OXIDE_WARRIOR_BATTLE_LANGUAGE_V2 -->
+<script id="oxideWarriorBattleLanguageV2">
+(function(){
+ const roots=["#oxideWarriorCenter","#oxideBattleSearchOverlay","#oxideBattleArena"];
+ const words={
+ "مركز المحارب":["Warrior Center","Центр воина"],
+ "جهّز محاربك وطور قدراته":["Prepare your warrior and upgrade abilities","Подготовьте воина и улучшайте его способности"],
+ "إغلاق مركز المحارب":["Close Warrior Center","Закрыть центр воина"],
+ "المحارب الأساسي":["Main Warrior","Основной воин"],
+ "الصحة":["Health","Здоровье"],"القوة":["Strength","Сила"],"الدفاع":["Defense","Защита"],
+ "الشخصيات المنشورة":["Published characters","Опубликованные персонажи"],
+ "تصنيفات الأسلحة":["Weapon categories","Категории оружия"],
+ "المعول":["Pickaxe","Кирка"],"مسدس":["Pistol","Пистолет"],"رشاش":["SMG","ПП"],"قناصة":["Sniper","Снайпер"],
+ "جاري تحميل الأسلحة...":["Loading weapons...","Загрузка оружия..."],
+ "التطوير":["Upgrade","Улучшение"],
+ "تابع إحصائياتك واستعد لرفع مستوى محاربك":["Track your stats and get ready to level up your warrior","Следите за характеристиками и готовьтесь повысить уровень воина"],
+ "قريباً":["Coming soon","Скоро"],
+ "نظام التطوير الفعلي سيضاف لاحقاً":["The upgrade system will be added later","Система улучшений появится позже"],
+ "الشخصية":["Character","Персонаж"],"الأسلحة":["Weapons","Оружие"],
+ "أقسام مركز المحارب":["Warrior Center sections","Разделы центра воина"],
+ "ضرر السلاح":["Weapon Damage","Урон оружия"],"الصحة الأساسية":["Base Health","Базовое здоровье"],"القوة الأساسية":["Base Strength","Базовая сила"],
+ "بدون سلاح":["No weapon","Без оружия"],"سلاح":["Weapon","Оружие"],"الضرر":["Damage","Урон"],"طريقة الحمل":["Grip","Способ удержания"],"النوع":["Type","Тип"],
+ "عادي":["Common","Обычный"],"غير شائع":["Uncommon","Необычный"],"نادر":["Rare","Редкий"],"نادر جداً":["Very Rare","Очень редкий"],"ملحمي":["Epic","Эпический"],"أسطوري":["Legendary","Легендарный"],"ماسي":["Diamond","Алмазный"],
+ "بيد واحدة":["One-handed","Одной рукой"],"بكلتا اليدين":["Two-handed","Двумя руками"],"بيد واحدة + على الكتف":["One hand + shoulder","Одной рукой + на плече"],
+ "لا توجد أسلحة منشورة في هذا التصنيف حالياً.":["No weapons are published in this category yet.","В этой категории пока нет опубликованного оружия."],
+ "مجهز حالياً":["Equipped","Экипировано"],"تجهيز":["Equip","Экипировать"],"شراء":["Buy","Купить"],
+ "شروط فتح معركة ⛔":["Battle unlock requirements ⛔","Условия открытия битвы ⛔"],
+ "يجب أن يصل مستواك إلى":["You must reach level","Вы должны достичь уровня"],
+ "على الأقل.":["at least.","как минимум."],
+ "جارٍ تحميل...":["Loading...","Загрузка..."],"حسناً":["OK","Хорошо"],
+ "إلغاء البحث":["Cancel search","Отменить поиск"],"جارٍ البحث عن خصم مناسب":["Searching for a suitable opponent","Поиск подходящего противника"],
+ "اللاعب الخاص بك":["YOUR PLAYER","ВАШ ИГРОК"],"أنت":["YOU","ВЫ"],"بانتظار الخصم":["Waiting for opponent","Ожидание противника"],
+ "جارٍ البحث عن خصم مناسب ...":["Searching for a suitable opponent...","Поиск подходящего противника..."],
+ "البحث عن محارب لمواجهتك":["Finding a warrior to fight you","Поиск воина для сражения с вами"],
+ "إلغاء البحث":["Cancel Search","Отменить поиск"],"إغلاق":["Close","Закрыть"],
+ "تم العثور على الخصم":["Opponent found","Противник найден"],"تجهيز ساحة المعركة":["Preparing the battle arena","Подготовка арены битвы"],
+ "تم العثور على الخصم! تجهيز ساحة المعركة...":["Opponent found! Preparing the battle arena...","Противник найден! Подготовка арены битвы..."],
+ "خصم آلي":["BOT OPPONENT","БОТ-ПРОТИВНИК"],"محارب":["Warrior","Воин"],"الخصم":["Opponent","Противник"],
+ "المرحلة":["Stage","Этап"],"سهل":["Easy","Легко"],"عادي":["Normal","Обычно"],"متوسطة":["Medium","Средне"],"صعب":["Hard","Сложно"],"صعب للغاية":["Very Hard","Очень сложно"],
+ "المعركة بدأت":["Battle started","Битва началась"],"فوزك : فوزه":["Your wins : Opponent wins","Ваши победы : Победы противника"],
+ "أصاب الخصم":["hit the opponent","нанёс удар противнику"],"بانتظار أول ضربة...":["Waiting for the first strike...","Ожидание первого удара..."],
+ "لا توجد ضربات مسجلة":["No hits recorded","Удары не зарегистрированы"],
+ "انتصرت في المعركة":["You won the battle","Вы выиграли битву"],"خسرت المعركة":["You lost the battle","Вы проиграли битву"],
+ "تمت إضافة المكافآت إلى حسابك":["Rewards have been added to your account","Награды зачислены на ваш аккаунт"],
+ "جارٍ تأكيد المكافآت من الخادم...":["Confirming rewards with the server...","Подтверждение наград сервером..."],
+ "إحصائيات المعركة":["Battle Statistics","Статистика битвы"],"الضرر الذي سببته":["Damage Dealt","Нанесённый урон"],
+ "عدد هجماتك":["Your Hits","Ваши атаки"],"ضربات حرجة":["Critical Hits","Критические удары"],"صحتك المتبقية":["Your Remaining Health","Ваше оставшееся здоровье"],
+ "ضرر الخصم":["Opponent Damage","Урон противника"],"هجمات الخصم":["Opponent Hits","Атаки противника"],
+ "سجل المعركة":["Battle Log","Журнал битвы"],"مكافآت الفوز":["Victory Rewards","Награды за победу"],
+ "معركة جديدة":["New Battle","Новая битва"],"العودة":["Back","Назад"],
+ "انتصار":["VICTORY","ПОБЕДА"],"هزيمة":["DEFEAT","ПОРАЖЕНИЕ"],
+ "جارٍ البحث عن خصم مناسب ...":["Searching for a suitable opponent...","Поиск подходящего противника..."],
+ "تم العثور على الخصم!":["Opponent found!","Противник найден!"],
+ "صورة حسابك":["Your profile picture","Фото вашего профиля"],"صورة المحارب":["Warrior image","Изображение воина"]
+ };
+ const stageMap={"سهل":["Easy","Легко"],"عادي":["Normal","Обычно"],"متوسطة":["Medium","Средне"],"صعب":["Hard","Сложно"],"صعب للغاية":["Very Hard","Очень сложно"]};
+ const originals=new WeakMap();
+ function language(){const sel=document.getElementById("language");return (sel&&sel.value)||localStorage.getItem("oxide_language")||"ar"}
+ function translate(value,lang){
+  if(lang==="ar")return value;
+  const trimmed=value.trim();let translated=words[trimmed]?.[lang==="ru"?1:0];
+  if(!translated){
+   translated=trimmed
+    .replace(/جارٍ البحث عن خصم مناسب/g,lang==="ru"?"Поиск подходящего противника":"Searching for a suitable opponent")
+    .replace(/تم العثور على الخصم/g,lang==="ru"?"Противник найден":"Opponent found")
+    .replace(/المرحلة/g,lang==="ru"?"Этап":"Stage")
+    .replace(/سهل للغاية/g,lang==="ru"?"Очень легко":"Very Easy");
+   if(translated===trimmed){
+    for(const [ar,pair] of Object.entries(stageMap)) translated=translated.replaceAll(ar,pair[lang==="ru"?1:0]);
+   }
+  }
+  if(translated===trimmed)return value;
+  return value.replace(trimmed,translated);
+ }
+ function apply(){
+  const lang=language();if(!["ar","en","ru"].includes(lang))return;
+  roots.forEach(selector=>{
+   const root=document.querySelector(selector);if(!root)return;
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   let node;
+   while((node=walker.nextNode())){
+    const current=node.nodeValue;if(!current||!current.trim())continue;
+    if(!originals.has(node))originals.set(node,current);
+    const source=originals.get(node);
+    node.nodeValue=lang==="ar"?source:translate(source,lang);
+   }
+   root.querySelectorAll("[aria-label],[title],img[alt]").forEach(el=>{
+    ["aria-label","title","alt"].forEach(attr=>{
+     if(!el.hasAttribute(attr))return;
+     const key="oxideOriginal"+attr;
+     if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);
+     const original=el.dataset[key];
+     el.setAttribute(attr,lang==="ar"?original:translate(original,lang));
+    });
+   });
+  });
+  document.documentElement.lang=lang;
+ }
+ window.applyOxideWarriorBattleLanguage=apply;
+ const oldChange=window.changeLanguage;
+ if(typeof oldChange==="function"&&!oldChange.__oxideBattleLangWrapped){
+  const wrapped=function(lang,...args){const result=oldChange.call(this,lang,...args);requestAnimationFrame(apply);setTimeout(apply,80);return result};
+  wrapped.__oxideBattleLangWrapped=true;window.changeLanguage=wrapped;
+ }
+ const observer=new MutationObserver(()=>{if(!observer.pending){observer.pending=true;requestAnimationFrame(()=>{observer.pending=false;apply()})}});
+ roots.forEach(selector=>{const root=document.querySelector(selector);if(root)observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","alt"]})});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",apply,{once:true});else apply();
+ window.addEventListener("storage",e=>{if(e.key==="oxide_language")apply()});
+})();
+</script>
+
 </body>
 </html>
 
