@@ -2768,6 +2768,23 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 .oxide-battle-log-panel{width:100%;max-width:620px;margin:0 auto;padding:10px 11px;border:1px solid rgba(128,149,205,.24);border-radius:14px;background:linear-gradient(145deg,rgba(16,24,47,.92),rgba(6,12,27,.96));box-shadow:0 8px 22px rgba(0,0,0,.2);text-align:left}.oxide-battle-log-panel header{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(130,150,200,.15)}.oxide-battle-log-panel header>span{display:flex;align-items:center;gap:6px;color:#e4eaff;font-size:10px;font-weight:1000;letter-spacing:1px}.oxide-battle-log-panel header svg{width:15px;height:15px;fill:none;stroke:#a78bfa;stroke-width:2;stroke-linecap:round}.oxide-battle-log-panel header small{color:#8998b8;font-size:8px;font-weight:900}.oxide-battle-log{display:flex;flex-direction:column;gap:6px;max-height:22vh;min-height:50px;overflow:auto;padding-top:8px}.oxide-log-empty{padding:12px;text-align:center;color:#72809f;font-size:10px}.oxide-log-item{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.035);font-size:9px;color:#dce5fb}.oxide-log-team{width:6px;height:22px;border-radius:5px;flex:0 0 auto}.oxide-log-team.red{background:#ff5269;box-shadow:0 0 8px #ff5269}.oxide-log-team.blue{background:#4ca8ff;box-shadow:0 0 8px #4ca8ff}.oxide-log-main{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oxide-log-damage{color:#ff8297;font-weight:1000;font-variant-numeric:tabular-nums}.oxide-log-critical{color:#ffd27a;font-size:8px;font-weight:900}.oxide-arena-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:auto;color:#7786a7;font-size:8px;font-weight:800;letter-spacing:.3px}.oxide-arena-footer b{color:#4d5a78}.oxide-live-dot{width:6px;height:6px;border-radius:50%;background:#42e69a;box-shadow:0 0 8px #42e69a}#oxideBattleArena.is-finished .oxide-arena-countdown{border-color:#ffd36a;color:#ffd36a}
 @media(max-width:360px){#oxideBattleArena{gap:9px;padding-left:7px;padding-right:7px}.oxide-arena-fighters{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:4px}.oxide-fighter-card{padding:8px 5px}.oxide-fighter-avatar-wrap{width:60px;height:60px}.oxide-fighter-stats>div{padding:4px 0}.oxide-fighter-stats b{font-size:9px}.oxide-fighter-weapon{font-size:7px}}
 </style>
+<style id="oxide-battle-four-stats-and-head-to-head">
+#oxideBattleArena .oxide-fighter-character-art{width:100%;height:clamp(90px,17vh,150px);margin:8px auto 2px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:11px;background:radial-gradient(ellipse,rgba(110,145,220,.16),rgba(3,8,20,.22) 70%);border:1px solid rgba(150,170,220,.12)}
+#oxideBattleArena .oxide-fighter-character-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45))}
+#oxideBattleArena .oxide-fighter-stats-four{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin-top:10px!important}
+#oxideBattleArena .oxide-fighter-stats-four>div{padding:7px 1px!important;gap:3px!important}
+#oxideBattleArena .oxide-fighter-stats-four svg{width:clamp(15px,4vw,21px)!important;height:clamp(15px,4vw,21px)!important}
+#oxideBattleArena .oxide-fighter-stats-four small{font-size:clamp(7px,1.7vw,9px)!important}
+#oxideBattleArena .oxide-fighter-stats-four b{font-size:clamp(9px,2.3vw,13px)!important}
+#oxideBattleArena .oxide-h2h{width:100%;padding:7px 3px;border:1px solid rgba(174,145,255,.32);border-radius:10px;background:rgba(17,19,43,.88);box-shadow:0 0 12px rgba(137,99,255,.12)}
+#oxideBattleArena .oxide-h2h>small{display:block;color:#b6a5ef;font-size:7px;font-weight:1000;letter-spacing:.5px}
+#oxideBattleArena .oxide-h2h>div{display:flex;justify-content:center;align-items:center;gap:5px;margin:3px 0}
+#oxideBattleArena .oxide-h2h b{color:#8ccaff;font-size:16px;font-weight:1000;font-variant-numeric:tabular-nums}
+#oxideBattleArena .oxide-h2h b:last-child{color:#ff8d9e}
+#oxideBattleArena .oxide-h2h span{color:#aab5d1;font-size:11px}
+#oxideBattleArena .oxide-h2h em{display:block;color:#8b98b6;font-size:7px;font-style:normal}
+@media(max-width:380px){#oxideBattleArena .oxide-fighter-character-art{height:clamp(76px,14vh,112px)}#oxideBattleArena .oxide-fighter-stats-four>div{padding:5px 0!important}}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2867,26 +2884,28 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <article class="oxide-fighter-card team-red" id="oxideFighterRed">
         <div class="oxide-fighter-team"><i></i> RED TEAM <span>01</span></div>
         <div class="oxide-fighter-avatar-wrap"><img class="oxide-fighter-avatar" id="oxideRedAvatar" alt=""><div class="oxide-damage-pop" id="oxideRedDamage" aria-live="polite"></div></div>
-        <strong class="oxide-fighter-name" id="oxideRedName">...</strong><small class="oxide-fighter-character" id="oxideRedCharacter">WARRIOR</small>
+        <strong class="oxide-fighter-name" id="oxideRedName">...</strong><small class="oxide-fighter-character" id="oxideRedCharacter">WARRIOR</small><div class="oxide-fighter-character-art"><img id="oxideRedCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
         <div class="oxide-fighter-hp-head"><span><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg> HP</span><b id="oxideRedHpText">-- / --</b></div>
         <div class="oxide-fighter-hp-track"><span id="oxideRedHpBar"></span></div>
-        <div class="oxide-fighter-stats">
-          <div><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><small>DEF</small><b id="oxideRedDefense">--</b></div>
-          <div><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></svg><small>ATK</small><b id="oxideRedStrength">--</b></div>
-          <div><svg viewBox="0 0 24 24"><path d="M12 2 14 8l6-3-3 6 5 3-7 1-3 7-3-7-7-1 5-3-3-6 6 3 2-6Z"/></svg><small>CRIT</small><b id="oxideRedCrit">--%</b></div>
+        <div class="oxide-fighter-stats oxide-fighter-stats-four">
+          <div title="ضرر السلاح"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></svg><small>DMG</small><b id="oxideRedWeaponDamage">--</b></div>
+          <div title="الدفاع"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><small>DEF</small><b id="oxideRedDefense">--</b></div>
+          <div title="الصحة الأساسية"><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg><small>HP</small><b id="oxideRedHealth">--</b></div>
+          <div title="القوة الأساسية"><svg viewBox="0 0 24 24"><path d="M7 11V7a2 2 0 0 1 4 0v3-5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v5c0 5-3 8-8 8h-1c-3 0-5-2-6-5l-1-3a2 2 0 0 1 4-2Z"/></svg><small>STR</small><b id="oxideRedStrength">--</b></div>
         </div><div class="oxide-fighter-weapon" id="oxideRedWeapon">⚔ بدون سلاح</div>
       </article>
-      <div class="oxide-arena-center"><div class="oxide-arena-vs">VS</div><div class="oxide-arena-countdown" id="oxideArenaCountdown">05</div><small>NEXT STRIKE</small><div class="oxide-arena-status" id="oxideArenaStatus">المعركة بدأت</div></div>
+      <div class="oxide-arena-center"><div class="oxide-arena-vs">VS</div><div class="oxide-h2h" id="oxideArenaHeadToHead"><small>HEAD-TO-HEAD</small><div><b id="oxideH2HYou">0</b><span>:</span><b id="oxideH2HRival">0</b></div><em>فوزك : فوزه</em></div><div class="oxide-arena-countdown" id="oxideArenaCountdown">05</div><small>NEXT STRIKE</small><div class="oxide-arena-status" id="oxideArenaStatus">المعركة بدأت</div></div>
       <article class="oxide-fighter-card team-blue" id="oxideFighterBlue">
         <div class="oxide-fighter-team"><i></i> BLUE TEAM <span>02</span></div>
         <div class="oxide-fighter-avatar-wrap"><img class="oxide-fighter-avatar" id="oxideBlueAvatar" alt=""><div class="oxide-damage-pop" id="oxideBlueDamage" aria-live="polite"></div></div>
-        <strong class="oxide-fighter-name" id="oxideBlueName">...</strong><small class="oxide-fighter-character" id="oxideBlueCharacter">WARRIOR</small>
+        <strong class="oxide-fighter-name" id="oxideBlueName">...</strong><small class="oxide-fighter-character" id="oxideBlueCharacter">WARRIOR</small><div class="oxide-fighter-character-art"><img id="oxideBlueCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
         <div class="oxide-fighter-hp-head"><span><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg> HP</span><b id="oxideBlueHpText">-- / --</b></div>
         <div class="oxide-fighter-hp-track"><span id="oxideBlueHpBar"></span></div>
-        <div class="oxide-fighter-stats">
-          <div><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><small>DEF</small><b id="oxideBlueDefense">--</b></div>
-          <div><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></svg><small>ATK</small><b id="oxideBlueStrength">--</b></div>
-          <div><svg viewBox="0 0 24 24"><path d="M12 2 14 8l6-3-3 6 5 3-7 1-3 7-3-7-7-1 5-3-3-6 6 3 2-6Z"/></svg><small>CRIT</small><b id="oxideBlueCrit">--%</b></div>
+        <div class="oxide-fighter-stats oxide-fighter-stats-four">
+          <div title="ضرر السلاح"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l0-7Z"/></svg><small>DMG</small><b id="oxideBlueWeaponDamage">--</b></div>
+          <div title="الدفاع"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><small>DEF</small><b id="oxideBlueDefense">--</b></div>
+          <div title="الصحة الأساسية"><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg><small>HP</small><b id="oxideBlueHealth">--</b></div>
+          <div title="القوة الأساسية"><svg viewBox="0 0 24 24"><path d="M7 11V7a2 2 0 0 1 4 0v3-5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v5c0 5-3 8-8 8h-1c-3 0-5-2-6-5l-1-3a2 2 0 0 1 4-2Z"/></svg><small>STR</small><b id="oxideBlueStrength">--</b></div>
         </div><div class="oxide-fighter-weapon" id="oxideBlueWeapon">⚔ بدون سلاح</div>
       </article>
     </div>
@@ -8026,15 +8045,17 @@ function showBattleMatchFound(match){
 async function oxideBattleRequest(matchId){const response=await fetch("/api/warrior-battle",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({matchId})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"BATTLE_ENGINE_FAILED");return data.match;}
 function setArenaFighter(team,fighter,hp){
  const p=team==="red"?"oxideRed":"oxideBlue",maxHp=Math.max(1,Number(fighter.health)||1),current=Math.max(0,Number(hp)||0);
- const avatar=document.getElementById(p+"Avatar");if(avatar){avatar.src=fighter.photoUrl||fighter.imageUrl||"/character.gif";avatar.alt=fighter.name||"Warrior";}
+ const avatar=document.getElementById(p+"Avatar");if(avatar){avatar.src=fighter.photoUrl||"/character.gif";avatar.alt=fighter.name||"Warrior";}
  const name=document.getElementById(p+"Name");if(name)name.textContent=fighter.username?("@"+String(fighter.username).replace(/^@/,"")):(fighter.name||"محارب");
  const char=document.getElementById(p+"Character");if(char)char.textContent=fighter.characterName||"WARRIOR";
+ const characterImage=document.getElementById(p+"CharacterImage");if(characterImage)characterImage.src=fighter.imageUrl||"/character.gif";
  const hpText=document.getElementById(p+"HpText");if(hpText)hpText.textContent=Math.round(current)+" / "+Math.round(maxHp);
  const bar=document.getElementById(p+"HpBar");if(bar)bar.style.width=Math.max(0,Math.min(100,current/maxHp*100))+"%";
+ const damage=document.getElementById(p+"WeaponDamage");if(damage)damage.textContent=Math.round(Number(fighter.weaponDamage)||0);
  const def=document.getElementById(p+"Defense");if(def)def.textContent=Math.round(Number(fighter.defense)||0);
- const atk=document.getElementById(p+"Strength");if(atk)atk.textContent=Math.round((Number(fighter.strength)||0)+(Number(fighter.weaponDamage)||0));
- const crit=document.getElementById(p+"Crit");if(crit)crit.textContent=Math.round(Number(fighter.criticalChance)||0)+"%";
- const weapon=document.getElementById(p+"Weapon");if(weapon)weapon.textContent="⚔ "+(fighter.weaponName||"بدون سلاح")+" +"+(Number(fighter.weaponDamage)||0);
+ const health=document.getElementById(p+"Health");if(health)health.textContent=Math.round(maxHp);
+ const strength=document.getElementById(p+"Strength");if(strength)strength.textContent=Math.round(Number(fighter.strength)||0);
+ const weapon=document.getElementById(p+"Weapon");if(weapon)weapon.textContent="⚔ "+(fighter.weaponName||"بدون سلاح");
 }
 function showArenaDamage(team,amount){
  const p=team==="red"?"oxideRed":"oxideBlue",popup=document.getElementById(p+"Damage"),card=document.getElementById(team==="red"?"oxideFighterRed":"oxideFighterBlue");if(!popup)return;
@@ -8081,6 +8102,9 @@ document.getElementById("oxideResultBack")?.addEventListener("click",()=>documen
 document.getElementById("oxideResultRematch")?.addEventListener("click",()=>{document.getElementById("oxideArenaClose")?.click();document.getElementById("oxideRandomBattleTopButton")?.click();});
 function renderArenaSnapshot(s){
  if(!s)return;setArenaFighter("red",s.red,s.red.hp);setArenaFighter("blue",s.blue,s.blue.hp);
+ const h2h=s.headToHead||{},youWins=Number(h2h.youWins)||0,rivalWins=Number(h2h.opponentWins)||0;
+ const h2hYou=document.getElementById("oxideH2HYou"),h2hRival=document.getElementById("oxideH2HRival");
+ if(h2hYou)h2hYou.textContent=String(youWins);if(h2hRival)h2hRival.textContent=String(rivalWins);
  const round=document.getElementById("oxideArenaRound");if(round)round.textContent="ROUND "+String(Math.floor((Number(s.turnNo)||0)/2)+1).padStart(2,"0");
  const countdown=document.getElementById("oxideArenaCountdown");if(countdown)countdown.textContent=s.status==="active"?String(Math.max(0,Number(s.secondsToNextAttack)||0)).padStart(2,"0"):"END";
  const status=document.getElementById("oxideArenaStatus");
