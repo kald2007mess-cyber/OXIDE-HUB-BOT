@@ -7643,7 +7643,7 @@ function oxideSetBattleProfileFrame(container,frameUrl,mediaType,belowImage=fals
  frame.src=String(frameUrl);frame.style.zIndex=belowImage?"0":"4";container.appendChild(frame);
 }
 function oxideSyncBattleProfileFrames(){
- const state=window.oxideProfileFramesState||{frames:[],equipped:""};
+ const state=typeof oxideProfileFramesState!=="undefined"?oxideProfileFramesState:{frames:[],equipped:""};
  const equipped=(state.frames||[]).find(f=>f.id===state.equipped);
  const myUrl=equipped?.image_url||"",myType=equipped?.media_type||"image/png";
  let below=false;try{below=localStorage.getItem("oxideFrameLayer")==="below";}catch(e){}
@@ -7658,7 +7658,7 @@ function oxideApplyEquippedProfileFrame(){
  const frame=oxideProfileFramesState.frames.find(x=>x.id===oxideProfileFramesState.equipped);
  const avatar=document.querySelector("#accountPage .oxide-profile-avatar"),preview=document.querySelector("#framesPage .oxide-frame-preview-avatar");
  [avatar,preview].forEach(el=>{if(!el)return;el.style.removeProperty("--oxide-profile-frame-url");el.style.removeProperty("--oxide-preview-frame-url");});
- if(!frame?.image_url){setOxideAnimatedFrame();return;}
+ if(!frame?.image_url){setOxideAnimatedFrame();if(typeof oxideSyncBattleProfileFrames==="function")oxideSyncBattleProfileFrames();return;}
  const safeUrl=String(frame.image_url).replace(/["\\]/g,"");
  [avatar,preview].forEach(el=>{if(!el)return;el.style.setProperty("--oxide-profile-frame-url",'url("'+safeUrl+'")');el.style.setProperty("--oxide-preview-frame-url",'url("'+safeUrl+'")');el.classList.remove("oxide-no-frame","oxide-dragon-disabled");});
  if(typeof oxideSyncBattleProfileFrames==="function")oxideSyncBattleProfileFrames();
