@@ -310,6 +310,15 @@ export async function onRequestPost({ request, env }) {
             }]]
           }
         });
+      } else if (isPrivateChat && (env.OXIDE_OWNER_TELEGRAM_ID || env.TELEGRAM_ADMIN_ID)) {
+        const ownerId = String(env.OXIDE_OWNER_TELEGRAM_ID || env.TELEGRAM_ADMIN_ID);
+        await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+          chat_id: ownerId,
+          text: "🚨 محاولة وصول غير مصرّح بها إلى لوحة الإدارة\n\n🆔 Telegram ID: "+senderId+
+            "\n👤 الاسم: "+([message.from.first_name,message.from.last_name].filter(Boolean).join(" ") || "غير متوفر")+
+            "\n🔗 Username: "+(message.from.username ? "@"+message.from.username : "غير متوفر")+
+            "\n📍 الأمر: /admin\n⛔ النتيجة: تم الرفض"
+        }).catch(error => console.error("[OXIDE_ADMIN_ACCESS_ALERT]", error?.message || error));
       }
       return json({ ok: true });
     }
@@ -404,12 +413,28 @@ export async function onRequestPost({ request, env }) {
         user_uuid TEXT NOT NULL UNIQUE REFERENCES users(user_uuid),
         created_at INTEGER NOT NULL
       )`).run();
+      const previousIdentity = await env.DB.prepare(
+        "SELECT user_uuid FROM telegram_identities WHERE telegram_user_id=? LIMIT 1"
+      ).bind(telegramId).first();
       await env.DB.prepare(`INSERT OR IGNORE INTO users
         (user_uuid, public_id, points, status, created_at, updated_at)
         VALUES (?, ?, 0, 'active', ?, ?)`).bind(userUuid, publicId, now, now).run();
       await env.DB.prepare(`INSERT OR IGNORE INTO telegram_identities
         (telegram_user_id, user_uuid, created_at) VALUES (?, ?, ?)`)
         .bind(telegramId, userUuid, now).run();
+      if (!previousIdentity) {
+        const ownerId = env.OXIDE_OWNER_TELEGRAM_ID || env.TELEGRAM_ADMIN_ID;
+        if (ownerId && String(ownerId) !== telegramId) {
+          const fullName = [message.from.first_name, message.from.last_name].filter(Boolean).join(" ") || "غير متوفر";
+          const username = message.from.username ? "@"+message.from.username : "غير متوفر";
+          await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+            chat_id: String(ownerId),
+            text: "🆕 مستخدم جديد انضم إلى OXIDE HUB\n\n👤 الاسم: "+fullName+
+              "\n🔗 Username: "+username+"\n🆔 Telegram ID: "+telegramId+
+              "\n🪪 OX ID: "+publicId+"\n📅 التاريخ: "+new Date(now*1000).toISOString()
+          }).catch(error => console.error("[OXIDE_NEW_USER_NOTICE]", error?.message || error));
+        }
+      }
       // A fresh /start proves the private bot chat is reachable again.
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_telegram_delivery_status (
         telegram_user_id TEXT PRIMARY KEY, user_uuid TEXT, state TEXT NOT NULL,
