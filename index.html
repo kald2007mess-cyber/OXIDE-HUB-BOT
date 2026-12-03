@@ -7958,7 +7958,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    const elapsed=Math.max(0,Math.floor((Date.now()-battleSearchStartedAt)/1000));
    battleSearchTimer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
  }
- function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;}
+ function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");}
  async function battleMatchRequest(action){
    const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
    const d=await r.json();if(!r.ok||!d.success)throw new Error((d.error||"MATCHMAKING_FAILED")+(d.diagnostic?": "+d.diagnostic:""));return d;
@@ -8012,7 +8012,7 @@ function renderArenaSnapshot(s){
 }
 async function pollBattleArena(){if(!oxideBattleCurrentMatchId||oxideBattleFinished)return;try{const s=await oxideBattleRequest(oxideBattleCurrentMatchId);renderArenaSnapshot(s);}catch(e){const n=document.getElementById("oxideArenaStatus");if(n)n.textContent="جارٍ إعادة الاتصال...";}if(!oxideBattleFinished)oxideBattlePollId=setTimeout(pollBattleArena,1000);}
 function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished");arena.hidden=false;document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
-document.getElementById("oxideArenaClose").addEventListener("click",()=>{if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattlePollId=null;arena.hidden=true;});
+document.getElementById("oxideArenaClose").addEventListener("click",()=>{if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattlePollId=null;arena.hidden=true;document.body.classList.remove("oxide-battle-mode");});
 async function pollBattleSearch(){
    if(!battleSearchActive)return;
    try{
@@ -8066,7 +8066,7 @@ async function pollBattleSearch(){
    await openBattleSearch();
  }
  async function openBattleSearch(){
-   battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
+   document.body.classList.add("oxide-battle-mode");battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
    battleSearchStatus.textContent="نبحث عن محارب لمواجهتك...";battleSearchCancel.textContent="إلغاء البحث";battleSearchCancel.onclick=cancelBattleSearch;
    updateBattleSearchClock();
    loadBattleAccountAvatar();
@@ -9646,4 +9646,38 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
  #oxideBattleArena .oxide-arena-fighters{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)!important;gap:4px!important}
  #oxideBattleArena .oxide-fighter-card{padding-left:5px!important;padding-right:5px!important}
 }
+</style>
+
+
+<style id="oxide-battle-dark-only-mode">
+body.oxide-battle-mode{
+ background:#090a0d!important;background-image:none!important;
+ padding:0!important;margin:0!important;min-height:100dvh!important;overflow:hidden!important;
+ color:#e5e7eb!important;
+}
+body.oxide-battle-mode::before,body.oxide-battle-mode::after{display:none!important;background:none!important}
+body.oxide-battle-mode>.container,
+body.oxide-battle-mode>.stars,
+body.oxide-battle-mode>#oxideStartupSplash,
+body.oxide-battle-mode>#oxideBattleImagePage,
+body.oxide-battle-mode>#oxideBattleLoading{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+body.oxide-battle-mode #oxideBattleSearchOverlay{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ display:flex;align-items:center;justify-content:center;overflow:auto!important;
+ padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))!important;
+ background:linear-gradient(145deg,#111316 0%,#090a0d 55%,#17191d 100%)!important;
+}
+body.oxide-battle-mode #oxideBattleSearchOverlay[hidden]{display:none!important}
+body.oxide-battle-mode #oxideBattleSearchOverlay .oxide-battle-search-card{
+ width:min(100%,560px)!important;max-width:560px!important;
+ background:linear-gradient(155deg,#202329,#111317 72%)!important;
+ border:1px solid #3a3d44!important;box-shadow:0 20px 65px rgba(0,0,0,.65)!important;
+}
+body.oxide-battle-mode #oxideBattleArena{
+ background:linear-gradient(145deg,#17191d 0%,#0b0c0f 52%,#202329 100%)!important;
+ background-image:linear-gradient(145deg,#17191d 0%,#0b0c0f 52%,#202329 100%)!important;
+}
+body.oxide-battle-mode #oxideBattleArena[hidden]{display:none!important}
 </style>
