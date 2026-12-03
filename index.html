@@ -8038,7 +8038,7 @@ function formatWarriorLevel(fighter, compact){
  const required=Math.max(1,Number(fighter?.levelRequired)||1150);
  const stageProgress=Math.max(0,Number(fighter?.stageProgress)||0);
  const stageRequired=Math.max(1,Number(fighter?.stageRequired)||50);
- const rawStageLabel=fighter?.stageLabel||"سهل";const stageLabel=window.currentLanguage==="ru"?({سهل:"Лёгкий",عادي:"Обычный",متوسطة:"Средний",صعب:"Сложный","صعب للغاية":"Очень сложный"}[rawStageLabel]||rawStageLabel):window.currentLanguage==="en"?({سهل:"Easy",عادي:"Normal",متوسطة:"Medium",صعب:"Hard","صعب للغاية":"Extreme"}[rawStageLabel]||rawStageLabel):rawStageLabel;
+ const rawStageLabel=fighter?.stageLabel||"سهل";const stageLabel=(window.currentLanguage||document.documentElement.lang)==="ru"?({سهل:"Лёгкий",عادي:"Обычный",متوسطة:"Средний",صعب:"Сложный","صعب للغاية":"Очень сложный"}[rawStageLabel]||rawStageLabel):window.currentLanguage==="en"?({سهل:"Easy",عادي:"Normal",متوسطة:"Medium",صعب:"Hard","صعب للغاية":"Extreme"}[rawStageLabel]||rawStageLabel):rawStageLabel;
  return compact?("LVL "+level+" · "+stageProgress+"/"+stageRequired+" EXP · "+stageLabel):("LVL "+level+" · "+current+"/"+required+" EXP");
 }
 function applyBattleSearchFighter(fighter){
@@ -8092,9 +8092,9 @@ function renderBattleResult(s){
  const put=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=String(value??"");};
  put("oxideResultTitle",won?"VICTORY":"DEFEAT");
  put("oxideResultSubtitle",won?window.oxideBattleWord("victory"):window.oxideBattleWord("defeat"));
- put("oxideResultBadge",won?"WINNER":"DEFEATED");
- put("oxideResultYouState",won?"WINNER":"DEFEATED");
- put("oxideResultEnemyState",won?"DEFEATED":"WINNER");
+ put("oxideResultBadge",won?window.oxideBattleWord("winner"):window.oxideBattleWord("defeated"));
+ put("oxideResultYouState",won?window.oxideBattleWord("winner"):window.oxideBattleWord("defeated"));
+ put("oxideResultEnemyState",won?window.oxideBattleWord("defeated"):window.oxideBattleWord("winner"));
  const youAvatar=document.getElementById("oxideResultYouAvatar"),enemyAvatar=document.getElementById("oxideResultEnemyAvatar");
  if(youAvatar)youAvatar.src=me.photoUrl||me.imageUrl||"/character.gif";
  if(enemyAvatar)enemyAvatar.src=enemy.photoUrl||enemy.imageUrl||"/character.gif";
