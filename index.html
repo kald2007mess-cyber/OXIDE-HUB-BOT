@@ -8567,7 +8567,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
     const current=node.nodeValue;if(!current||!current.trim())continue;
     if(!originals.has(node))originals.set(node,current);
     const source=originals.get(node);
-    node.nodeValue=lang==="ar"?source:translate(source,lang);
+    const nextText=lang==="ar"?source:translate(source,lang);if(node.nodeValue!==nextText)node.nodeValue=nextText;
    }
    root.querySelectorAll("[aria-label],[title],img[alt]").forEach(el=>{
     ["aria-label","title","alt"].forEach(attr=>{
@@ -8575,7 +8575,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
      const key="oxideOriginal"+attr;
      if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);
      const original=el.dataset[key];
-     el.setAttribute(attr,lang==="ar"?original:translate(original,lang));
+     const nextAttr=lang==="ar"?original:translate(original,lang);if(el.getAttribute(attr)!==nextAttr)el.setAttribute(attr,nextAttr);
     });
    });
   });
