@@ -8501,7 +8501,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 <!-- OXIDE_WARRIOR_BATTLE_LANGUAGE_V2 -->
 <script id="oxideWarriorBattleLanguageV2">
 (function(){
- const roots=["#homePage","#oxideWarriorCenter","body > .oxide-warrior-bottom-tabs","#oxideBattleSearchOverlay","#oxideBattleArena","#oxideWarriorEdgeToggle","#oxideRandomBattleTopButton"];
+ const roots=["#homePage","#oxideWarriorCenter","body > .oxide-warrior-bottom-tabs","#oxideBattleSearchOverlay","#oxideBattleArena","#oxideBattleResult","#oxideWarriorEdgeToggle","#oxideRandomBattleTopButton"];
  const words={
  "مركز المحارب":["Warrior Center","Центр воина"],
  "مرحباً أيها المحارب!":["Hello, Warrior!","Привет, воин!"],
@@ -8553,7 +8553,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
  "انتصرت في المعركة":["You won the battle","Вы выиграли битву"],"خسرت المعركة":["You lost the battle","Вы проиграли битву"],
  "تمت إضافة المكافآت إلى حسابك":["Rewards have been added to your account","Награды зачислены на ваш аккаунт"],
  "جارٍ تأكيد المكافآت من الخادم...":["Confirming rewards with the server...","Подтверждение наград сервером..."],
- "إحصائيات المعركة":["Battle Statistics","Статистика битвы"],"الضرر الذي سببته":["Damage Dealt","Нанесённый урон"],
+ "انتصرت في المعركة .":["You won the battle.","Вы выиграли битву."],"💥 الضرر الذي سببته":["💥 Damage Dealt","💥 Нанесённый урон"],"⚔️ عدد هجماتك":["⚔️ Your Hits","⚔️ Ваши атаки"],"🔥 ضربات حرجة":["🔥 Critical Hits","🔥 Критические удары"],"❤️ صحتك المتبقية":["❤️ Your Remaining Health","❤️ Ваше оставшееся здоровье"],"🛡️ ضرر الخصم":["🛡️ Opponent Damage","🛡️ Урон противника"],"⚔️ هجمات الخصم":["⚔️ Opponent Hits","⚔️ Атаки противника"],"🎁 مكافآت الفوز":["🎁 Victory Rewards","🎁 Награды за победу"],"إحصائيات المعركة":["Battle Statistics","Статистика битвы"],"الضرر الذي سببته":["Damage Dealt","Нанесённый урон"],
  "عدد هجماتك":["Your Hits","Ваши атаки"],"ضربات حرجة":["Critical Hits","Критические удары"],"صحتك المتبقية":["Your Remaining Health","Ваше оставшееся здоровье"],
  "ضرر الخصم":["Opponent Damage","Урон противника"],"هجمات الخصم":["Opponent Hits","Атаки противника"],
  "سجل المعركة":["Battle Log","Журнал битвы"],"مكافآت الفوز":["Victory Rewards","Награды за победу"],
@@ -8648,6 +8648,14 @@ body:has(#oxideBattleArena:not([hidden])) #oxideRandomBattleTopButton{
   visibility:hidden!important;
   opacity:0!important;
   pointer-events:none!important;
+}
+</style>
+
+<style id="oxide-warrior-shortcuts-hide-during-result">
+/* Keep both floating warrior shortcuts off the battle result dialog. */
+body:has(#oxideBattleResult:not([hidden])) #oxideWarriorEdgeToggle,
+body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
+  display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
 </style>
 </body>
