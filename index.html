@@ -8099,7 +8099,16 @@ function renderBattleResult(s){
  result.hidden=false;
 }
 document.getElementById("oxideResultBack")?.addEventListener("click",()=>document.getElementById("oxideArenaClose")?.click());
-document.getElementById("oxideResultRematch")?.addEventListener("click",()=>{document.getElementById("oxideArenaClose")?.click();document.getElementById("oxideRandomBattleTopButton")?.click();});
+document.getElementById("oxideResultRematch")?.addEventListener("click",async()=>{
+ const result=document.getElementById("oxideBattleResult");
+ const arena=document.getElementById("oxideBattleArena");
+ if(result){result.hidden=true;result.classList.remove("is-victory","is-defeat");result.dataset.matchId="";}
+ if(arena){arena.hidden=true;arena.classList.remove("is-finished");}
+ if(oxideBattlePollId)clearTimeout(oxideBattlePollId);
+ oxideBattlePollId=null;oxideBattleCurrentMatchId="";oxideBattleFinished=false;oxideBattleLastTurn=0;
+ document.body.classList.remove("oxide-battle-mode");
+ await startBattleLoading();
+});
 function renderArenaSnapshot(s){
  if(!s)return;setArenaFighter("red",s.red,s.red.hp);setArenaFighter("blue",s.blue,s.blue.hp);
  const h2h=s.headToHead||{},youWins=Number(h2h.youWins)||0,rivalWins=Number(h2h.opponentWins)||0;
