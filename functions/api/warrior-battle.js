@@ -28,6 +28,42 @@ async function ensureBattleSchema(DB) {
     PRIMARY KEY(match_id, turn_no)
   )`).run();
   await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_battle_events_match ON oxide_battle_events(match_id, turn_no)").run();
+  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_battle_reward_claims (
+    match_id TEXT PRIMARY KEY, winner_user_uuid TEXT NOT NULL,
+    coins INTEGER NOT NULL DEFAULT 10, experience INTEGER NOT NULL DEFAULT 20,
+    created_at INTEGER NOT NULL
+  )`).run();
+  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_warrior_progress (
+    user_uuid TEXT PRIMARY KEY, experience INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`).run();
+  await DB.prepare(`CREATE TABLE IF NOT EXISTS point_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_uuid TEXT NOT NULL,
+    delta REAL NOT NULL, balance_after REAL NOT NULL, reason TEXT NOT NULL,
+    reference_type TEXT NOT NULL, reference_id TEXT NOT NULL, created_at INTEGER NOT NULL
+  )`).run();
+}
+
+async function grantBattleReward(DB, match, now) {
+  if (!match || match.status !== "completed" || !match.winner_user_uuid) return;
+  const winnerId = match.winner_user_uuid;
+  await DB.batch([
+    DB.prepare(`INSERT OR IGNORE INTO oxide_battle_reward_claims
+      (match_id,winner_user_uuid,coins,experience,created_at) VALUES(?,?,10,20,?)`)
+      .bind(match.id,winnerId,now),
+    DB.prepare(`UPDATE users SET points=points+10,updated_at=?
+      WHERE user_uuid=? AND status='active' AND changes()=1`).bind(now,winnerId),
+    DB.prepare(`INSERT INTO point_ledger
+      (user_uuid,delta,balance_after,reason,reference_type,reference_id,created_at)
+      SELECT user_uuid,10,points,'warrior_battle_win','warrior_battle',?,?
+      FROM users WHERE user_uuid=? AND status='active' AND changes()=1`)
+      .bind(match.id,now,winnerId),
+    DB.prepare(`INSERT INTO oxide_warrior_progress(user_uuid,experience,updated_at)
+      SELECT ?,20,? WHERE changes()=1
+      ON CONFLICT(user_uuid) DO UPDATE SET
+        experience=oxide_warrior_progress.experience+20,updated_at=excluded.updated_at`)
+      .bind(winnerId,now)
+  ]);
 }
 
 async function getFighter(DB, userUuid) {
@@ -97,6 +133,9 @@ async function readSnapshot(DB, match, viewerId, now) {
       is_critical AS critical, created_at AS createdAt
     FROM oxide_battle_events WHERE match_id=? ORDER BY turn_no DESC LIMIT 40
   `).bind(match.id).all();
+  const reward = match.status === "completed"
+    ? await DB.prepare("SELECT coins,experience FROM oxide_battle_reward_claims WHERE match_id=? AND winner_user_uuid=? LIMIT 1").bind(match.id,match.winner_user_uuid || "").first()
+    : null;
   const redHp = Math.max(0, Number(match.red_hp == null ? red.health : match.red_hp));
   const blueHp = Math.max(0, Number(match.blue_hp == null ? blue.health : match.blue_hp));
   return {
@@ -110,6 +149,9 @@ async function readSnapshot(DB, match, viewerId, now) {
       attackerUserId: match.attacker_user_uuid || "",
       turnNo: Number(match.turn_no || 0),
       winnerUserId: match.winner_user_uuid || "",
+      startedAt: Number(match.started_at || match.created_at || now),
+      endedAt: Number(match.updated_at || now),
+      reward: reward ? { coins:Number(reward.coins||10), experience:Number(reward.experience||20), granted:true } : null,
       isWinner: !!match.winner_user_uuid && match.winner_user_uuid === viewerId,
       events: (events.results || []).reverse()
     }
@@ -184,6 +226,7 @@ export async function onRequestPost({ request, env }) {
       // One server-authoritative strike per poll; delayed clients never trigger a burst of catch-up hits.
       match = await advanceOneTurn(DB, match, now);
     }
+    if (match.status === "completed") await grantBattleReward(DB, match, now);
     return json(await readSnapshot(DB, match, viewerId, now));
   } catch (error) {
     console.error("OXIDE battle engine failed:", error);
