@@ -8032,6 +8032,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  if(requirements)document.body.appendChild(requirements);
  let battleSearchActive=false;
  let battleSearchStartedAt=0;
+ let battlePendingMatch=null;
  let battleSearchTimerId=null;
  let battleSearchPollId=null;
  let battleSearchScreenTimerId=null;
@@ -8049,7 +8050,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    battleTopButton.innerHTML='<span aria-hidden="true">⚔️</span><span class="oxide-battle-button-label">ابدأ المعركة</span>';
    battleTopButton.removeAttribute("aria-busy");
  }
- function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");resetBattleSearchButton();document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");}
+ function closeBattleSearch(){battleSearchActive=false;battlePendingMatch=null;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");resetBattleSearchButton();document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");}
  async function battleMatchRequest(action){
    const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
    const d=await r.json();if(!r.ok||!d.success)throw new Error((d.error||"MATCHMAKING_FAILED")+(d.diagnostic?": "+d.diagnostic:""));return d;
@@ -8073,6 +8074,8 @@ function applyBattleSearchFighter(fighter){
 }
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
+ if(Date.now()-battleSearchStartedAt<5000){battlePendingMatch=match;if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;return;}
+ battlePendingMatch=null;
  if(battleSearchScreenTimerId){clearTimeout(battleSearchScreenTimerId);battleSearchScreenTimerId=null;}
  battleSearchOverlay.hidden=false;
  document.body.classList.remove("oxide-warrior-home-active");
@@ -8226,7 +8229,7 @@ async function pollBattleSearch(){
    battleSearchOverlay.hidden=true;
    document.body.classList.remove("oxide-battle-mode");
    document.body.classList.add("oxide-warrior-home-active");
-   battleSearchActive=true;battleSearchStartedAt=Date.now();
+   battleSearchActive=true;battlePendingMatch=null;battleSearchStartedAt=Date.now();
    if(battleTopButton){
      battleTopButton.classList.add("is-searching");
      battleTopButton.setAttribute("aria-busy","true");
@@ -8237,7 +8240,9 @@ async function pollBattleSearch(){
    battleSearchTimerId=setInterval(updateBattleSearchClock,250);
    if(battleSearchScreenTimerId)clearTimeout(battleSearchScreenTimerId);
    battleSearchScreenTimerId=setTimeout(()=>{
+     battleSearchScreenTimerId=null;
      if(!battleSearchActive)return;
+     if(battlePendingMatch){const pending=battlePendingMatch;battlePendingMatch=null;showBattleMatchFound(pending);return;}
      battleSearchOverlay.hidden=false;
      document.body.classList.remove("oxide-warrior-home-active");
      document.body.classList.add("oxide-battle-mode");
