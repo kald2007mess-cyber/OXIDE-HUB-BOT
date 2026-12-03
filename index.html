@@ -8732,6 +8732,35 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 }
 </style>
 
+
+<style id="oxide-arena-center-score-top-layout">
+/* Center column: head-to-head score first, VS slightly raised, strike timer below. */
+#oxideBattleArena .oxide-arena-center{
+  justify-content:flex-start!important;
+  gap:clamp(7px,1.5vh,12px)!important;
+  padding-top:clamp(5px,1.2vh,12px)!important;
+}
+#oxideBattleArena .oxide-h2h{
+  order:0!important;
+  width:100%!important;
+  padding:5px 2px!important;
+  border-color:rgba(174,145,255,.42)!important;
+  background:linear-gradient(145deg,rgba(35,29,69,.96),rgba(12,19,40,.96))!important;
+}
+#oxideBattleArena .oxide-h2h>small,
+#oxideBattleArena .oxide-h2h>em{display:none!important}
+#oxideBattleArena .oxide-h2h>div{margin:0!important;gap:3px!important}
+#oxideBattleArena .oxide-h2h b{font-size:clamp(14px,3.7vw,19px)!important}
+#oxideBattleArena .oxide-arena-vs{
+  order:1!important;
+  transform:translateY(-4px)!important;
+  font-size:clamp(21px,5.2vw,30px)!important;
+}
+#oxideBattleArena .oxide-arena-countdown{order:2!important}
+#oxideBattleArena .oxide-arena-center>small{order:3!important}
+#oxideBattleArena .oxide-arena-status{order:4!important}
+</style>
+
 </body>
 </html>
 
