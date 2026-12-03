@@ -9847,3 +9847,44 @@ body.oxide-battle-mode #oxideBattleArena[hidden]{display:none!important}
 .is-defeat .oxide-result-actions button:first-child{border-color:rgba(255,113,130,.45);background:linear-gradient(135deg,#873347,#421d2c)}
 @media(max-width:360px){#oxideBattleResult{padding-left:7px;padding-right:7px}.oxide-result-shell{gap:9px}.oxide-result-player img{width:55px;height:55px}.oxide-result-section{padding:9px}.oxide-result-stats>div{padding:8px 6px}.oxide-result-stats span{font-size:8px}}
 </style>
+
+
+<style id="oxide-random-battle-button-final-layout">
+/* Only resize and restyle the existing battle-search button. */
+#oxideRandomBattleTopButton{
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;
+ width:calc(100vw - 32px)!important;
+ max-width:430px!important;
+ height:58px!important;
+ min-height:58px!important;
+ padding:0 16px!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:10px!important;
+ border:1px solid rgba(194,174,255,.92)!important;
+ border-bottom:3px solid #29206f!important;
+ border-radius:13px!important;
+ background:linear-gradient(110deg,#8b4de8 0%,#5746d8 52%,#087ed0 100%)!important;
+ color:#fff!important;
+ font:900 16px Arial,sans-serif!important;
+ text-shadow:0 2px 2px rgba(12,8,48,.65)!important;
+ box-shadow:0 4px 0 #211957,0 8px 18px rgba(0,0,0,.42),0 0 17px rgba(112,77,235,.38),inset 0 1px 2px rgba(255,255,255,.4)!important;
+ cursor:pointer!important;
+ white-space:nowrap!important;
+}
+#oxideRandomBattleTopButton:active{
+ transform:translate(-50%,3px)!important;
+ border-bottom-width:1px!important;
+ box-shadow:0 1px 0 #211957,0 3px 9px rgba(0,0,0,.38),inset 0 1px 4px rgba(0,0,0,.2)!important;
+}
+#oxideRandomBattleTopButton span:first-child{
+ font-size:22px!important;
+ line-height:1!important;
+ filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));
+}
+</style>
