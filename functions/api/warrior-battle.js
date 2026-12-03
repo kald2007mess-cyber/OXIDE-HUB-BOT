@@ -66,6 +66,54 @@ async function grantBattleReward(DB, match, now) {
   ]);
 }
 
+async function notifyCompletedBattle(env, match, now) {
+  if (!env.TELEGRAM_BOT_TOKEN || !match || match.status !== "completed" || !match.winner_user_uuid) return;
+  const DB=env.DB;
+  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_battle_notice_dedup (
+    match_id TEXT NOT NULL, recipient_key TEXT NOT NULL, created_at INTEGER NOT NULL,
+    PRIMARY KEY(match_id,recipient_key)
+  )`).run();
+  const red=JSON.parse(match.red_snapshot||"{}");
+  const blue=JSON.parse(match.blue_snapshot||"{}");
+  const winnerId=String(match.winner_user_uuid);
+  const winner=winnerId===String(match.red_user_uuid)?red:blue;
+  const loser=winnerId===String(match.red_user_uuid)?blue:red;
+  const winnerName=winner.username?("@"+String(winner.username).replace(/^@/,"")):(winner.name||"الفائز");
+  const loserName=loser.username?("@"+String(loser.username).replace(/^@/,"")):(loser.name||"الخصم");
+  const ownerId=String(env.OXIDE_OWNER_TELEGRAM_ID||env.TELEGRAM_ADMIN_ID||"");
+  const ownerText="⚔️ انتهت معركة في OXIDE HUB\\n\\n🏆 الفائز: "+winnerName+
+    "\\n💔 الخاسر: "+loserName+"\\n🪙 مكافأة الفوز: +10 OX Coins"+
+    "\\n⭐ الخبرة: +20 EXP\\n🕒 "+new Date(now*1000).toISOString();
+  const recipients=[];
+  if(ownerId)recipients.push({key:"owner:"+ownerId,chatId:ownerId,text:ownerText});
+  const identities=await DB.prepare(
+    "SELECT telegram_user_id,user_uuid FROM telegram_identities WHERE user_uuid IN (?,?)"
+  ).bind(String(match.red_user_uuid),String(match.blue_user_uuid)).all();
+  for(const identity of identities.results||[]){
+    const isWinner=String(identity.user_uuid)===winnerId;
+    recipients.push({
+      key:"user:"+String(identity.user_uuid),chatId:String(identity.telegram_user_id),
+      text:isWinner
+        ?"🏆 انتصرت في المعركة!\\n\\n🪙 مكافأتك: +10 OXIDE COINS\\n⭐ خبرتك: +20 EXP\\n🚀 افتح OXIDE HUB لمشاهدة النتيجة."
+        :"⚔️ انتهت المعركة. حظًا أوفر في المواجهة القادمة!\\n🚀 افتح OXIDE HUB لمشاهدة الإحصائيات."
+    });
+  }
+  for(const recipient of recipients){
+    const reserved=await DB.prepare(
+      "INSERT OR IGNORE INTO oxide_battle_notice_dedup(match_id,recipient_key,created_at) VALUES(?,?,?)"
+    ).bind(String(match.id),recipient.key,now).run();
+    if(Number(reserved.meta?.changes||0)!==1)continue;
+    try{
+      const response=await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({chat_id:recipient.chatId,text:recipient.text,disable_web_page_preview:true})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.ok)console.error("[OXIDE_BATTLE_NOTICE_FAILED]",recipient.key,result.description||response.status);
+    }catch(error){console.error("[OXIDE_BATTLE_NOTICE_FAILED]",recipient.key,error?.message||error);}
+  }
+}
+
 function getLevelProgress(totalExperience) {
   const experience = Math.max(0, Math.floor(Number(totalExperience) || 0));
   const levelExperience = experience % 1150;
@@ -282,7 +330,10 @@ export async function onRequestPost({ request, env }) {
       // One server-authoritative strike per poll; delayed clients never trigger a burst of catch-up hits.
       match = await advanceOneTurn(DB, match, now);
     }
-    if (match.status === "completed") await grantBattleReward(DB, match, now);
+    if (match.status === "completed") {
+      await grantBattleReward(DB, match, now);
+      await notifyCompletedBattle(env, match, now);
+    }
     return json(await readSnapshot(DB, match, viewerId, now));
   } catch (error) {
     console.error("OXIDE battle engine failed:", error);
