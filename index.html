@@ -8037,9 +8037,18 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  function stopBattleSearchTimers(){if(battleSearchTimerId)clearInterval(battleSearchTimerId);if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchTimerId=null;battleSearchPollId=null;}
  function updateBattleSearchClock(){
    const elapsed=Math.max(0,Math.floor((Date.now()-battleSearchStartedAt)/1000));
-   battleSearchTimer.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
+   const clock=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
+   if(battleSearchTimer)battleSearchTimer.textContent=clock;
+   const buttonTimer=document.getElementById("oxideBattleButtonTimer");
+   if(buttonTimer)buttonTimer.textContent=clock;
  }
- function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");}
+ function resetBattleSearchButton(){
+   if(!battleTopButton)return;
+   battleTopButton.classList.remove("is-searching");
+   battleTopButton.innerHTML='<span aria-hidden="true">⚔️</span><span class="oxide-battle-button-label">ابدأ المعركة</span>';
+   battleTopButton.removeAttribute("aria-busy");
+ }
+ function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");resetBattleSearchButton();}
  async function battleMatchRequest(action){
    const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
    const d=await r.json();if(!r.ok||!d.success)throw new Error((d.error||"MATCHMAKING_FAILED")+(d.diagnostic?": "+d.diagnostic:""));return d;
@@ -8200,18 +8209,20 @@ async function pollBattleSearch(){
  }
  async function startBattleLoading(){
    const loading=document.getElementById("oxideBattleLoading");
-   const bar=document.getElementById("oxideBattleLoadingBar");
-   const percent=document.getElementById("oxideBattleLoadingPercent");
-   if(!loading||!bar||!percent){openBattleSearch();return;}
-   loading.hidden=false;let value=0;bar.style.width="0%";percent.textContent="0%";
-   await new Promise(resolve=>{const step=setInterval(()=>{value=Math.min(100,value+2);bar.style.width=value+"%";percent.textContent=value+"%";if(value>=100){clearInterval(step);setTimeout(resolve,180);}},35);});
-   loading.hidden=true;
+   if(loading)loading.hidden=true;
    const imagePage=document.getElementById("oxideBattleImagePage");if(imagePage)imagePage.hidden=true;
    await openBattleSearch();
  }
  async function openBattleSearch(){
-   document.body.classList.add("oxide-battle-mode");battleSearchOverlay.hidden=false;battleSearchActive=true;battleSearchStartedAt=Date.now();
-   battleSearchStatus.textContent="نبحث عن محارب لمواجهتك...";battleSearchCancel.textContent="إلغاء البحث";battleSearchCancel.onclick=cancelBattleSearch;
+   /* Matchmaking runs in the background; the existing home button becomes the live timer. */
+   battleSearchOverlay.hidden=true;
+   document.body.classList.remove("oxide-battle-mode");
+   battleSearchActive=true;battleSearchStartedAt=Date.now();
+   if(battleTopButton){
+     battleTopButton.classList.add("is-searching");
+     battleTopButton.setAttribute("aria-busy","true");
+     battleTopButton.innerHTML='<span aria-hidden="true">🔍</span><span class="oxide-battle-button-label">جارٍ البحث : </span><strong id="oxideBattleButtonTimer">00:00</strong>';
+   }
    updateBattleSearchClock();
    loadBattleAccountAvatar();
    battleSearchTimerId=setInterval(updateBattleSearchClock,250);
@@ -8220,7 +8231,10 @@ async function pollBattleSearch(){
      applyBattleSearchFighter(joined.you);
      if(joined.matched&&joined.match){showBattleMatchFound(joined.match);return;}
      pollBattleSearch();
-   }catch(e){battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;}
+   }catch(e){
+     battleSearchActive=false;stopBattleSearchTimers();resetBattleSearchButton();
+     if(battleSearchStatus)battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;
+   }
  }
  async function cancelBattleSearch(){
    try{await battleMatchRequest("cancel");}catch(e){}
@@ -8239,6 +8253,7 @@ async function pollBattleSearch(){
  });
  if(requirements)requirements.addEventListener("click",function(event){if(event.target===requirements)closeBattleRequirements();});
  if(battleTopButton&&requirements)battleTopButton.addEventListener("click",async function(){
+   if(battleSearchActive){cancelBattleSearch();return;}
    try{
      const settingsResponse=await fetch("/api/skin-battle-settings",{method:"GET",credentials:"same-origin",cache:"no-store"});
      const settings=await settingsResponse.json();
@@ -8656,6 +8671,19 @@ body:has(#oxideBattleArena:not([hidden])) #oxideRandomBattleTopButton{
 body:has(#oxideBattleResult:not([hidden])) #oxideWarriorEdgeToggle,
 body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
   display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+</style>
+<style id="oxide-battle-search-button-live-timer">
+#oxideRandomBattleTopButton.is-searching{
+ background:linear-gradient(110deg,#5429a8 0%,#3446a8 55%,#0876b8 100%)!important;
+ border-color:rgba(190,165,255,.95)!important;
+ box-shadow:0 4px 0 #211957,0 8px 18px rgba(0,0,0,.42),0 0 20px rgba(112,77,235,.5)!important;
+}
+#oxideRandomBattleTopButton.is-searching .oxide-battle-button-label{font-size:15px!important}
+#oxideRandomBattleTopButton.is-searching strong{
+ color:#fff!important;font:1000 17px/1 Arial,sans-serif!important;
+ font-variant-numeric:tabular-nums!important;letter-spacing:1px!important;
+ text-shadow:0 0 9px rgba(255,255,255,.65)!important;
 }
 </style>
 </body>
