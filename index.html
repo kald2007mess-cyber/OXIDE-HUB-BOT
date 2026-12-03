@@ -10084,3 +10084,31 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"] .o
  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 #oxideWarriorEdgeToggle .oxide-warrior-button-label{display:inline!important;white-space:nowrap!important;font-size:16px!important;line-height:1!important}
+
+
+<style id="oxide-warrior-button-position-last-override">
+/* Higher-specificity final override: stack Warrior Center directly below battle search. */
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;
+ width:calc(100vw - 32px)!important;
+ max-width:430px!important;
+ height:58px!important;
+ min-height:58px!important;
+}
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ left:50%!important;
+ right:auto!important;
+ top:auto!important;
+ bottom:calc(150px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;
+ width:calc(100vw - 32px)!important;
+ max-width:430px!important;
+ height:58px!important;
+ min-height:58px!important;
+}
+</style>
