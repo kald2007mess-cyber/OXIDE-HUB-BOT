@@ -119,7 +119,8 @@ function rollDamage(attacker, defender) {
   const raw = baseStrength + weaponDamage;
   const mitigation = 100 / (100 + defenderDefense);
   const variance = 0.88 + Math.random() * 0.24;
-  const amount = Math.max(1, Math.round(raw * mitigation * variance * (critical ? 1.65 : 1)));
+  // Global balance: halve every strike, including critical hits, after defense and variance.
+  const amount = Math.max(1, Math.round(raw * mitigation * variance * (critical ? 1.65 : 1) / 2));
   return { amount, critical };
 }
 
