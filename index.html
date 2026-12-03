@@ -8538,6 +8538,31 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 </script>
 
 </body>
+
+<style id="oxide-final-home-button-stack">
+<!-- OXIDE FINAL HOME BUTTON STACK -->
+/* Final override: search button first, warrior center directly underneath. */
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(150px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:2147482002!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:2147482001!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"] .oxide-warrior-button-label{
+ display:inline!important;white-space:nowrap!important;
+}
+</style>
+
 </html>
 
 <style>
