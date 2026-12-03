@@ -7638,7 +7638,7 @@ function oxideSetBattleProfileFrame(container,frameUrl,mediaType,belowImage=fals
  if(!frameUrl)return;
  const isVideo=String(mediaType||"").startsWith("video/");
  const frame=document.createElement(isVideo?"video":"img");
- frame.className="oxide-battle-profile-frame";frame.setAttribute("aria-hidden","true");
+ frame.className="oxide-battle-profile-frame"+(belowImage?" is-below-image":"");frame.setAttribute("aria-hidden","true");
  if(isVideo){frame.autoplay=true;frame.loop=true;frame.muted=true;frame.playsInline=true;}else{frame.alt="";frame.draggable=false;}
  frame.src=String(frameUrl);frame.style.zIndex=belowImage?"0":"4";container.appendChild(frame);
 }
@@ -8787,11 +8787,13 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 
 <style id="oxide-battle-equipped-profile-frame">
 #oxideBattleSearchOverlay .oxide-matchmaking-avatar,#oxideBattleImagePage .oxide-battle-image-avatar,#oxideBattleArena .oxide-fighter-avatar-wrap{position:relative!important;overflow:visible!important;isolation:isolate}
-.oxide-battle-profile-frame{position:absolute!important;inset:-23%!important;width:146%!important;height:146%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;pointer-events:none!important;z-index:4!important}
+.oxide-battle-profile-frame{position:absolute!important;inset:-14%!important;width:128%!important;height:128%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;pointer-events:none!important;z-index:4!important}.oxide-battle-profile-frame.is-below-image{z-index:0!important}
 #oxideBattleSearchOverlay .oxide-matchmaking-avatar>img:not(.oxide-battle-profile-frame){position:relative;z-index:1}
 #oxideBattleSearchOverlay .oxide-matchmaking-avatar>span{position:relative;z-index:5}
 #oxideBattleArena .oxide-fighter-avatar-wrap>.oxide-fighter-avatar{position:relative;z-index:1}
 #oxideBattleArena .oxide-fighter-avatar-wrap>.oxide-damage-pop{z-index:6}
+#oxideBattleArena .oxide-fighter-avatar-wrap{margin-bottom:13px!important}
+#oxideBattleSearchOverlay .oxide-matchmaking-avatar{margin-bottom:12px!important}
 </style>
 </body>
 </html>
