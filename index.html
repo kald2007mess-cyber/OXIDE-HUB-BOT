@@ -7649,8 +7649,7 @@ function oxideSyncBattleProfileFrames(){
  let below=false;try{below=localStorage.getItem("oxideFrameLayer")==="below";}catch(e){}
  [
   document.querySelector("#oxideBattleSearchOverlay .oxide-matchmaking-red .oxide-matchmaking-avatar"),
-  document.querySelector("#oxideBattleImagePage .oxide-battle-image-avatar"),
-  document.querySelector("#oxideFighterRed .oxide-fighter-avatar-wrap")
+  document.querySelector("#oxideBattleImagePage .oxide-battle-image-avatar")
  ].forEach(el=>oxideSetBattleProfileFrame(el,myUrl,myType,below));
 }
 
