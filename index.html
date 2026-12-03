@@ -8084,7 +8084,7 @@ function applyBattleSearchFighter(fighter){
 }
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
- if(Date.now()-battleSearchStartedAt<7000){battlePendingMatch=match;if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;return;}
+ if(Date.now()-battleSearchStartedAt<3000){battlePendingMatch=match;if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;return;}
  battlePendingMatch=null;
  if(battleSearchScreenTimerId){clearTimeout(battleSearchScreenTimerId);battleSearchScreenTimerId=null;}
  battleSearchOverlay.hidden=false;
@@ -8268,7 +8268,7 @@ async function pollBattleSearch(){
      battleSearchOverlay.hidden=false;
      document.body.classList.remove("oxide-warrior-home-active");
      document.body.classList.add("oxide-battle-mode");
-   },7000);
+   },3000);
    try{
      const joined=await battleMatchRequest("join");
      applyBattleSearchFighter(joined.you);
