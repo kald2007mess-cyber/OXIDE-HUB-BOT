@@ -66,6 +66,44 @@ async function grantBattleReward(DB, match, now) {
   ]);
 }
 
+function getLevelProgress(totalExperience) {
+  const experience = Math.max(0, Math.floor(Number(totalExperience) || 0));
+  const levelExperience = experience % 1150;
+  const stages = [
+    { label: "سهل", required: 50 },
+    { label: "عادي", required: 100 },
+    { label: "متوسطة", required: 200 },
+    { label: "صعب", required: 300 },
+    { label: "صعب للغاية", required: 500 }
+  ];
+  let remaining = levelExperience;
+  let stageIndex = stages.length - 1;
+  let stageProgress = stages[stages.length - 1].required;
+  let stageStart = 650;
+  for (let i = 0, start = 0; i < stages.length; i++) {
+    const end = start + stages[i].required;
+    if (levelExperience < end) {
+      stageIndex = i;
+      stageProgress = levelExperience - start;
+      stageStart = start;
+      break;
+    }
+    start = end;
+  }
+  return {
+    level: Math.floor(experience / 1150) + 1,
+    experience,
+    levelExperience,
+    levelRequired: 1150,
+    levelProgress: Math.round(levelExperience / 1150 * 100),
+    stage: stageIndex + 1,
+    stageLabel: stages[stageIndex].label,
+    stageProgress,
+    stageRequired: stages[stageIndex].required,
+    stageStart
+  };
+}
+
 async function getFighter(DB, userUuid) {
   const row = await DB.prepare(`
     SELECT u.user_uuid, p.username, p.first_name, p.last_name, p.photo_url,
@@ -73,19 +111,23 @@ async function getFighter(DB, userUuid) {
       COALESCE(c.name,'المحارب الأساسي') AS character_name,
       COALESCE(c.health,100) AS health, COALESCE(c.defense,100) AS defense,
       COALESCE(c.strength,100) AS strength, COALESCE(c.image_url,'/character.gif') AS image_url,
-      COALESCE(w.name,'بدون سلاح') AS weapon_name, COALESCE(w.damage,0) AS weapon_damage
+      COALESCE(w.name,'بدون سلاح') AS weapon_name, COALESCE(w.damage,0) AS weapon_damage,
+      COALESCE(xp.experience,0) AS experience
     FROM users u
     LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid
     LEFT JOIN oxide_user_warrior_equipped e ON e.user_uuid=u.user_uuid
     LEFT JOIN oxide_warrior_characters c ON c.id=e.character_id
     LEFT JOIN oxide_user_warrior_equipped_weapon ew ON ew.user_uuid=u.user_uuid
     LEFT JOIN oxide_warrior_weapons w ON w.id=ew.weapon_id
+    LEFT JOIN oxide_warrior_progress xp ON xp.user_uuid=u.user_uuid
     WHERE u.user_uuid=? AND u.status='active' LIMIT 1
   `).bind(userUuid).first();
   if (!row) return null;
   const strength = Math.max(0, Number(row.strength) || 0);
+  const levelProgress = getLevelProgress(row.experience);
   return {
     userId: row.user_uuid,
+    ...levelProgress,
     username: row.username || "",
     name: [row.first_name, row.last_name].filter(Boolean).join(" ") || row.username || "محارب",
     photoUrl: row.photo_url || "",
