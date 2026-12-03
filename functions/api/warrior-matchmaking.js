@@ -62,10 +62,6 @@ function getLevelProgress(totalExperience) {
 }
 
 async function getWarrior(DB, userUuid) {
-  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_profile_frames (id TEXT PRIMARY KEY,name TEXT NOT NULL,type TEXT NOT NULL DEFAULT 'normal',unlock_method TEXT NOT NULL DEFAULT 'points',points_price INTEGER NOT NULL DEFAULT 0,ads_required INTEGER NOT NULL DEFAULT 0,image_key TEXT NOT NULL,image_url TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,media_type TEXT NOT NULL DEFAULT 'image/png')").run();
-  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_user_frame_settings (user_uuid TEXT PRIMARY KEY,equipped_frame_id TEXT,updated_at INTEGER NOT NULL)").run();
-  const frameColumns=await DB.prepare("PRAGMA table_info(oxide_profile_frames)").all();
-  if(!(frameColumns.results||[]).some(column=>column.name==="media_type"))await DB.prepare("ALTER TABLE oxide_profile_frames ADD COLUMN media_type TEXT NOT NULL DEFAULT 'image/png'").run();
   const row = await DB.prepare(`
     SELECT u.user_uuid, p.username, p.first_name, p.last_name, p.photo_url,
            COALESCE(c.id, 'default-warrior') AS character_id,
@@ -75,8 +71,6 @@ async function getWarrior(DB, userUuid) {
            COALESCE(c.strength, 100) AS strength,
            COALESCE(c.image_url, '/character.gif') AS image_url,
            COALESCE(xp.experience, 0) AS experience,
-           (SELECT f.image_url FROM oxide_user_frame_settings fs JOIN oxide_profile_frames f ON f.id=fs.equipped_frame_id AND f.active=1 WHERE fs.user_uuid=u.user_uuid LIMIT 1) AS profile_frame_url,
-           (SELECT f.media_type FROM oxide_user_frame_settings fs JOIN oxide_profile_frames f ON f.id=fs.equipped_frame_id AND f.active=1 WHERE fs.user_uuid=u.user_uuid LIMIT 1) AS profile_frame_media_type
     FROM users u
     LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
     LEFT JOIN oxide_user_warrior_equipped e ON e.user_uuid = u.user_uuid
@@ -98,8 +92,6 @@ async function getWarrior(DB, userUuid) {
     defense: Math.max(0, Number(row.defense) || 0),
     strength: Math.max(0, Number(row.strength) || 0),
     imageUrl: row.image_url || '/character.gif',
-    profileFrameUrl: row.profile_frame_url || '',
-    profileFrameMediaType: row.profile_frame_media_type || 'image/png'
   };
 }
 
