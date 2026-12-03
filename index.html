@@ -10032,3 +10032,45 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"] .o
  stroke-linecap:round!important;stroke-linejoin:round!important;
 }
 #oxideWarriorEdgeToggle .oxide-warrior-button-label{display:inline!important;white-space:nowrap!important;font-size:16px!important;line-height:1!important}
+
+
+<style id="oxide-home-buttons-single-source-final">
+/* One authoritative home layout: search first, warrior center directly below. */
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(150px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:2147482002!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+ z-index:2147482001!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"] .oxide-warrior-button-label{
+ display:inline!important;white-space:nowrap!important;
+}
+/* Keep both shortcuts hidden while another page is active or the center is open. */
+body:not(.oxide-warrior-home-active) #oxideRandomBattleTopButton,
+body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle,
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="true"]{
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+</style>
+<script id="oxide-initialize-home-shortcuts">
+(function(){
+ function initializeHomeShortcuts(){
+  const home=document.getElementById("homePage");
+  if(!home||!document.body)return;
+  if(home.style.display!=="none"&&typeof window.showPage==="function")window.showPage("home");
+  else if(home.style.display!=="none")document.body.classList.add("oxide-warrior-home-active");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeHomeShortcuts,{once:true});
+ else initializeHomeShortcuts();
+})();
+</script>
