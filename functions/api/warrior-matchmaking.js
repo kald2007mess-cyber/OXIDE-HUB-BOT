@@ -193,7 +193,7 @@ export async function onRequestPost({ request, env }) {
         ORDER BY RANDOM() LIMIT 1
       `).bind(userUuid,now-ONLINE_SECONDS).first();
       if (!offlineOpponent) return json({ success:true,matched:false,searching:true,you:await getWarrior(DB,userUuid),botUnavailable:true,stage:'offline' });
-      const offlineMatch = await makeMatch(DB,userUuid,offlineOpponent.user_uuid,true,now);
+      const offlineMatch = await makeMatch(DB,userUuid,offlineOpponent.user_uuid,false,now);
       if (!offlineMatch) return json({ success:true,matched:false,searching:true,you:await getWarrior(DB,userUuid),stage:'offline' });
       return json({ success:true,matched:true,match:offlineMatch });
     }
