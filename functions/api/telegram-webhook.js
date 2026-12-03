@@ -160,7 +160,7 @@ export async function onRequestPost({ request, env }) {
 
     // Owner-only on-demand activity report. Counts are best-effort so a missing optional table
     // never prevents the owner from receiving the rest of the report.
-    if (isOwnerPrivateChat && /^\\/oxide_report(?:@\\w+)?$/i.test(messageText) && env.DB) {
+    if (isOwnerPrivateChat && /^\/oxide_report(?:@\w+)?$/i.test(messageText) && env.DB) {
       const now=Math.floor(Date.now()/1000),since=now-86400;
       const count=async(sql,...args)=>{try{const row=await env.DB.prepare(sql).bind(...args).first();return Number(row?.total||0);}catch{return 0;}};
       const [users,newUsers,pendingOrders,battles,referrals]=await Promise.all([
@@ -222,7 +222,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Owner-only channel publishing wizard: /post, then send a photo/video with caption.
-    if (isOwnerPrivateChat && (/^\/post(?:@\\w+)?$/.test(messageText) || messageText === "ارسل منشور" || messageText === "أرسل منشور")) {
+    if (isOwnerPrivateChat && (/^\/post(?:@\w+)?$/.test(messageText) || messageText === "ارسل منشور" || messageText === "أرسل منشور")) {
       if (!env.DB) {
         await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", { chat_id: message.chat.id, text: "Не удалось начать публикацию: база данных сейчас недоступна." });
         return json({ ok: true });
@@ -240,7 +240,7 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true });
     }
 
-    if (isOwnerPrivateChat && /^\/cancel(?:@\\w+)?$/.test(messageText)) {
+    if (isOwnerPrivateChat && /^\/cancel(?:@\w+)?$/.test(messageText)) {
       if (env.DB) await env.DB.prepare("DELETE FROM oxide_channel_post_drafts WHERE owner_telegram_id=?")
         .bind(String(message.from.id)).run().catch(() => {});
       await telegramCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
