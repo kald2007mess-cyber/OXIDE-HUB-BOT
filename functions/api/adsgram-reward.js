@@ -156,7 +156,9 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
       island: "الجزيرة (Island)",
       wheel: "العجلة 🎟️",
       tournament: "إعلان المسابقة",
-      frame: "إطار الملف الشخصي"
+      frame: "إطار الملف الشخصي",
+      battle_return: "إعلان العودة من نتيجة المعركة",
+      warrior: "إعلان فتح شخصية"
     };
     const progress = offer === "tournament"
       ? Number(result.completedAds || 0) + " إعلان هذا الأسبوع"
@@ -347,6 +349,10 @@ export async function onRequestGet({ request, env }) {
         const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='battle_return' AND created_at=?")
           .bind(identity.user_uuid,Number(pending.created_at)).run();
         if (Number(consumed?.meta?.changes || 0) !== 1) return json({success:false,error:"BATTLE_RETURN_AD_ALREADY_USED"},409);
+        const balance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
+          completedAds:1,pointsAwarded:0,points:Number(balance?.points || 0)
+        },"battle_return",now);
         return json({success:true,offer:"battle_return",rewarded:false});
       }
       if (pendingOffer === "tournament") {
@@ -379,6 +385,10 @@ export async function onRequestGet({ request, env }) {
         ]);
         if(Number(results?.[0]?.meta?.changes||0)!==1||Number(results?.[1]?.meta?.changes||0)!==1)return json({success:false,error:"WARRIOR_AD_ALREADY_USED"},409);
         const progress=await env.DB.prepare("SELECT completed_ads FROM oxide_user_warrior_ad_progress WHERE user_uuid=? AND character_id=?").bind(identity.user_uuid,characterId).first();
+        const warriorBalance=await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
+          completedAds:Number(progress?.completed_ads||0),pointsAwarded:0,points:Number(warriorBalance?.points||0)
+        },"warrior",now);
         const unlocked=Number(progress?.completed_ads||0)>=Number(character.ads_required);
         if(unlocked){
           const item=await env.DB.prepare("SELECT name FROM oxide_warrior_characters WHERE id=?").bind(characterId).first();
