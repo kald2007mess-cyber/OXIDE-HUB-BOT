@@ -70,7 +70,7 @@ async function getWarrior(DB, userUuid) {
            COALESCE(c.defense, 100) AS defense,
            COALESCE(c.strength, 100) AS strength,
            COALESCE(c.image_url, '/character.gif') AS image_url,
-           COALESCE(xp.experience, 0) AS experience,
+           COALESCE(xp.experience, 0) AS experience
     FROM users u
     LEFT JOIN oxide_profiles p ON p.user_uuid = u.user_uuid
     LEFT JOIN oxide_user_warrior_equipped e ON e.user_uuid = u.user_uuid
