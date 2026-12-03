@@ -30,9 +30,10 @@ async function channelList(DB){
 async function sendToUser(token,chatId,body,mediaType,fileId,maintenanceMode=false){
  const reply_markup={inline_keyboard:[[{text:"🚀 افتح بوت OXIDE HUB",url:"https://t.me/OxideHub_bot",style:"success"}]]};
  const extra=maintenanceMode?{}:{reply_markup};
- if(mediaType==="photo")return telegram(token,"sendPhoto",{chat_id:chatId,photo:fileId,caption:body||undefined,...extra});
- if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:body||undefined,...extra});
- return telegram(token,"sendMessage",{chat_id:chatId,text:body,disable_web_page_preview:false,...extra});
+ const announcementBody=maintenanceMode?String(body||""):"📢 هذا إعلان رسمي من إدارة OXIDE HUB\\n\\n"+String(body||"");
+ if(mediaType==="photo")return telegram(token,"sendPhoto",{chat_id:chatId,photo:fileId,caption:announcementBody.slice(0,1024)||undefined,...extra});
+ if(mediaType==="video")return telegram(token,"sendVideo",{chat_id:chatId,video:fileId,caption:announcementBody.slice(0,1024)||undefined,...extra});
+ return telegram(token,"sendMessage",{chat_id:chatId,text:announcementBody,disable_web_page_preview:false,...extra});
 }
 async function ensureDeliveryStatus(DB){
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_telegram_delivery_status(
