@@ -8088,7 +8088,7 @@ function renderBattleResult(s){
  const result=document.getElementById("oxideBattleResult");if(!result||result.dataset.matchId===s.id)return;
  result.dataset.matchId=s.id||"";
  const won=s.winnerUserId===s.you.userId,me=s.you||{},enemy=s.opponent||{};
- result.classList.toggle("is-victory",won);result.classList.toggle("is-defeat",!won);
+ result.classList.toggle("is-victory",won);result.classList.toggle("is-defeat",!won);if(window.applyOxideBattleLanguage)window.applyOxideBattleLanguage(window.currentLanguage||document.documentElement.lang);
  const put=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=String(value??"");};
  put("oxideResultTitle",won?"VICTORY":"DEFEAT");
  put("oxideResultSubtitle",won?window.oxideBattleWord("victory"):window.oxideBattleWord("defeat"));
@@ -8522,6 +8522,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
   }
   const result=document.getElementById("oxideBattleResult");
   if(result){
+   const won=result.classList.contains("is-victory");set("oxideResultTitle",won?(language==="ru"?"ПОБЕДА":language==="en"?"VICTORY":"VICTORY"):(language==="ru"?"ПОРАЖЕНИЕ":language==="en"?"DEFEAT":"DEFEAT"));set("oxideResultBadge",won?w.winner:w.defeated);set("oxideResultYouState",won?w.winner:w.defeated);set("oxideResultEnemyState",won?w.defeated:w.winner);
    result.setAttribute("aria-label",w.result);
    const kicker=result.querySelector(".oxide-result-kicker");if(kicker)kicker.textContent="OXIDE BATTLE • "+w.result;
    const teams=result.querySelectorAll(".oxide-result-team");if(teams[0])teams[0].textContent=w.you;if(teams[1])teams[1].textContent=w.opponent;
