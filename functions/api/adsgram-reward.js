@@ -342,6 +342,13 @@ export async function onRequestGet({ request, env }) {
       ).bind(identity.user_uuid).first();
       if (!pending) return json({success:false,error:"NO_PENDING_REWARD"},409);
       const pendingOffer = String(pending.offer || "");
+      if (pendingOffer === "battle_return") {
+        if (now - Number(pending.created_at || 0) > 600) return json({success:false,error:"BATTLE_RETURN_AD_EXPIRED"},409);
+        const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='battle_return' AND created_at=?")
+          .bind(identity.user_uuid,Number(pending.created_at)).run();
+        if (Number(consumed?.meta?.changes || 0) !== 1) return json({success:false,error:"BATTLE_RETURN_AD_ALREADY_USED"},409);
+        return json({success:true,offer:"battle_return",rewarded:false});
+      }
       if (pendingOffer === "tournament") {
         if (now - Number(pending.created_at || 0) > 600) return json({success:false,error:"TOURNAMENT_AD_EXPIRED"},409);
         const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='tournament' AND created_at=?")
@@ -463,6 +470,12 @@ export async function onRequestPost({ request, env }) {
       const now = Math.floor(Date.now()/1000);
       await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,offer,now).run();
       return json({success:true,offer,frameId,completedAds:Number(progress?.completed_ads||0),requiredAds:Number(frame.ads_required)});
+    }
+    if (offer === "battle_return") {
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at")
+        .bind(userId,"battle_return",now).run();
+      return json({success:true,offer:"battle_return"});
     }
     if (offer === "tournament") {
       const now = Math.floor(Date.now() / 1000);
