@@ -2892,6 +2892,53 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
     </div>
     <section class="oxide-battle-log-panel"><header><span><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg> BATTLE LOG</span><small id="oxideBattleLogCount">0 HITS</small></header><div id="oxideBattleLog" class="oxide-battle-log"><div class="oxide-log-empty">بانتظار أول ضربة...</div></div></section>
     <div class="oxide-arena-footer"><span class="oxide-live-dot"></span> SERVER SYNC <b>•</b> كل ضربة كل 5 ثوانٍ</div>
+    <section id="oxideBattleResult" class="oxide-battle-result" hidden role="dialog" aria-modal="true" aria-label="نتيجة المعركة">
+      <div class="oxide-result-shell">
+        <header class="oxide-result-heading">
+          <div class="oxide-result-emblem" id="oxideResultEmblem" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M18 10h28v12c0 12-6 19-14 19S18 34 18 22V10Z"/><path d="M18 16H8v6c0 9 5 14 14 14M46 16h10v6c0 9-5 14-14 14M32 41v9m-12 5h24M22 50h20"/></svg></div>
+          <div class="oxide-result-kicker">OXIDE BATTLE • RESULT</div>
+          <h1 id="oxideResultTitle">VICTORY</h1>
+          <p id="oxideResultSubtitle">انتصرت في المعركة</p>
+          <span id="oxideResultBadge" class="oxide-result-badge">WINNER</span>
+        </header>
+        <div class="oxide-result-versus">
+          <article class="oxide-result-player" id="oxideResultYouCard">
+            <span class="oxide-result-team">YOU</span><img id="oxideResultYouAvatar" alt="">
+            <strong id="oxideResultYouName">أنت</strong><small id="oxideResultYouState">WINNER</small>
+          </article>
+          <div class="oxide-result-vs">VS</div>
+          <article class="oxide-result-player enemy" id="oxideResultEnemyCard">
+            <span class="oxide-result-team">OPPONENT</span><img id="oxideResultEnemyAvatar" alt="">
+            <strong id="oxideResultEnemyName">الخصم</strong><small id="oxideResultEnemyState">DEFEATED</small>
+          </article>
+        </div>
+        <section class="oxide-result-section">
+          <div class="oxide-result-section-title"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/></svg> إحصائيات المعركة <small id="oxideResultDuration">00:00</small></div>
+          <div class="oxide-result-stats">
+            <div><span>💥 الضرر الذي سببته</span><b id="oxideResultDamage">0</b></div>
+            <div><span>⚔️ عدد هجماتك</span><b id="oxideResultHits">0</b></div>
+            <div><span>🔥 ضربات حرجة</span><b id="oxideResultCrits">0</b></div>
+            <div><span>❤️ صحتك المتبقية</span><b id="oxideResultHp">0</b></div>
+            <div><span>🛡️ ضرر الخصم</span><b id="oxideResultEnemyDamage">0</b></div>
+            <div><span>⚔️ هجمات الخصم</span><b id="oxideResultEnemyHits">0</b></div>
+          </div>
+        </section>
+        <section class="oxide-result-section oxide-result-log-section">
+          <div class="oxide-result-section-title"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg> سجل المعركة <small id="oxideResultLogCount">0 HITS</small></div>
+          <div id="oxideResultLog" class="oxide-result-log"><div class="oxide-result-log-empty">لا توجد ضربات مسجلة</div></div>
+        </section>
+        <section id="oxideResultReward" class="oxide-result-reward" hidden>
+          <div class="oxide-result-reward-title">🎁 مكافآت الفوز</div>
+          <div class="oxide-result-reward-row"><span>🪙 OXIDE COINS</span><b>+10</b></div>
+          <div class="oxide-result-reward-row"><span>⭐ EXPERIENCE</span><b>+20 EXP</b></div>
+          <small id="oxideResultRewardStatus">تمت إضافة المكافآت إلى حسابك</small>
+        </section>
+        <div class="oxide-result-actions">
+          <button type="button" id="oxideResultRematch">⚔️ معركة جديدة</button>
+          <button type="button" id="oxideResultBack">↩ العودة</button>
+        </div>
+      </div>
+    </section>
   </section>
 
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
@@ -8000,12 +8047,44 @@ function renderArenaLog(events,red,blue){
  const fighters={[red.userId]:{name:red.name||"RED",team:"red"},[blue.userId]:{name:blue.name||"BLUE",team:"blue"}};log.innerHTML="";
  events.slice().reverse().forEach(event=>{const attacker=fighters[event.attackerUserId]||{name:"محارب",team:"red"},row=document.createElement("div");row.className="oxide-log-item";const mark=document.createElement("i");mark.className="oxide-log-team "+attacker.team;const main=document.createElement("span");main.className="oxide-log-main";main.textContent=attacker.name+" أصاب الخصم";const damage=document.createElement("b");damage.className="oxide-log-damage";damage.textContent="−"+Number(event.damage||0);row.append(mark,main,damage);if(event.critical){const c=document.createElement("small");c.className="oxide-log-critical";c.textContent=" CRIT ✦";row.appendChild(c);}log.appendChild(row);});
 }
+function renderBattleResult(s){
+ const result=document.getElementById("oxideBattleResult");if(!result||result.dataset.matchId===s.id)return;
+ result.dataset.matchId=s.id||"";
+ const won=s.winnerUserId===s.you.userId,me=s.you||{},enemy=s.opponent||{};
+ result.classList.toggle("is-victory",won);result.classList.toggle("is-defeat",!won);
+ const put=(id,value)=>{const n=document.getElementById(id);if(n)n.textContent=String(value??"");};
+ put("oxideResultTitle",won?"VICTORY":"DEFEAT");
+ put("oxideResultSubtitle",won?"🏆 انتصرت في المعركة":"💔 خسرت المعركة");
+ put("oxideResultBadge",won?"WINNER":"DEFEATED");
+ put("oxideResultYouState",won?"WINNER":"DEFEATED");
+ put("oxideResultEnemyState",won?"DEFEATED":"WINNER");
+ const youAvatar=document.getElementById("oxideResultYouAvatar"),enemyAvatar=document.getElementById("oxideResultEnemyAvatar");
+ if(youAvatar)youAvatar.src=me.photoUrl||me.imageUrl||"/character.gif";
+ if(enemyAvatar)enemyAvatar.src=enemy.photoUrl||enemy.imageUrl||"/character.gif";
+ put("oxideResultYouName",me.username?("@"+String(me.username).replace(/^@/,"")):(me.name||"أنت"));
+ put("oxideResultEnemyName",enemy.username?("@"+String(enemy.username).replace(/^@/,"")):(enemy.name||"الخصم"));
+ const events=Array.isArray(s.events)?s.events:[],mine=events.filter(e=>e.attackerUserId===s.you.userId),theirs=events.filter(e=>e.attackerUserId===s.opponent.userId);
+ const dealt=mine.reduce((n,e)=>n+Number(e.damage||0),0),enemyDealt=theirs.reduce((n,e)=>n+Number(e.damage||0),0);
+ put("oxideResultDamage",dealt);put("oxideResultHits",mine.length);put("oxideResultCrits",mine.filter(e=>!!e.critical).length);
+ put("oxideResultHp",Math.max(0,Number(me.userId===s.red.userId?s.red.hp:s.blue.hp)||0));
+ put("oxideResultEnemyDamage",enemyDealt);put("oxideResultEnemyHits",theirs.length);
+ const duration=Math.max(0,Number(s.endedAt||Date.now()/1000)-Number(s.startedAt||s.endedAt||Date.now()/1000));
+ put("oxideResultDuration",String(Math.floor(duration/60)).padStart(2,"0")+":"+String(Math.floor(duration%60)).padStart(2,"0"));
+ const log=document.getElementById("oxideResultLog"),count=document.getElementById("oxideResultLogCount");
+ if(log){log.textContent="";events.forEach(e=>{const attacker=e.attackerUserId===s.you.userId?me:enemy,row=document.createElement("div");row.className="oxide-result-log-row";const who=document.createElement("span");who.textContent=attacker.username?("@"+String(attacker.username).replace(/^@/,"")):(attacker.name||"محارب");const dmg=document.createElement("b");dmg.textContent="−"+Number(e.damage||0);row.append(who,dmg);if(e.critical){const crit=document.createElement("small");crit.textContent="CRIT ✦";row.appendChild(crit);}log.appendChild(row);});if(!events.length)log.innerHTML='<div class="oxide-result-log-empty">لا توجد ضربات مسجلة</div>';}
+ if(count)count.textContent=events.length+" HITS";
+ const reward=document.getElementById("oxideResultReward");
+ if(reward){reward.hidden=!won;const status=document.getElementById("oxideResultRewardStatus");if(status)status.textContent=s.reward&&s.reward.granted?"تمت إضافة المكافآت إلى حسابك":"جارٍ تأكيد المكافآت من الخادم...";}
+ result.hidden=false;
+}
+document.getElementById("oxideResultBack")?.addEventListener("click",()=>document.getElementById("oxideArenaClose")?.click());
+document.getElementById("oxideResultRematch")?.addEventListener("click",()=>{document.getElementById("oxideArenaClose")?.click();document.getElementById("oxideRandomBattleTopButton")?.click();});
 function renderArenaSnapshot(s){
  if(!s)return;setArenaFighter("red",s.red,s.red.hp);setArenaFighter("blue",s.blue,s.blue.hp);
  const round=document.getElementById("oxideArenaRound");if(round)round.textContent="ROUND "+String(Math.floor((Number(s.turnNo)||0)/2)+1).padStart(2,"0");
  const countdown=document.getElementById("oxideArenaCountdown");if(countdown)countdown.textContent=s.status==="active"?String(Math.max(0,Number(s.secondsToNextAttack)||0)).padStart(2,"0"):"END";
  const status=document.getElementById("oxideArenaStatus");
- if(s.status==="completed"){oxideBattleFinished=true;arena.classList.add("is-finished");if(status)status.textContent=s.winnerUserId===s.you.userId?"🏆 فزت!":"انتهت المعركة";}
+ if(s.status==="completed"){oxideBattleFinished=true;arena.classList.add("is-finished");if(status)status.textContent=s.winnerUserId===s.you.userId?"🏆 فزت!":"انتهت المعركة";renderBattleResult(s);}
  else if(status)status.textContent=s.attackerUserId===s.you.userId?"دورك القادم":"الخصم يستعد للهجوم";
  renderArenaLog(s.events||[],s.red,s.blue);
  (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage);oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
@@ -9680,4 +9759,58 @@ body.oxide-battle-mode #oxideBattleArena{
  background-image:linear-gradient(145deg,#17191d 0%,#0b0c0f 52%,#202329 100%)!important;
 }
 body.oxide-battle-mode #oxideBattleArena[hidden]{display:none!important}
+</style>
+<style id="oxide-battle-svg-results">
+#oxideBattleResult[hidden]{display:none!important}
+#oxideBattleResult{position:fixed;inset:0;z-index:2147483647;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,rgba(255,190,65,.17),transparent 48%),linear-gradient(155deg,#080b16,#050711 70%,#101322);color:#f7f8ff;text-align:center;font-family:Arial,sans-serif}
+#oxideBattleResult.is-defeat{background:radial-gradient(ellipse at 50% 0%,rgba(255,65,90,.17),transparent 48%),linear-gradient(155deg,#100a14,#08070e 70%,#17101b)}
+.oxide-result-shell{width:min(100%,560px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.oxide-result-heading{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 0 2px}
+.oxide-result-emblem{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,210,110,.55);border-radius:18px;background:linear-gradient(145deg,#473515,#171323);box-shadow:0 0 25px rgba(255,190,55,.2)}
+.oxide-result-emblem svg{width:38px;height:38px;fill:none;stroke:#ffd66b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.is-defeat .oxide-result-emblem{border-color:#ff7182;background:linear-gradient(145deg,#4b1d2c,#171323);box-shadow:0 0 25px rgba(255,65,90,.2)}
+.is-defeat .oxide-result-emblem svg{stroke:#ff7182}
+.oxide-result-kicker{color:#a8b5d1;font-size:9px;font-weight:1000;letter-spacing:2px}
+.oxide-result-heading h1{margin:0;color:#ffd66b;font-size:clamp(30px,9vw,42px);font-weight:1000;letter-spacing:2px;text-shadow:0 0 18px rgba(255,195,75,.35)}
+.is-defeat .oxide-result-heading h1{color:#ff7182;text-shadow:0 0 18px rgba(255,65,90,.35)}
+.oxide-result-heading p{margin:0;color:#f3f5ff;font-size:14px;font-weight:900}
+.oxide-result-badge{margin-top:3px;padding:5px 13px;border:1px solid rgba(255,214,107,.5);border-radius:30px;color:#ffdf8c;background:rgba(255,190,65,.08);font-size:9px;font-weight:1000;letter-spacing:1.4px}
+.is-defeat .oxide-result-badge{border-color:rgba(255,113,130,.5);color:#ff9ba8;background:rgba(255,65,90,.08)}
+.oxide-result-versus{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:8px}
+.oxide-result-player{min-width:0;padding:10px 7px;border:1px solid rgba(69,168,255,.45);border-radius:15px;background:linear-gradient(150deg,rgba(17,60,95,.55),rgba(8,13,29,.95))}
+.oxide-result-player.enemy{border-color:rgba(255,85,108,.45);background:linear-gradient(150deg,rgba(91,24,44,.5),rgba(8,13,29,.95))}
+.oxide-result-team{display:block;color:#70caff;font-size:8px;font-weight:1000;letter-spacing:1px}
+.oxide-result-player.enemy .oxide-result-team{color:#ff8495}
+.oxide-result-player img{display:block;width:64px;height:64px;margin:7px auto;border:2px solid #4ca8ff;border-radius:50%;object-fit:cover;background:#10182b}
+.oxide-result-player.enemy img{border-color:#ff5269}
+.oxide-result-player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#fff}
+.oxide-result-player small{display:block;margin-top:4px;color:#7bd2ff;font-size:8px;font-weight:1000}
+.oxide-result-player.enemy small{color:#ff8a9b}
+.oxide-result-vs{color:#c7a2ff;font-size:16px;font-weight:1000;font-style:italic;text-shadow:0 0 12px #865cff}
+.oxide-result-section{padding:11px;border:1px solid rgba(130,150,205,.2);border-radius:15px;background:linear-gradient(145deg,rgba(17,25,47,.94),rgba(7,12,27,.97));text-align:left}
+.oxide-result-section-title{display:flex;align-items:center;gap:7px;padding-bottom:9px;border-bottom:1px solid rgba(130,150,200,.14);color:#e8edff;font-size:11px;font-weight:1000}
+.oxide-result-section-title svg{width:16px;height:16px;fill:none;stroke:#b99aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.oxide-result-section-title small{margin-left:auto;color:#9aa8c8;font-size:9px}
+.oxide-result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:9px}
+.oxide-result-stats>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 8px;border:1px solid rgba(150,170,220,.1);border-radius:9px;background:rgba(255,255,255,.035)}
+.oxide-result-stats span{color:#aebbd5;font-size:9px;font-weight:800}
+.oxide-result-stats b{color:#fff;font-size:14px;font-weight:1000;font-variant-numeric:tabular-nums}
+.oxide-result-log{display:flex;flex-direction:column;gap:5px;max-height:21vh;overflow:auto;padding-top:8px}
+.oxide-result-log-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.035);color:#dce5fb;font-size:10px}
+.oxide-result-log-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.oxide-result-log-row b{color:#ff91a2;font-size:11px}
+.oxide-result-log-row small{color:#ffd27a;font-size:8px;font-weight:1000}
+.oxide-result-log-empty{padding:12px;text-align:center;color:#8592b0;font-size:10px}
+.oxide-result-reward{padding:12px;border:1px solid rgba(255,205,95,.42);border-radius:15px;background:linear-gradient(145deg,rgba(70,49,17,.55),rgba(22,17,20,.95));text-align:left;box-shadow:0 0 20px rgba(255,190,55,.08)}
+.oxide-result-reward[hidden]{display:none!important}
+.oxide-result-reward-title{text-align:center;color:#ffdf8c;font-size:13px;font-weight:1000;margin-bottom:8px}
+.oxide-result-reward-row{display:flex;align-items:center;justify-content:space-between;padding:7px 2px;color:#f5e9c8;font-size:11px;font-weight:900}
+.oxide-result-reward-row b{color:#ffd66b;font-size:17px;font-weight:1000}
+.oxide-result-reward-row+ .oxide-result-reward-row{border-top:1px solid rgba(255,220,130,.16)}
+.oxide-result-reward>small{display:block;margin-top:6px;color:#c7b68e;text-align:center;font-size:9px}
+.oxide-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:2px}
+.oxide-result-actions button{min-height:45px;border:1px solid rgba(255,215,115,.45);border-radius:11px;background:linear-gradient(135deg,#896221,#493313);color:#fff;font-size:11px;font-weight:1000}
+.oxide-result-actions button+button{border-color:#46516c;background:linear-gradient(135deg,#27334b,#141b2c)}
+.is-defeat .oxide-result-actions button:first-child{border-color:rgba(255,113,130,.45);background:linear-gradient(135deg,#873347,#421d2c)}
+@media(max-width:360px){#oxideBattleResult{padding-left:7px;padding-right:7px}.oxide-result-shell{gap:9px}.oxide-result-player img{width:55px;height:55px}.oxide-result-section{padding:9px}.oxide-result-stats>div{padding:8px 6px}.oxide-result-stats span{font-size:8px}}
 </style>
