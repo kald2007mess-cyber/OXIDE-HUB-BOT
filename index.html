@@ -8540,6 +8540,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
  };
  const stageMap={"سهل":["Easy","Легко"],"عادي":["Normal","Обычно"],"متوسطة":["Medium","Средне"],"صعب":["Hard","Сложно"],"صعب للغاية":["Very Hard","Очень сложно"]};
  const originals=new WeakMap();
+ const attributeOriginals=new WeakMap();
  function language(){const sel=document.getElementById("language");return (sel&&sel.value)||localStorage.getItem("oxide_language")||"ar"}
  function translate(value,lang){
   if(lang==="ar")return value;
@@ -8572,9 +8573,10 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
    root.querySelectorAll("[aria-label],[title],img[alt]").forEach(el=>{
     ["aria-label","title","alt"].forEach(attr=>{
      if(!el.hasAttribute(attr))return;
-     const key="oxideOriginal"+attr;
-     if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);
-     const original=el.dataset[key];
+      let saved=attributeOriginals.get(el);
+      if(!saved){saved=Object.create(null);attributeOriginals.set(el,saved);}
+      if(!(attr in saved))saved[attr]=el.getAttribute(attr);
+      const original=saved[attr];
      const nextAttr=lang==="ar"?original:translate(original,lang);if(el.getAttribute(attr)!==nextAttr)el.setAttribute(attr,nextAttr);
     });
    });
@@ -8594,6 +8596,24 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 })();
 </script>
 
+<style id="oxide-warrior-button-position-final-override">
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147482001!important;
+ border-radius:15px!important;
+}
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(150px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;z-index:2147482002!important;
+}
+body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
 </body>
 </html>
 
