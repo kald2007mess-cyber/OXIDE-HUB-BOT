@@ -138,9 +138,22 @@ async function readSnapshot(DB, match, viewerId, now) {
     : null;
   const redHp = Math.max(0, Number(match.red_hp == null ? red.health : match.red_hp));
   const blueHp = Math.max(0, Number(match.blue_hp == null ? blue.health : match.blue_hp));
+  const headToHead = await DB.prepare(`
+    SELECT
+      COALESCE(SUM(CASE WHEN winner_user_uuid=? THEN 1 ELSE 0 END),0) AS you_wins,
+      COALESCE(SUM(CASE WHEN winner_user_uuid=? THEN 1 ELSE 0 END),0) AS opponent_wins
+    FROM oxide_battle_matches
+    WHERE status='completed'
+      AND ((red_user_uuid=? AND blue_user_uuid=?) OR (red_user_uuid=? AND blue_user_uuid=?))
+  `).bind(viewerId, isRed ? match.blue_user_uuid : match.red_user_uuid,
+    match.red_user_uuid, match.blue_user_uuid, match.blue_user_uuid, match.red_user_uuid).first();
   return {
     success: true,
     match: {
+      headToHead: {
+        youWins: Number(headToHead?.you_wins || 0),
+        opponentWins: Number(headToHead?.opponent_wins || 0)
+      },
       id: match.id, status: match.status, team: isRed ? "red" : "blue",
       you: isRed ? red : blue, opponent: isRed ? blue : red,
       red: { ...red, hp: redHp }, blue: { ...blue, hp: blueHp },
