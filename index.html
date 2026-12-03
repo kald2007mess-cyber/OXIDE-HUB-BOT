@@ -4412,7 +4412,7 @@ function showPage(page){
  const account=page==="account";
  const skills=page==="skills";
  const frames=page==="frames";
- document.body.classList.toggle("oxide-warrior-home-active",!maintenanceActive);
+ document.body.classList.toggle("oxide-warrior-home-active",page==="home"&&!maintenanceActive);
  const frameTabs=document.querySelector("#framesPage .oxide-frame-tabs");
  if(frames&&frameTabs&&frameTabs.parentElement!==document.body){
   window.oxideFrameTabsPlaceholder=document.createComment("oxide-frame-tabs-position");
@@ -7848,8 +7848,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  if(!toggle||!center)return;
  document.body.appendChild(center);
  document.body.appendChild(toggle);
- /* Show the two warrior shortcuts immediately on app startup, like the VIP shortcut. */
- document.body.classList.add("oxide-warrior-home-active");
+ /* The shortcuts are shown only while the Home page is active. */
+ document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");
 
  const closeButton=center.querySelector(".oxide-warrior-close");
  const bottomTabs=center.querySelector(".oxide-warrior-bottom-tabs");
@@ -8034,7 +8034,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  let battleSearchStartedAt=0;
  let battleSearchTimerId=null;
  let battleSearchPollId=null;
- function stopBattleSearchTimers(){if(battleSearchTimerId)clearInterval(battleSearchTimerId);if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchTimerId=null;battleSearchPollId=null;}
+ let battleSearchScreenTimerId=null;
+ function stopBattleSearchTimers(){if(battleSearchTimerId)clearInterval(battleSearchTimerId);if(battleSearchPollId)clearTimeout(battleSearchPollId);if(battleSearchScreenTimerId)clearTimeout(battleSearchScreenTimerId);battleSearchTimerId=null;battleSearchPollId=null;battleSearchScreenTimerId=null;}
  function updateBattleSearchClock(){
    const elapsed=Math.max(0,Math.floor((Date.now()-battleSearchStartedAt)/1000));
    const clock=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
@@ -8048,7 +8049,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    battleTopButton.innerHTML='<span aria-hidden="true">⚔️</span><span class="oxide-battle-button-label">ابدأ المعركة</span>';
    battleTopButton.removeAttribute("aria-busy");
  }
- function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");resetBattleSearchButton();}
+ function closeBattleSearch(){battleSearchActive=false;stopBattleSearchTimers();battleSearchOverlay.hidden=true;document.body.classList.remove("oxide-battle-mode");resetBattleSearchButton();document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");}
  async function battleMatchRequest(action){
    const r=await fetch("/api/warrior-matchmaking",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});
    const d=await r.json();if(!r.ok||!d.success)throw new Error((d.error||"MATCHMAKING_FAILED")+(d.diagnostic?": "+d.diagnostic:""));return d;
@@ -8072,6 +8073,10 @@ function applyBattleSearchFighter(fighter){
 }
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
+ if(battleSearchScreenTimerId){clearTimeout(battleSearchScreenTimerId);battleSearchScreenTimerId=null;}
+ battleSearchOverlay.hidden=false;
+ document.body.classList.remove("oxide-warrior-home-active");
+ document.body.classList.add("oxide-battle-mode");
  if(battleTopButton)battleTopButton.innerHTML='<span aria-hidden="true">⚔️</span><span class="oxide-battle-button-label">تم العثور على الخصم</span>';
  applyBattleSearchFighter(match?.you);
  if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;
@@ -8137,9 +8142,11 @@ function renderBattleResult(s){
  if(count)count.textContent=events.length+" HITS";
  const reward=document.getElementById("oxideResultReward");
  if(reward){reward.hidden=!won;const status=document.getElementById("oxideResultRewardStatus");if(status)status.textContent=s.reward&&s.reward.granted?"تمت إضافة المكافآت إلى حسابك":"جارٍ تأكيد المكافآت من الخادم...";}
+ const arena=document.getElementById("oxideBattleArena");
+ if(arena)arena.hidden=true;
  result.hidden=false;
 }
-document.getElementById("oxideResultBack")?.addEventListener("click",()=>document.getElementById("oxideArenaClose")?.click());
+document.getElementById("oxideResultBack")?.addEventListener("click",()=>{const result=document.getElementById("oxideBattleResult");if(result)result.hidden=true;document.getElementById("oxideArenaClose")?.click();document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");});
 document.getElementById("oxideResultRematch")?.addEventListener("click",async()=>{
  const result=document.getElementById("oxideBattleResult");
  const arena=document.getElementById("oxideBattleArena");
@@ -8215,9 +8222,10 @@ async function pollBattleSearch(){
    await openBattleSearch();
  }
  async function openBattleSearch(){
-   /* Matchmaking runs in the background; the existing home button becomes the live timer. */
+   /* Keep the Home screen and its live timer visible for exactly five seconds. */
    battleSearchOverlay.hidden=true;
    document.body.classList.remove("oxide-battle-mode");
+   document.body.classList.add("oxide-warrior-home-active");
    battleSearchActive=true;battleSearchStartedAt=Date.now();
    if(battleTopButton){
      battleTopButton.classList.add("is-searching");
@@ -8227,6 +8235,13 @@ async function pollBattleSearch(){
    updateBattleSearchClock();
    loadBattleAccountAvatar();
    battleSearchTimerId=setInterval(updateBattleSearchClock,250);
+   if(battleSearchScreenTimerId)clearTimeout(battleSearchScreenTimerId);
+   battleSearchScreenTimerId=setTimeout(()=>{
+     if(!battleSearchActive)return;
+     battleSearchOverlay.hidden=false;
+     document.body.classList.remove("oxide-warrior-home-active");
+     document.body.classList.add("oxide-battle-mode");
+   },5000);
    try{
      const joined=await battleMatchRequest("join");
      applyBattleSearchFighter(joined.you);
