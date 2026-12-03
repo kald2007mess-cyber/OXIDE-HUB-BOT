@@ -8639,6 +8639,17 @@ body.oxide-warrior-home-active #oxideRandomBattleTopButton{
 }
 body:not(.oxide-warrior-home-active) #oxideWarriorEdgeToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
+
+<style id="oxide-warrior-shortcuts-hide-during-arena">
+/* Never show floating warrior shortcuts over the live battle screen. */
+body:has(#oxideBattleArena:not([hidden])) #oxideWarriorEdgeToggle,
+body:has(#oxideBattleArena:not([hidden])) #oxideRandomBattleTopButton{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+</style>
 </body>
 </html>
 
