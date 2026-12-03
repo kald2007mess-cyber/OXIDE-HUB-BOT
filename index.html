@@ -2884,7 +2884,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <article class="oxide-fighter-card team-red" id="oxideFighterRed">
         <div class="oxide-fighter-team"><i></i> RED TEAM <span>01</span></div>
         <div class="oxide-fighter-avatar-wrap"><img class="oxide-fighter-avatar" id="oxideRedAvatar" alt=""><div class="oxide-damage-pop" id="oxideRedDamage" aria-live="polite"></div></div>
-        <strong class="oxide-fighter-name" id="oxideRedName">...</strong><small class="oxide-fighter-character" id="oxideRedCharacter">WARRIOR</small><div class="oxide-fighter-character-art"><img id="oxideRedCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
+        <strong class="oxide-fighter-name" id="oxideRedName">...</strong><small class="oxide-fighter-character" id="oxideRedCharacter">WARRIOR</small><small class="oxide-fighter-level" id="oxideRedLevel">LVL 1 · 0/50 EXP</small><div class="oxide-fighter-character-art"><img id="oxideRedCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
         <div class="oxide-fighter-hp-head"><span><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg> HP</span><b id="oxideRedHpText">-- / --</b></div>
         <div class="oxide-fighter-hp-track"><span id="oxideRedHpBar"></span></div>
         <div class="oxide-fighter-stats oxide-fighter-stats-four">
@@ -2898,7 +2898,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <article class="oxide-fighter-card team-blue" id="oxideFighterBlue">
         <div class="oxide-fighter-team"><i></i> BLUE TEAM <span>02</span></div>
         <div class="oxide-fighter-avatar-wrap"><img class="oxide-fighter-avatar" id="oxideBlueAvatar" alt=""><div class="oxide-damage-pop" id="oxideBlueDamage" aria-live="polite"></div></div>
-        <strong class="oxide-fighter-name" id="oxideBlueName">...</strong><small class="oxide-fighter-character" id="oxideBlueCharacter">WARRIOR</small><div class="oxide-fighter-character-art"><img id="oxideBlueCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
+        <strong class="oxide-fighter-name" id="oxideBlueName">...</strong><small class="oxide-fighter-character" id="oxideBlueCharacter">WARRIOR</small><small class="oxide-fighter-level" id="oxideBlueLevel">LVL 1 · 0/50 EXP</small><div class="oxide-fighter-character-art"><img id="oxideBlueCharacterImage" src="/character.gif" alt="صورة المحارب"></div>
         <div class="oxide-fighter-hp-head"><span><svg viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg> HP</span><b id="oxideBlueHpText">-- / --</b></div>
         <div class="oxide-fighter-hp-track"><span id="oxideBlueHpBar"></span></div>
         <div class="oxide-fighter-stats oxide-fighter-stats-four">
@@ -2965,7 +2965,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       <button type="button" class="oxide-battle-search-close" id="oxideBattleSearchClose" aria-label="إلغاء البحث">×</button>
       <header class="oxide-matchmaking-heading"><span>⚔ OXIDE BATTLE ⚔</span><strong id="oxideBattleSearchTitle">SEARCHING FOR OPPONENT</strong><small>جارٍ البحث عن خصم مناسب</small></header>
       <div class="oxide-matchmaking-players">
-        <article class="oxide-matchmaking-player oxide-matchmaking-red"><b>🔴 RED TEAM</b><div class="oxide-matchmaking-avatar"><img id="oxideBattleMyAvatar" alt="صورة حسابك"><span>YOU</span></div><strong id="oxideMatchMyName">أنت</strong><small id="oxideMatchMyLevel">LVL --</small><em>اللاعب الخاص بك</em></article>
+        <article class="oxide-matchmaking-player oxide-matchmaking-red"><b>🔴 RED TEAM</b><div class="oxide-matchmaking-avatar"><img id="oxideBattleMyAvatar" alt="صورة حسابك"><span>YOU</span></div><strong id="oxideMatchMyName">أنت</strong><small id="oxideMatchMyLevel">LVL 1 · 0/1150 EXP</small><em>اللاعب الخاص بك</em></article>
         <div class="oxide-matchmaking-vs">VS</div>
         <article class="oxide-matchmaking-player oxide-matchmaking-blue"><b>🔵 BLUE TEAM</b><div class="oxide-matchmaking-avatar oxide-matchmaking-unknown"><span>?</span></div><strong>??????</strong><small>LVL ??</small><em>بانتظار الخصم</em></article>
       </div>
@@ -8032,19 +8032,35 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  let oxideBattlePollId=null,oxideBattleCurrentMatchId="",oxideBattleLastTurn=0,oxideBattleFinished=false;
 const arena=document.getElementById("oxideBattleArena");
 if(arena && arena.parentElement!==document.body)document.body.appendChild(arena);
+function formatWarriorLevel(fighter, compact){
+ const level=Math.max(1,Number(fighter?.level)||1);
+ const current=Math.max(0,Number(fighter?.levelExperience)||0);
+ const required=Math.max(1,Number(fighter?.levelRequired)||1150);
+ const stageProgress=Math.max(0,Number(fighter?.stageProgress)||0);
+ const stageRequired=Math.max(1,Number(fighter?.stageRequired)||50);
+ const stageLabel=fighter?.stageLabel||"سهل";
+ return compact?("LVL "+level+" · "+stageProgress+"/"+stageRequired+" EXP · "+stageLabel):("LVL "+level+" · "+current+"/"+required+" EXP");
+}
+function applyBattleSearchFighter(fighter){
+ if(!fighter)return;
+ const levelNode=document.getElementById("oxideMatchMyLevel");
+ if(levelNode){levelNode.textContent=formatWarriorLevel(fighter,false);levelNode.title="المرحلة "+(fighter.stage||1)+"/5 · "+(fighter.stageLabel||"سهل");}
+}
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
+ applyBattleSearchFighter(match?.you);
  if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;
  if(battleSearchTimerId)clearInterval(battleSearchTimerId);battleSearchStartedAt=Date.now();
  const opponent=match?.opponent||{},opponentName=opponent.username?("@"+String(opponent.username).replace(/^@/,"")):(opponent.name||"الخصم");
  const blueCard=document.querySelector("#oxideBattleSearchOverlay .oxide-matchmaking-blue");
- if(blueCard){const name=blueCard.querySelector("strong"),level=blueCard.querySelector("small"),waiting=blueCard.querySelector("em");if(name)name.textContent=opponentName;if(level)level.textContent="LVL "+(opponent.level??opponent.lvl??"--");if(waiting)waiting.textContent=match?.opponentIsBot?"خصم آلي":"تم العثور على الخصم";const avatar=blueCard.querySelector(".oxide-matchmaking-avatar");if(avatar&&opponent.photoUrl){avatar.classList.remove("oxide-matchmaking-unknown");avatar.innerHTML="";const image=document.createElement("img");image.src=opponent.photoUrl;image.alt=opponentName;image.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";avatar.appendChild(image);}}
+ if(blueCard){const name=blueCard.querySelector("strong"),level=blueCard.querySelector("small"),waiting=blueCard.querySelector("em");if(name)name.textContent=opponentName;if(level){level.textContent=formatWarriorLevel(opponent,false);level.title="المرحلة "+(opponent.stage||1)+"/5 · "+(opponent.stageLabel||"سهل");}if(waiting)waiting.textContent=match?.opponentIsBot?"خصم آلي":"تم العثور على الخصم";const avatar=blueCard.querySelector(".oxide-matchmaking-avatar");if(avatar&&opponent.photoUrl){avatar.classList.remove("oxide-matchmaking-unknown");avatar.innerHTML="";const image=document.createElement("img");image.src=opponent.photoUrl;image.alt=opponentName;image.style.cssText="width:100%;height:100%;object-fit:cover;border-radius:50%";avatar.appendChild(image);}}
  battleSearchStatus.textContent="تم العثور على الخصم! تجهيز ساحة المعركة...";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;
  const foundAt=Date.now();battleSearchTimerId=setInterval(()=>{if(!battleSearchActive){stopBattleSearchTimers();return;}const elapsed=Math.min(3,Math.floor((Date.now()-foundAt)/1000));battleSearchTimer.textContent="00:"+String(elapsed).padStart(2,"0");if(elapsed>=3){stopBattleSearchTimers();battleSearchActive=false;battleSearchOverlay.hidden=true;openBattleArena(match.id);}},150);
 }
 async function oxideBattleRequest(matchId){const response=await fetch("/api/warrior-battle",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({matchId})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"BATTLE_ENGINE_FAILED");return data.match;}
 function setArenaFighter(team,fighter,hp){
  const p=team==="red"?"oxideRed":"oxideBlue",maxHp=Math.max(1,Number(fighter.health)||1),current=Math.max(0,Number(hp)||0);
+ const levelNode=document.getElementById(p+"Level");if(levelNode){levelNode.textContent=formatWarriorLevel(fighter,true);levelNode.title=formatWarriorLevel(fighter,false)+" · المرحلة "+(fighter.stage||1)+"/5";}
  const avatar=document.getElementById(p+"Avatar");if(avatar){avatar.src=fighter.photoUrl||"/character.gif";avatar.alt=fighter.name||"Warrior";}
  const name=document.getElementById(p+"Name");if(name)name.textContent=fighter.username?("@"+String(fighter.username).replace(/^@/,"")):(fighter.name||"محارب");
  const char=document.getElementById(p+"Character");if(char)char.textContent=fighter.characterName||"WARRIOR";
@@ -8129,6 +8145,7 @@ async function pollBattleSearch(){
    if(!battleSearchActive)return;
    try{
      const d=await battleMatchRequest("status");
+     applyBattleSearchFighter(d.you);
      if(d.matched&&d.match){showBattleMatchFound(d.match);return;}
      if(!d.searching){battleSearchStatus.textContent="انتهى البحث. حاول مرة أخرى.";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;return;}
      if(d.botUnavailable)battleSearchStatus.textContent="لم نعثر على خصم متاح بعد… نواصل البحث";
@@ -8157,13 +8174,13 @@ async function pollBattleSearch(){
        photo=photo||user.photo_url||user.avatar_url||user.image_url||"";
        username=username||(user.username?("@"+String(user.username).replace(/^@/,"")):"");
        displayName=displayName||user.name||[user.first_name,user.last_name].filter(Boolean).join(" ");
-       level=user.level??user.warrior_level??user.warriorLevel??user.lvl??"--";
+
      }
    }catch(error){console.warn("Battle profile load failed",error);}
    const nameNode=document.getElementById("oxideMatchMyName");
    const levelNode=document.getElementById("oxideMatchMyLevel");
    if(nameNode)nameNode.textContent=username||displayName||"لاعب";
-   if(levelNode)levelNode.textContent="LVL "+level;
+
    if(photo){avatar.src=photo;avatar.style.visibility="visible";}
  }
  async function startBattleLoading(){
@@ -8185,6 +8202,7 @@ async function pollBattleSearch(){
    battleSearchTimerId=setInterval(updateBattleSearchClock,250);
    try{
      const joined=await battleMatchRequest("join");
+     applyBattleSearchFighter(joined.you);
      if(joined.matched&&joined.match){showBattleMatchFound(joined.match);return;}
      pollBattleSearch();
    }catch(e){battleSearchStatus.textContent="تعذر بدء البحث: "+e.message;battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;}
@@ -9887,6 +9905,8 @@ body.oxide-battle-mode #oxideBattleArena[hidden]{display:none!important}
  line-height:1!important;
  filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));
 }
+
+.oxide-fighter-level{display:block;margin:3px auto 7px;padding:3px 7px;width:max-content;max-width:100%;border:1px solid rgba(145,170,255,.34);border-radius:999px;background:rgba(35,49,91,.48);color:#cbd5ff;font-size:9px;font-weight:800;letter-spacing:.15px;line-height:1.35;text-align:center;white-space:nowrap}
 </style>
 
 
