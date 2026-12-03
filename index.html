@@ -4225,14 +4225,27 @@ function showOxideAchievement(key){
  const info=OXIDE_ACHIEVEMENT_INFO[key];if(!info)return;
  const modal=document.getElementById("oxideAchievementModal");if(!modal)return;
  const card=document.querySelector('[data-achievement="'+key+'"]');
+ const language=typeof currentLanguage==="string"?currentLanguage:"ar";
+ const localized={
+  beginner:{title:["البداية","Getting Started","Начало"],description:["أكمل أول مهمة في OXIDE HUB لتحصل على شارة رائد الفضاء المبتدئ.","Complete your first OXIDE HUB task to earn the beginner astronaut badge.","Выполните первое задание в OXIDE HUB, чтобы получить значок начинающего астронавта."],requirement:["الشرط: إكمال مهمة واحدة على الأقل","Requirement: complete at least 1 task","Условие: выполнить хотя бы 1 задание"]},
+  active:{title:["النشاط","Activity","Активность"],description:["أثبت نشاطك وأكمل ثلاث مهام لتحصل على شارة اللهب النشط.","Show your activity by completing three tasks and earn the active flame badge.","Подтвердите свою активность: выполните три задания и получите значок активного пламени."],requirement:["الشرط: إكمال 3 مهام","Requirement: complete 3 tasks","Условие: выполнить 3 задания"]},
+  legend:{title:["الأسطورة","Legend","Легенда"],description:["واصل رحلتك وأكمل عشر مهام لتفتح شارة الأسطورة الذهبية.","Continue your journey and complete ten tasks to unlock the golden legend badge.","Продолжайте путь и выполните десять заданий, чтобы открыть золотой значок легенды."],requirement:["الشرط: إكمال 10 مهام","Requirement: complete 10 tasks","Условие: выполнить 10 заданий"]},
+  streak7:{title:["الاستمرارية","Consistency","Постоянство"],description:["سجّل دخولك واستلم مكافأة سلسلة الأيام لمدة 7 أيام متتالية دون انقطاع.","Log in and claim your daily streak reward for 7 consecutive days.","Заходите в приложение и получайте ежедневную награду 7 дней подряд."],requirement:["الشرط: 7 أيام متتالية","Requirement: 7 consecutive days","Условие: 7 дней подряд"]},
+  referrals10:{title:["صانع المجتمع","Community Builder","Создатель сообщества"],description:["ادعُ 10 أصدقاء إلى OXIDE HUB عبر رابط الدعوة الخاص بك.","Invite 10 friends to OXIDE HUB using your referral link.","Пригласите 10 друзей в OXIDE HUB по своей реферальной ссылке."],requirement:["الشرط: 10 أصدقاء مدعوين","Requirement: invite 10 friends","Условие: пригласить 10 друзей"]},
+  ads50:{title:["صياد الإعلانات","Ad Hunter","Охотник за рекламой"],description:["أكمل مشاهدة 50 إعلانًا بنجاح لتحصل على هذه الشارة النادرة.","Successfully watch 50 ads to earn this rare badge.","Успешно просмотрите 50 рекламных объявлений, чтобы получить этот редкий значок."],requirement:["الشرط: مشاهدة 50 إعلانًا مكتملًا","Requirement: complete 50 ads","Условие: просмотреть 50 рекламных объявлений"]}
+ };
+ const langIndex=language==="ru"?2:language==="en"?1:0,entry=localized[key];
  document.getElementById("oxideAchievementArt").innerHTML=card?.querySelector(".oxide-achievement-art")?.outerHTML||"";
- document.getElementById("oxideAchievementTitle").textContent=info.title;
- document.getElementById("oxideAchievementDescription").textContent=info.description;
+ document.getElementById("oxideAchievementTitle").textContent=entry?.title[langIndex]||info.title;
+ document.getElementById("oxideAchievementDescription").textContent=entry?.description[langIndex]||info.description;
  const count=getOxideAchievementProgress(key),grantStamp=telegramProfileData?.grantedAchievements?.[key],unlocked=count>=info.need||!!grantStamp;
  const dateBox=document.getElementById("oxideAchievementDate");
  const stamp=grantStamp?new Date(Number(grantStamp)*1000).toISOString():(window.__oxideAchievementDates?.[key]||null);
- if(dateBox){dateBox.hidden=!unlocked;dateBox.textContent=unlocked?(stamp?"🏆 تاريخ الحصول: "+new Date(stamp).toLocaleString("ar-DZ",{dateStyle:"long",timeStyle:"short"}):"🏆 تم الحصول عليه قبل تفعيل سجل التواريخ"):"";}
- document.getElementById("oxideAchievementRequirement").textContent=grantStamp?"🎁 تم منحك هذا الإنجاز مجانًا من فريق OXIDE HUB ✓":unlocked?"تم فتح هذا الإنجاز بنجاح ✓":info.requirement+" • تقدمك: "+Math.min(count,info.need)+"/"+info.need;
+ const dateLocale=language==="ru"?"ru-RU":language==="en"?"en-US":"ar-DZ";
+ if(dateBox){dateBox.hidden=!unlocked;dateBox.textContent=unlocked?(stamp?(language==="ru"?"🏆 Получено: ":language==="en"?"🏆 Earned: ":"🏆 تاريخ الحصول: ")+new Date(stamp).toLocaleString(dateLocale,{dateStyle:"long",timeStyle:"short"}):(language==="ru"?"🏆 Получено до включения истории дат":language==="en"?"🏆 Earned before date tracking was enabled":"🏆 تم الحصول عليه قبل تفعيل سجل التواريخ")):"";}
+ const requirement=entry?.requirement[langIndex]||info.requirement;
+ document.getElementById("oxideAchievementRequirement").textContent=grantStamp?(language==="ru"?"🎁 Эта награда бесплатно предоставлена командой OXIDE HUB ✓":language==="en"?"🎁 This achievement was granted for free by the OXIDE HUB team ✓":"🎁 تم منحك هذا الإنجاز مجانًا من فريق OXIDE HUB ✓"):unlocked?(language==="ru"?"Достижение успешно открыто ✓":language==="en"?"Achievement unlocked ✓":"تم فتح هذا الإنجاز بنجاح ✓"):requirement+(language==="ru"?" • Прогресс: ":language==="en"?" • Progress: ":" • تقدمك: ")+Math.min(count,info.need)+"/"+info.need;
+ const close=modal.querySelector(".oxide-achievement-dialog button");if(close)close.textContent=language==="ru"?"Закрыть":language==="en"?"Close":"إغلاق";
  modal.classList.add("show");
 }
 function hideOxideAchievement(){document.getElementById("oxideAchievementModal")?.classList.remove("show");}
