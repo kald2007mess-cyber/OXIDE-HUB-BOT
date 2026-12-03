@@ -8072,6 +8072,7 @@ function applyBattleSearchFighter(fighter){
 }
 function showBattleMatchFound(match){
  if(!battleSearchActive)return;
+ if(battleTopButton)battleTopButton.innerHTML='<span aria-hidden="true">⚔️</span><span class="oxide-battle-button-label">تم العثور على الخصم</span>';
  applyBattleSearchFighter(match?.you);
  if(battleSearchPollId)clearTimeout(battleSearchPollId);battleSearchPollId=null;
  if(battleSearchTimerId)clearInterval(battleSearchTimerId);battleSearchStartedAt=Date.now();
@@ -8171,7 +8172,7 @@ async function pollBattleSearch(){
      const d=await battleMatchRequest("status");
      applyBattleSearchFighter(d.you);
      if(d.matched&&d.match){showBattleMatchFound(d.match);return;}
-     if(!d.searching){battleSearchStatus.textContent="انتهى البحث. حاول مرة أخرى.";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;return;}
+     if(!d.searching){battleSearchStatus.textContent="انتهى البحث. حاول مرة أخرى.";battleSearchCancel.textContent="إغلاق";battleSearchCancel.onclick=closeBattleSearch;battleSearchActive=false;stopBattleSearchTimers();resetBattleSearchButton();return;}
      if(d.botUnavailable)battleSearchStatus.textContent="لم نعثر على خصم متاح بعد… نواصل البحث";
      if(typeof d.secondsRemaining==="number")updateBattleSearchClock(d.secondsRemaining);
    }catch(e){battleSearchStatus.textContent="حدث خطأ أثناء البحث. حاول مجددًا.";}
@@ -8526,6 +8527,8 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
 
   "مركز المحارب 🥷":["Warrior Center 🥷","Центр воина 🥷"],
   "ابدأ المعركة":["Start Battle","Начать битву"],
+  "جارٍ البحث : ":["Searching: ","Поиск: "],
+  "تم العثور على الخصم":["Opponent found","Противник найден"],
   "فتح مركز المحارب":["Open Warrior Center","Открыть центр воина"],
   "إغلاق مركز المحارب":["Close Warrior Center","Закрыть центр воина"],
  "جهّز محاربك وطور قدراته":["Prepare your warrior and upgrade abilities","Подготовьте воина и улучшайте его способности"],
