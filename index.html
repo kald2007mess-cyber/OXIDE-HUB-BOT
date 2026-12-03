@@ -8267,7 +8267,6 @@ async function pollBattleSearch(){
    oxideBattleAdGateBusy=true;
    const button=document.getElementById("oxideRandomBattleTopButton");
    const buttonLabel=button?.querySelector(".oxide-battle-button-label");
-   const previousLabel=buttonLabel?.textContent||"ابدأ المعركة";
    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
    if(buttonLabel)buttonLabel.textContent=currentLanguage==="en"?"Loading ad...":currentLanguage==="ru"?"Загрузка рекламы...":"جارٍ تحضير الإعلان...";
    try{
