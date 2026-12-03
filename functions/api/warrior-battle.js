@@ -60,6 +60,16 @@ async function getFighter(DB, userUuid) {
     strength,
     weaponName: row.weapon_name || "بدون سلاح",
     weaponDamage: Math.max(0, Number(row.weapon_damage) || 0),
+    // Keep character base stats independent from equipment bonuses.
+    baseStats: {
+      health: Math.max(1, Number(row.health) || 100),
+      defense: Math.max(0, Number(row.defense) || 0),
+      strength
+    },
+    weaponBonus: {
+      name: row.weapon_name || "بدون سلاح",
+      damage: Math.max(0, Number(row.weapon_damage) || 0)
+    },
     criticalChance: clamp(5 + strength / 25, 5, 25),
     imageUrl: row.image_url || "/character.gif"
   };
@@ -67,8 +77,11 @@ async function getFighter(DB, userUuid) {
 
 function rollDamage(attacker, defender) {
   const critical = Math.random() * 100 < attacker.criticalChance;
-  const raw = attacker.strength + attacker.weaponDamage;
-  const mitigation = 100 / (100 + defender.defense);
+  const baseStrength = Number(attacker.baseStats?.strength ?? attacker.strength) || 0;
+  const weaponDamage = Number(attacker.weaponBonus?.damage ?? attacker.weaponDamage) || 0;
+  const defenderDefense = Number(defender.baseStats?.defense ?? defender.defense) || 0;
+  const raw = baseStrength + weaponDamage;
+  const mitigation = 100 / (100 + defenderDefense);
   const variance = 0.88 + Math.random() * 0.24;
   const amount = Math.max(1, Math.round(raw * mitigation * variance * (critical ? 1.65 : 1)));
   return { amount, critical };
