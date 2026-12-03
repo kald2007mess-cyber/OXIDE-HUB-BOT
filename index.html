@@ -8194,7 +8194,27 @@ function renderBattleResult(s){
  result.style.visibility="visible";
  result.style.opacity="1";
 }
-document.getElementById("oxideResultBack")?.addEventListener("click",()=>{const result=document.getElementById("oxideBattleResult");if(result)result.hidden=true;document.getElementById("oxideArenaClose")?.click();document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");});
+let oxideResultBackBusy=false;
+document.getElementById("oxideResultBack")?.addEventListener("click",async()=>{
+ const button=document.getElementById("oxideResultBack"),result=document.getElementById("oxideBattleResult");
+ if(oxideResultBackBusy||!button||!result)return;
+ oxideResultBackBusy=true;button.disabled=true;const originalText="↩ العودة";
+ button.textContent=currentLanguage==="en"?"Loading ad...":currentLanguage==="ru"?"Загрузка рекламы...":"جارٍ تحضير الإعلان...";
+ try{
+  if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("AD_SYSTEM_UNAVAILABLE");
+  const start=await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"battle_return"})});
+  const started=await start.json().catch(()=>({}));if(!start.ok||!started.success)throw new Error(started.error||"AD_START_FAILED");
+  if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
+  button.textContent=currentLanguage==="en"?"Watch the ad to return":currentLanguage==="ru"?"Посмотрите рекламу для возврата":"شاهد الإعلان للعودة";
+  const shown=await window.oxideAdsgramController.show();if(!shown||shown.done!==true)throw new Error("AD_NOT_COMPLETED");
+  button.textContent=currentLanguage==="en"?"Returning...":currentLanguage==="ru"?"Возвращаемся...":"جارٍ الرجوع...";
+  result.hidden=true;document.getElementById("oxideArenaClose")?.click();
+  document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");
+ }catch(error){
+  button.textContent=error.message==="AD_NOT_COMPLETED"?(currentLanguage==="en"?"Finish the ad to return":currentLanguage==="ru"?"Досмотрите рекламу для возврата":"أكمل مشاهدة الإعلان للعودة"):(currentLanguage==="en"?"Ad unavailable — try again":currentLanguage==="ru"?"Реклама недоступна — повторите":"الإعلان غير متاح — حاول مجددًا");
+  setTimeout(()=>{if(button.isConnected&&!result.hidden)button.textContent=originalText;},2600);
+ }finally{oxideResultBackBusy=false;button.disabled=false;}
+});
 document.getElementById("oxideResultRematch")?.addEventListener("click",async()=>{
  const result=document.getElementById("oxideBattleResult");
  const arena=document.getElementById("oxideBattleArena");
