@@ -8709,6 +8709,17 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
  text-shadow:0 0 9px rgba(255,255,255,.65)!important;
 }
 </style>
+
+<style id="oxide-hide-warrior-shortcuts-during-startup">
+/* Never show Home battle shortcuts over the startup splash (0%–100%). */
+body:has(#oxideStartupSplash:not(.is-hidden)) #oxideRandomBattleTopButton,
+body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+</style>
 </body>
 </html>
 
