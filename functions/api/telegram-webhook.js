@@ -158,6 +158,29 @@ export async function onRequestPost({ request, env }) {
       String(message.chat.type) === "private" &&
       String(message.chat.id) === String(message.from.id);
 
+    // Owner-only on-demand activity report. Counts are best-effort so a missing optional table
+    // never prevents the owner from receiving the rest of the report.
+    if (isOwnerPrivateChat && /^\\/oxide_report(?:@\\w+)?$/i.test(messageText) && env.DB) {
+      const now=Math.floor(Date.now()/1000),since=now-86400;
+      const count=async(sql,...args)=>{try{const row=await env.DB.prepare(sql).bind(...args).first();return Number(row?.total||0);}catch{return 0;}};
+      const [users,newUsers,pendingOrders,battles,referrals]=await Promise.all([
+        count("SELECT COUNT(*) AS total FROM users WHERE status='active'"),
+        count("SELECT COUNT(*) AS total FROM users WHERE created_at>=?",since),
+        count("SELECT COUNT(*) AS total FROM redemption_orders WHERE status='pending'"),
+        count("SELECT COUNT(*) AS total FROM oxide_battle_matches WHERE created_at>=?",since),
+        count("SELECT COUNT(*) AS total FROM referrals WHERE created_at>=?",since)
+      ]);
+      await telegramCall(env.TELEGRAM_BOT_TOKEN,"sendMessage",{
+        chat_id:message.chat.id,
+        text:"📊 OXIDE HUB — تقرير آخر 24 ساعة\\n\\n👥 المستخدمون النشطون: "+users+
+          "\\n🆕 مستخدمون جدد: "+newUsers+"\\n💰 طلبات السحب/الاستبدال المعلقة: "+pendingOrders+
+          "\\n⚔️ المعارك التي بدأت: "+battles+"\\n🔗 إحالات جديدة: "+referrals+
+          "\\n\\n🕒 "+new Date(now*1000).toISOString()+
+          "\\n\\nللحصول على تقرير جديد أرسل /oxide_report."
+      });
+      return json({ok:true,ownerReport:true});
+    }
+
     // When maintenance is enabled in the admin panel, pause bot replies for everyone
     // except the owner's private chat. The existing site maintenance switch controls this.
     if (!isOwnerPrivateChat && env.DB) {
