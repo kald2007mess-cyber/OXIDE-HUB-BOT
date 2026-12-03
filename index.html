@@ -4412,7 +4412,7 @@ function showPage(page){
  const account=page==="account";
  const skills=page==="skills";
  const frames=page==="frames";
- document.body.classList.toggle("oxide-warrior-home-active",page==="home"&&!maintenanceActive);
+ document.body.classList.toggle("oxide-warrior-home-active",!maintenanceActive);
  const frameTabs=document.querySelector("#framesPage .oxide-frame-tabs");
  if(frames&&frameTabs&&frameTabs.parentElement!==document.body){
   window.oxideFrameTabsPlaceholder=document.createComment("oxide-frame-tabs-position");
@@ -7848,6 +7848,8 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  if(!toggle||!center)return;
  document.body.appendChild(center);
  document.body.appendChild(toggle);
+ /* Show the two warrior shortcuts immediately on app startup, like the VIP shortcut. */
+ document.body.classList.add("oxide-warrior-home-active");
 
  const closeButton=center.querySelector(".oxide-warrior-close");
  const bottomTabs=center.querySelector(".oxide-warrior-bottom-tabs");
