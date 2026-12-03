@@ -8463,6 +8463,25 @@ body:has(#oxideBattleSearchOverlay:not([hidden])) #oxideWarriorEdgeToggle{
 }
 </style>
 
+
+<style id="oxide-home-stacked-action-buttons-final">
+/* Final enforced order: battle search first, warrior center directly beneath it. */
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(150px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ z-index:2147482002!important;
+}
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle[aria-expanded="false"]{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(82px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:calc(100vw - 32px)!important;
+ max-width:430px!important;height:58px!important;min-height:58px!important;
+ z-index:2147482001!important;
+}
+</style>
+
 </body>
 </html>
 
