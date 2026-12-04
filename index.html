@@ -2816,6 +2816,7 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
   object-fit:contain!important;object-position:center center!important;
   margin:0 auto!important;justify-self:center!important;align-self:center!important;
   filter:drop-shadow(0 5px 12px rgba(50,75,255,.3))!important;
+  pointer-events:auto!important;cursor:pointer!important;
 }
 /* Explicit physical sides: four stickers on the left, three on the right. */
 #oxideHomeStickerGallery img:nth-child(1){grid-column:3;grid-row:1}
@@ -7914,6 +7915,26 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");
 
  const closeButton=center.querySelector(".oxide-warrior-close");
+ /* Home sticker shortcuts: map the five active stickers to existing app views. */
+ const homeStickers=document.querySelectorAll("#oxideHomeStickerGallery img");
+ const stickerActions={
+  1:()=>{openCenter();selectWarriorTab("character");},
+  2:()=>{openCenter();selectWarriorTab("weapons");},
+  3:()=>{closeCenter();openOxideLeaderboard();},
+  4:()=>{closeCenter();showPage("missions");},
+  5:()=>{closeCenter();showPage("wheel");}
+ };
+ homeStickers.forEach((sticker,index)=>{
+  const action=stickerActions[index];
+  if(!action)return;
+  sticker.setAttribute("role","button");
+  sticker.setAttribute("tabindex","0");
+  sticker.setAttribute("aria-label",["المتجر","الشخصيات","الأسلحة","الترتيب","المهمات","عجلة الحظ","الهدية"][index]||"");
+  sticker.addEventListener("click",event=>{event.preventDefault();action();});
+  sticker.addEventListener("keydown",event=>{
+   if(event.key==="Enter"||event.key===" "){event.preventDefault();action();}
+  });
+ });
  const bottomTabs=center.querySelector(".oxide-warrior-bottom-tabs");
  const tabs=Array.from(center.querySelectorAll("[data-warrior-tab]"));
  const panels=Array.from(center.querySelectorAll("[data-warrior-panel]"));
