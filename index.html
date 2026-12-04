@@ -2817,13 +2817,14 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
   margin:0 auto!important;justify-self:center!important;align-self:center!important;
   filter:drop-shadow(0 5px 12px rgba(50,75,255,.3))!important;
 }
-#oxideHomeStickerGallery img:nth-child(1){grid-column:1;grid-row:1}
-#oxideHomeStickerGallery img:nth-child(2){grid-column:1;grid-row:2}
-#oxideHomeStickerGallery img:nth-child(3){grid-column:1;grid-row:3}
-#oxideHomeStickerGallery img:nth-child(4){grid-column:1;grid-row:4}
-#oxideHomeStickerGallery img:nth-child(5){grid-column:3;grid-row:1}
-#oxideHomeStickerGallery img:nth-child(6){grid-column:3;grid-row:2}
-#oxideHomeStickerGallery img:nth-child(7){grid-column:3;grid-row:3}
+/* Explicit physical sides: four stickers on the left, three on the right. */
+#oxideHomeStickerGallery img:nth-child(1){grid-column:3;grid-row:1}
+#oxideHomeStickerGallery img:nth-child(2){grid-column:3;grid-row:2}
+#oxideHomeStickerGallery img:nth-child(3){grid-column:3;grid-row:3}
+#oxideHomeStickerGallery img:nth-child(4){grid-column:3;grid-row:4}
+#oxideHomeStickerGallery img:nth-child(5){grid-column:1;grid-row:1}
+#oxideHomeStickerGallery img:nth-child(6){grid-column:1;grid-row:2}
+#oxideHomeStickerGallery img:nth-child(7){grid-column:1;grid-row:3}
 @media(max-width:380px){
  #homePage>.oxide-warrior-card{width:52%!important}
  #oxideHomeStickerGallery{top:clamp(100px,13vh,122px)!important;height:340px!important}
