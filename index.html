@@ -2795,6 +2795,25 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
   pointer-events:none!important;
 }
 </style>
+
+<style id="oxide-home-sticker-gallery">
+#oxideHomeStickerGallery{
+  width:100%;max-width:410px;margin:18px auto 22px;padding:8px 4px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;justify-items:center;gap:10px;
+}
+#oxideHomeStickerGallery img{
+  display:block;width:100%;max-width:190px;height:118px;
+  object-fit:contain;object-position:center center;
+  margin:0 auto;filter:drop-shadow(0 5px 12px rgba(50,75,255,.22));
+}
+#oxideHomeStickerGallery img:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+@media(max-width:360px){
+ #oxideHomeStickerGallery{gap:6px;padding-inline:0}
+ #oxideHomeStickerGallery img{height:104px}
+}
+</style>
+
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
@@ -2867,6 +2886,16 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
         <div class="oxide-warrior-level-track"><span></span></div>
       </div>
     </div>
+  </section>
+
+  <section id="oxideHomeStickerGallery" aria-label="OXIDE HUB stickers">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/01_shop.png" alt="متجر OXIDE" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/02_shadow.png" alt="شخصية الظل" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/03_swords.png" alt="السيوف" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/04_trophy.png" alt="الكأس" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/05_tasks.png" alt="المهام" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/06_wheel.png" alt="عجلة الحظ" loading="lazy" decoding="async">
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4ce2ba985a03fe6e966a18aead3c04bb305e40aa/assets/oxide-stickers/07_gift.png" alt="هدية" loading="lazy" decoding="async">
   </section>
 
   <p class="oxide-warrior-message" id="oxideWarriorMessage" role="status" aria-live="polite"></p>
