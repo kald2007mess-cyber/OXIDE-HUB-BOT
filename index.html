@@ -10334,3 +10334,40 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
   pointer-events:none!important;
 }
 </style>
+
+
+<style id="oxide-home-warrior-platform-presentation">
+/* Remove the greeting and card frame; let the equipped warrior stand on the platform artwork. */
+#homePage>.oxide-warrior-heading{display:none!important}
+#homePage>.oxide-warrior-card{
+  min-height:0!important;height:auto!important;
+  padding:0!important;margin:0 auto!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  overflow:visible!important;gap:0!important;
+}
+#homePage>.oxide-warrior-card:before{display:none!important}
+#homePage>.oxide-warrior-card>.oxide-warrior-character{
+  height:clamp(470px,48vh,620px)!important;
+  min-height:clamp(470px,48vh,620px)!important;
+  flex:0 0 clamp(470px,48vh,620px)!important;
+  align-items:flex-end!important;justify-content:center!important;
+  overflow:visible!important;
+}
+#homePage>.oxide-warrior-card>.oxide-warrior-character>img{
+  height:100%!important;max-height:100%!important;
+  width:auto!important;max-width:100%!important;
+  object-fit:contain!important;object-position:center bottom!important;
+}
+#homePage>.oxide-warrior-card>.oxide-warrior-info{
+  width:min(100%,480px)!important;margin:0 auto!important;
+  padding:8px 12px 12px!important;
+}
+@media(max-width:380px){
+  #homePage>.oxide-warrior-card>.oxide-warrior-character{
+    height:clamp(450px,47vh,560px)!important;
+    min-height:clamp(450px,47vh,560px)!important;
+    flex-basis:clamp(450px,47vh,560px)!important;
+  }
+}
+</style>
