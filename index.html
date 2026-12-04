@@ -10371,3 +10371,49 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
   }
 }
 </style>
+
+
+<style id="oxide-home-minimal-warrior-platform-final">
+/* Keep only the warrior on the home screen: remove stats, labels, level and navigation. */
+#homePage>.oxide-warrior-info,
+#homePage>.oxide-warrior-message,
+#homePage>.oxide-warrior-heading,
+.navigation,
+#oxideWarriorEdgeToggle,
+#oxideRandomBattleTopButton{
+ display:none!important;
+}
+/* Half-size character, anchored at the platform/base line. */
+#homePage>.oxide-warrior-card{
+ min-height:0!important;
+ padding:0!important;
+ margin:0 auto!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ overflow:visible!important;
+}
+#homePage>.oxide-warrior-card>.oxide-warrior-character{
+ height:48vh!important;
+ min-height:48vh!important;
+ flex:0 0 48vh!important;
+ display:flex!important;
+ align-items:flex-end!important;
+ justify-content:center!important;
+ overflow:visible!important;
+}
+#homePage>.oxide-warrior-card>.oxide-warrior-character>img{
+ height:50%!important;
+ max-height:50%!important;
+ width:auto!important;
+ max-width:100%!important;
+ object-fit:contain!important;
+ object-position:center bottom!important;
+ margin:0 auto!important;
+ transform:none!important;
+}
+#homePage>.oxide-warrior-card>.oxide-warrior-character>.oxide-warrior-glow{
+ bottom:0!important;
+}
+</style>
