@@ -10312,3 +10312,25 @@ body.oxide-warrior-home-active #oxideRandomBattleTopButton{
 }
 </style>
 <!-- OXIDE HOME CONTROLS HIDDEN AS REQUESTED -->
+
+
+<style id="oxide-final-home-empty-gap-and-action-hide">
+/* Fill the visible phone viewport with the existing background image. */
+body{
+  background-size:100% 100vh!important;
+  background-position:center 2px!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+/* Keep both requested home actions hidden, including warrior-mode overrides. */
+body #oxideRandomBattleTopButton,
+body.oxide-warrior-home-active #oxideRandomBattleTopButton,
+body #oxideWarriorEdgeToggle,
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle,
+body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+</style>
