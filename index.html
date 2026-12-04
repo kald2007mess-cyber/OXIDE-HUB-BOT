@@ -2797,20 +2797,40 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 </style>
 
 <style id="oxide-home-sticker-gallery">
+/* Place the seven stickers beside the centered warrior card: four left, three right. */
+#homePage{position:relative!important}
+#homePage>.oxide-warrior-card{
+  width:54%!important;max-width:250px!important;margin:0 auto!important;
+  position:relative!important;z-index:2!important;
+}
 #oxideHomeStickerGallery{
-  width:100%;max-width:410px;margin:18px auto 22px;padding:8px 4px;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:center;justify-items:center;gap:10px;
+  position:absolute!important;z-index:3!important;
+  top:clamp(105px,14vh,135px)!important;left:0!important;right:0!important;
+  width:100%!important;max-width:430px!important;height:380px!important;
+  margin:0 auto!important;padding:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;
+  grid-template-rows:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;align-items:center!important;justify-items:center!important;
+  gap:0!important;pointer-events:none!important;
 }
 #oxideHomeStickerGallery img{
-  display:block;width:100%;max-width:190px;height:118px;
-  object-fit:contain;object-position:center center;
-  margin:0 auto;filter:drop-shadow(0 5px 12px rgba(50,75,255,.22));
+  display:block!important;width:100%!important;max-width:110px!important;height:88px!important;
+  object-fit:contain!important;object-position:center center!important;
+  margin:0 auto!important;justify-self:center!important;align-self:center!important;
+  filter:drop-shadow(0 5px 12px rgba(50,75,255,.3))!important;
 }
-#oxideHomeStickerGallery img:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
-@media(max-width:360px){
- #oxideHomeStickerGallery{gap:6px;padding-inline:0}
- #oxideHomeStickerGallery img{height:104px}
+#oxideHomeStickerGallery img:nth-child(1){grid-column:1;grid-row:1}
+#oxideHomeStickerGallery img:nth-child(2){grid-column:1;grid-row:2}
+#oxideHomeStickerGallery img:nth-child(3){grid-column:1;grid-row:3}
+#oxideHomeStickerGallery img:nth-child(4){grid-column:1;grid-row:4}
+#oxideHomeStickerGallery img:nth-child(5){grid-column:3;grid-row:1}
+#oxideHomeStickerGallery img:nth-child(6){grid-column:3;grid-row:2}
+#oxideHomeStickerGallery img:nth-child(7){grid-column:3;grid-row:3}
+@media(max-width:380px){
+ #homePage>.oxide-warrior-card{width:52%!important}
+ #oxideHomeStickerGallery{top:clamp(100px,13vh,122px)!important;height:340px!important}
+ #oxideHomeStickerGallery img{max-width:82px!important;height:78px!important}
 }
 </style>
 
