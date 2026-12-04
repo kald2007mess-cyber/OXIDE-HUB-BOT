@@ -2822,6 +2822,8 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 #oxideHomeStickerGallery img:nth-child(2){grid-column:3;grid-row:2}
 #oxideHomeStickerGallery img:nth-child(3){grid-column:3;grid-row:3}
 #oxideHomeStickerGallery img:nth-child(4){grid-column:3;grid-row:4}
+/* Move the four-sticker left column 30px farther left. */
+#oxideHomeStickerGallery img:nth-child(-n+4){transform:translateX(-30px)!important}
 #oxideHomeStickerGallery img:nth-child(5){grid-column:1;grid-row:1}
 #oxideHomeStickerGallery img:nth-child(6){grid-column:1;grid-row:2}
 #oxideHomeStickerGallery img:nth-child(7){grid-column:1;grid-row:3}
