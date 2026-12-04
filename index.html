@@ -579,7 +579,7 @@ body{padding:18px 10px}
 /* OXIDE HUB BOT APP — polished purple mobile interface */
 :root{--oxide-purple:#8b3dff;--oxide-violet:#bd42ff;--oxide-bg:#080b22;--oxide-panel:rgba(25,24,54,.88);--oxide-line:rgba(151,91,255,.22);--oxide-muted:#a7a8c5;--oxide-gold:#ffbf35}
 html,body{background-color:var(--oxide-bg)!important}
-body{padding:16px 12px 108px!important;color:#f7f5ff!important;background-color:#030816!important;background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/dbc80598166de1470d66d323b4408600a602b2fa/file_000000002c908210a0a08ad13e89ddbc.png")!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+body{padding:16px 12px 108px!important;color:#f7f5ff!important;background-color:#030816!important;background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png"),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png")!important;background-position:center center,center center!important;background-size:contain,cover!important;background-repeat:no-repeat,no-repeat!important;background-attachment:fixed,fixed!important}
 .container{max-width:480px;padding-bottom:22px}
 .brand-block{display:none!important}
 .top-bar{align-items:center;margin:0 0 14px;min-height:42px}
@@ -1103,7 +1103,7 @@ html,body{max-width:100%;overflow-x:hidden}
 img,video,canvas,svg{max-width:100%;height:auto}
 button,a,input,select,textarea{max-width:100%;touch-action:manipulation}
 @media(max-width:600px){
- body{padding:14px 10px!important;background-size:100% auto!important;background-position:center 2px!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+ body{padding:14px 10px!important;background-size:contain,100% calc(100% + 500px)!important;background-position:center center,center top!important;background-repeat:no-repeat,no-repeat!important;background-attachment:fixed,fixed!important}
  .container{width:100%;max-width:100%;margin-inline:auto}
  .top-bar{flex-wrap:wrap;align-items:center}
  .top-actions{max-width:100%;flex-wrap:wrap}
@@ -6863,9 +6863,12 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")closeRedeemC
 
 /* Match the bottom tab bar to the page background image */
 .navigation{
-  background:rgba(8,11,34,.24)!important;
-  background-image:none!important;
-  backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+  background-image:linear-gradient(rgba(0,0,0,.40),rgba(0,0,0,.40)),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-color:transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   border-color:rgba(115,125,255,.55)!important;
   box-shadow:0 -10px 30px rgba(0,0,0,.12)!important;
 }
@@ -10299,124 +10302,5 @@ body.oxide-warrior-home-active #oxideRandomBattleTopButton{
  max-width:430px!important;
  height:58px!important;
  min-height:58px!important;
-}
-</style>
-
-<style id="oxide-hide-requested-home-buttons">
-/* OXIDE HUB: hide the requested homepage controls without changing other features */
-.top-bar .top-actions,
-#oxideVipTopButton,
-#oxideWarriorEdgeToggle,
-#oxideRandomBattleTopButton{
-  display:none!important;
-}
-</style>
-<!-- OXIDE HOME CONTROLS HIDDEN AS REQUESTED -->
-
-
-<style id="oxide-final-home-empty-gap-and-action-hide">
-/* Fill the visible phone viewport with the existing background image. */
-body{
-  background-size:100% 95vh!important;
-  background-position:center 2px!important;
-  background-repeat:no-repeat!important;
-  background-attachment:fixed!important;
-}
-/* Keep both requested home actions hidden, including warrior-mode overrides. */
-body #oxideRandomBattleTopButton,
-body.oxide-warrior-home-active #oxideRandomBattleTopButton,
-body #oxideWarriorEdgeToggle,
-body.oxide-warrior-home-active #oxideWarriorEdgeToggle,
-body.oxide-warrior-home-active #oxideWarriorEdgeToggle[aria-expanded="false"]{
-  display:none!important;
-  visibility:hidden!important;
-  opacity:0!important;
-  pointer-events:none!important;
-}
-</style>
-
-
-<style id="oxide-home-warrior-platform-presentation">
-/* Remove the greeting and card frame; let the equipped warrior stand on the platform artwork. */
-#homePage>.oxide-warrior-heading{display:none!important}
-#homePage>.oxide-warrior-card{
-  min-height:0!important;height:auto!important;
-  padding:0!important;margin:0 auto!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  overflow:visible!important;gap:0!important;
-}
-#homePage>.oxide-warrior-card:before{display:none!important}
-#homePage>.oxide-warrior-card>.oxide-warrior-character{
-  height:clamp(470px,48vh,620px)!important;
-  min-height:clamp(470px,48vh,620px)!important;
-  flex:0 0 clamp(470px,48vh,620px)!important;
-  align-items:flex-end!important;justify-content:center!important;
-  overflow:visible!important;
-}
-#homePage>.oxide-warrior-card>.oxide-warrior-character>img{
-  height:100%!important;max-height:100%!important;
-  width:auto!important;max-width:100%!important;
-  object-fit:contain!important;object-position:center bottom!important;
-}
-#homePage>.oxide-warrior-card>.oxide-warrior-info{
-  width:min(100%,480px)!important;margin:0 auto!important;
-  padding:8px 12px 12px!important;
-}
-@media(max-width:380px){
-  #homePage>.oxide-warrior-card>.oxide-warrior-character{
-    height:clamp(450px,47vh,560px)!important;
-    min-height:clamp(450px,47vh,560px)!important;
-    flex-basis:clamp(450px,47vh,560px)!important;
-  }
-}
-</style>
-
-
-<style id="oxide-home-minimal-warrior-platform-final">
-/* Hide the requested warrior details inside the nested card, not the navigation alone. */
-#homePage .oxide-warrior-heading,
-#homePage .oxide-warrior-card .oxide-warrior-info,
-#homePage .oxide-warrior-message{
- display:none!important;
-}
-/* Keep the requested home tabs hidden. */
-#homePage~.navigation,
-#homePage .oxide-warrior-tabs{
- display:none!important;
-}
-/* Half-size warrior, bottom-aligned so the feet meet the platform line. */
-#homePage>.oxide-warrior-card{
- min-height:0!important;
- padding:0!important;
- margin:0 auto!important;
- border:0!important;
- border-radius:0!important;
- background:transparent!important;
- box-shadow:none!important;
- overflow:visible!important;
-}
-#homePage>.oxide-warrior-card>.oxide-warrior-character{
- height:48vh!important;
- min-height:48vh!important;
- flex:0 0 48vh!important;
- display:flex!important;
- align-items:flex-end!important;
- justify-content:center!important;
- overflow:visible!important;
-}
-#homePage>.oxide-warrior-card>.oxide-warrior-character>img{
- display:block!important;
- height:50%!important;
- max-height:50%!important;
- width:auto!important;
- max-width:100%!important;
- object-fit:contain!important;
- object-position:center bottom!important;
- margin:0 auto!important;
- transform:none!important;
-}
-#homePage>.oxide-warrior-card>.oxide-warrior-character>.oxide-warrior-glow{
- bottom:0!important;
 }
 </style>
