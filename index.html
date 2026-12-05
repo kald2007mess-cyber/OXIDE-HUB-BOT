@@ -8301,7 +8301,7 @@ function setArenaFighter(team,fighter,hp){
  const avatar=document.getElementById(p+"Avatar");if(avatar){avatar.src=fighter.photoUrl||"/character.gif";avatar.alt=fighter.name||"Warrior";}
  const name=document.getElementById(p+"Name");if(name)name.textContent=fighter.username?("@"+String(fighter.username).replace(/^@/,"")):(fighter.name||"محارب");
  const char=document.getElementById(p+"Character");if(char)char.textContent=fighter.characterName||"WARRIOR";
- const characterImage=document.getElementById(p+"CharacterImage");if(characterImage)characterImage.src=fighter.imageUrl||"/character.gif";
+ const characterImage=document.getElementById(p+"CharacterImage");if(characterImage){const baseImage=fighter.imageUrl||"/character.gif";characterImage.dataset.oxideBaseSrc=baseImage;if(Number(characterImage.dataset.oxideAttackUntil||0)<=Date.now()&&characterImage.getAttribute("src")!==baseImage)characterImage.src=baseImage;}
  const hpText=document.getElementById(p+"HpText");if(hpText)hpText.textContent=Math.round(current)+" / "+Math.round(maxHp);
  const bar=document.getElementById(p+"HpBar");if(bar)bar.style.width=Math.max(0,Math.min(100,current/maxHp*100))+"%";
  const damage=document.getElementById(p+"WeaponDamage");if(damage)damage.textContent=Math.round(Number(fighter.weaponDamage)||0);
@@ -8337,6 +8337,20 @@ function showArenaDamage(team,amount,attackerTeam){
      {transform:"translateX("+(direction*18)+"px) translateY(0) scale(1.02)",offset:.68},
      {transform:"translateX(0) scale(1)",offset:1}
    ],{duration:920,easing:"cubic-bezier(.2,.75,.25,1)",fill:"none"});
+ }
+ if(attackerImage){
+   const attackGif="/BATTLE/file_0000000089888246868863c396fbb061.gif";
+   const baseImage=attackerImage.dataset.oxideBaseSrc||attackerImage.getAttribute("src")||"/character.gif";
+   attackerImage.dataset.oxideAttackUntil=String(Date.now()+1450);
+   attackerImage.onload=null;
+   attackerImage.src=attackGif;
+   const restoreAttackImage=()=>{
+     if(Number(attackerImage.dataset.oxideAttackUntil)<=Date.now()){
+       attackerImage.src=attackerImage.dataset.oxideBaseSrc||baseImage;
+       attackerImage.dataset.oxideAttackUntil="0";
+     }
+   };
+   setTimeout(restoreAttackImage,1500);
  }
  if(attackerImage&&attackerImage.animate){
    attackerImage.animate([
