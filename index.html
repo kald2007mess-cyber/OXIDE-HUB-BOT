@@ -2837,6 +2837,41 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 }
 </style>
 
+
+<style id="oxide-home-character-only">
+/* Home: show the warrior artwork alone; preserve the character image and app logic. */
+#homePage > .oxide-warrior-heading,
+#homePage > .oxide-warrior-message,
+#homePage .oxide-warrior-info{
+ display:none!important;
+}
+#homePage > .oxide-warrior-card{
+ display:block!important;
+ width:100%!important;
+ margin:0 auto!important;
+ padding:0!important;
+ overflow:visible!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#homePage > .oxide-warrior-card::before{
+ display:none!important;
+ content:none!important;
+}
+#homePage .oxide-warrior-character{
+ width:100%!important;
+ margin:0 auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
+#homePage .oxide-warrior-glow{
+ pointer-events:none!important;
+}
+</style>
+
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
