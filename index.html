@@ -9180,6 +9180,13 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 /* Move only the home character artwork down by exactly 70px; preserve the card and background. */
 #homePage .oxide-warrior-character>img{transform:translateY(200px)!important}
 </style>
+
+<style id="oxide-home-character-layer-position-fix">
+/* Keep the Home warrior above decorative layers and move only the character down 100px. */
+#homePage>.oxide-warrior-card{position:relative!important;z-index:4!important;overflow:visible!important}
+#homePage>.oxide-warrior-card>.oxide-warrior-character{position:relative!important;z-index:5!important;overflow:visible!important}
+#homePage>.oxide-warrior-card>.oxide-warrior-character>img{position:relative!important;z-index:6!important;transform:translateY(100px)!important}
+</style>
 </body>
 </html>
 
