@@ -11232,24 +11232,15 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
   return data.subscribed===true;
  }
  async function verify(){
-  if(busy)return;busy=true;verifyButton.disabled=true;verifyButton.textContent=copy.checking;message.textContent="";
+  if(busy)return;
+  busy=true;verifyButton.disabled=true;verifyButton.textContent=copy.checking;message.textContent="";
   try{
-   for(const channel of channels){
-    const row=missionRows.find(m=>m.targetUrl===channel.url);
-    if(!row||row.status==="approved")continue;
-    const response=await fetch("/api/missions/verify-channel",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({missionId:row.id})});
-    const data=await response.json();
-    if(!response.ok||!data.success){
-     if(data.error==="CHANNEL_NOT_JOINED")throw new Error("NOT_JOINED");
-     if(data.error==="BOT_NOT_ADMIN_OR_CHANNEL_UNAVAILABLE")throw new Error("BOT_ADMIN");
-     throw new Error(data.error||"VERIFY_FAILED");
-    }
-   }
    const complete=await load();
    if(complete){message.textContent=copy.success;setTimeout(hide,700);}
    else message.textContent=copy.need;
-  }catch(error){message.textContent=error.message==="NOT_JOINED"?copy.need:error.message==="BOT_ADMIN"?copy.admin:copy.fail;}
-  finally{busy=false;verifyButton.disabled=false;verifyButton.textContent=copy.all;}
+  }catch(error){
+   message.textContent=error.message==="BOT_NOT_ADMIN_OR_CHANNEL_UNAVAILABLE"?copy.admin:copy.fail;
+  }finally{busy=false;verifyButton.disabled=false;verifyButton.textContent=copy.all;}
  }
  verifyButton.addEventListener("click",verify);
  async function start(){
