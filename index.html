@@ -2951,6 +2951,11 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 </section>
 
 <div id="homePage" class="oxide-warrior-home">
+  <div id="oxideHomeBalance" aria-label="رصيدك الحالي">
+    <span class="oxide-home-balance-label">رصيدي</span>
+    <strong id="oxideHomeBalanceValue">—</strong>
+    <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="OXIDE Coin">
+  </div>
   <header class="oxide-warrior-heading">
     <span class="oxide-warrior-eyebrow">OXIDE HUB • WARRIOR ARENA</span>
     <h1>مرحباً أيها المحارب!</h1>
@@ -4532,6 +4537,17 @@ function closeOxideCompetition(){
  document.body.classList.remove("oxide-competition-open");
 }
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&oxideCompetitionOpen)closeOxideCompetition();});
+async function loadOxideHomeBalance(){
+ const node=document.getElementById("oxideHomeBalanceValue");if(!node)return;
+ try{
+  if(!userIdLoaded&&!await loadUserId())return;
+  const response=await fetch("/api/rewards",{method:"GET",credentials:"same-origin",cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.error||"BALANCE_LOAD_FAILED");
+  rewardPoints=Math.max(0,Number(data.points)||0);
+  node.textContent=rewardPoints.toLocaleString("en-US");
+ }catch(error){console.warn("Home balance could not be loaded:",error);}
+}
 function showPage(page){
  if(page!=="missions")document.querySelectorAll("#oxideMissionIconTabs .oxide-mission-icon-tab").forEach(item=>{item.classList.remove("active");item.setAttribute("aria-pressed","false");});
  if(OXIDE_SWIPE_TABS.includes(page))oxideSwipePage=page;else oxideSwipePage=null;
@@ -4572,6 +4588,7 @@ function showPage(page){
   return;
  }
  const home=page==="home",rewards=page==="rewards",referral=page==="referral",vip=page==="vip";
+ if(home)loadOxideHomeBalance();
  document.getElementById("maintenancePanel").style.display="none";
  document.getElementById("homePage").style.display=home?"block":"none";
  document.getElementById("rewardsPage").style.display=rewards?"block":"none";
@@ -10712,4 +10729,12 @@ body.oxide-warrior-home-active #oxideRandomBattleTopButton:active{
  border-bottom-width:1px!important;
  box-shadow:0 1px 0 rgba(39,32,111,.82),0 3px 9px rgba(0,0,0,.35),inset 0 1px 4px rgba(110,128,255,.22)!important;
 }
+</style>
+
+<style id="oxide-home-balance-corner">
+#oxideHomeBalance{display:none;position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:2147483000;align-items:center;gap:5px;min-height:35px;padding:5px 8px 5px 7px;border:1px solid rgba(130,169,255,.78);border-radius:11px;background:linear-gradient(125deg,rgba(25,35,91,.52),rgba(72,35,119,.48));backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);box-shadow:0 3px 10px rgba(0,0,0,.32),0 0 13px rgba(90,126,255,.2),inset 0 1px 2px rgba(225,225,255,.2);color:#fff;direction:ltr;pointer-events:none}
+body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
+#oxideHomeBalance .oxide-home-balance-label{font-size:10px;font-weight:800;color:#c9d9ff;white-space:nowrap}
+#oxideHomeBalance strong{font-size:13px;font-weight:900;color:#fff;text-shadow:0 0 8px rgba(155,131,255,.7);font-variant-numeric:tabular-nums}
+#oxideHomeBalance img{width:21px;height:21px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(169,113,255,.7))}
 </style>
