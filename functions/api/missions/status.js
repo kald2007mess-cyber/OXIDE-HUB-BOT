@@ -1,6 +1,8 @@
 import { getVisitor, json } from "../_lib/session.js";
 
 async function ensureTables(DB) {
+  // Remove regular task entries; keep Telegram subscription gate missions intact.
+  await DB.prepare(`DELETE FROM oxide_admin_missions WHERE COALESCE(platform, 'general') <> 'telegram_join'`).run();
   await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_admin_missions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
