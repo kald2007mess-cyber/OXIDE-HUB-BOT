@@ -8159,28 +8159,26 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  }
  function openCenter(){
    selectWarriorTab("character");
-   toggle.setAttribute("aria-expanded","true");
-   toggle.setAttribute("aria-label","إغلاق مركز المحارب");
+   if(toggle){toggle.setAttribute("aria-expanded","true");toggle.setAttribute("aria-label","إغلاق مركز المحارب");}
    center.hidden=false;
    if(bottomTabs)bottomTabs.hidden=false;
    requestAnimationFrame(()=>center.classList.add("is-drawer-open"));
    document.body.classList.add("oxide-warrior-lock");
  }
  function closeCenter(){
-   toggle.setAttribute("aria-expanded","false");
-   toggle.setAttribute("aria-label","فتح مركز المحارب");
+   if(toggle){toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","فتح مركز المحارب");}
    center.classList.remove("is-drawer-open");
    if(bottomTabs)bottomTabs.hidden=true;
    document.body.classList.remove("oxide-warrior-lock");
  }
- toggle.addEventListener("click",function(){
+ if(toggle)toggle.addEventListener("click",function(){
    if(toggle.getAttribute("aria-expanded")==="true")closeCenter();
    else openCenter();
  });
  if(closeButton)closeButton.addEventListener("click",closeCenter);
  tabs.forEach(tab=>tab.addEventListener("click",()=>selectWarriorTab(tab.getAttribute("data-warrior-tab"))));
  document.addEventListener("keydown",event=>{
-   if(event.key==="Escape"&&toggle.getAttribute("aria-expanded")==="true")closeCenter();
+   if(event.key==="Escape"&&toggle?.getAttribute("aria-expanded")==="true")closeCenter();
  });
  const requirements=document.getElementById("oxideBattleRequirements");
  const requirementsOk=document.getElementById("oxideBattleRequirementsOk");
@@ -8519,9 +8517,16 @@ async function pollBattleSearch(){
      setBattleCondition(usersCondition,totalUsers>=1000);
      if(usersCount)usersCount.textContent=totalUsers.toLocaleString("en-US");
    }catch(error){
+     console.warn("OXIDE battle button could not load its requirements:",error);
      if(usersCount)usersCount.textContent="تعذر التحقق";
      setBattleCondition(levelCondition,false);
      setBattleCondition(usersCondition,false);
+     const label=battleTopButton?.querySelector(".oxide-battle-button-label");
+     if(label){
+       const previous=label.textContent;
+       label.textContent=currentLanguage==="en"?"Connection failed — try again":currentLanguage==="ru"?"Ошибка соединения — повторите":"تعذر الاتصال، حاول مجدداً";
+       setTimeout(()=>{if(label.isConnected&&label.textContent!=="جارٍ البحث : ")label.textContent=previous;},3000);
+     }
    }
  });
  selectWarriorTab("character");
