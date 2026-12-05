@@ -10899,3 +10899,33 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
 #oxideBattleArena[hidden]{display:none!important}
 #oxideBattleArena>*{display:none!important}
 </style>
+
+<style id="oxide-battle-image-only-correction">
+/* The battle screen is the supplied image only; keep the separate result dialog available. */
+#oxideBattleArena{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;
+ background:#050718 url('https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/77c2c26fc5cfe9d926abc212c12700d138f9dfb7/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png') center center/100% 100% no-repeat!important;
+}
+#oxideBattleArena[hidden]{display:none!important}
+#oxideBattleArena>*:not(#oxideBattleResult){display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#oxideBattleArena #oxideBattleResult:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483647!important}
+</style>
+<script id="oxide-battle-image-only-runtime">
+(function(){
+ const apply=()=>{
+  const arena=document.getElementById('oxideBattleArena');
+  if(!arena)return;
+  arena.style.setProperty('background-image',"url('https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/77c2c26fc5cfe9d926abc212c12700d138f9dfb7/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png')",'important');
+  arena.style.setProperty('background-size','100% 100%','important');
+  arena.querySelectorAll(':scope > *:not(#oxideBattleResult)').forEach(el=>{
+   el.style.setProperty('display','none','important');
+   el.style.setProperty('visibility','hidden','important');
+  });
+ };
+ document.addEventListener('DOMContentLoaded',apply);
+ const observer=new MutationObserver(apply);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setInterval(apply,700);
+})();
+</script>
