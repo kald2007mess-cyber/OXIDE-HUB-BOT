@@ -2904,6 +2904,51 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 #homePage .oxide-warrior-card .oxide-warrior-character>img{position:relative!important;z-index:21!important;transform:none!important}
 #homePage .oxide-warrior-card{position:relative!important;z-index:19!important;overflow:visible!important}
 </style>
+
+<style id="oxide-reference-battle-ui">
+/* Battle arena rebuilt around the user's purple/blue arena artwork. */
+#oxideBattleArena{position:relative!important;display:block!important;min-height:100svh!important;padding:8px 10px 18px!important;box-sizing:border-box!important;overflow:hidden!important;background-color:#050718!important;background-image:url('/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png')!important;background-repeat:no-repeat!important;background-position:top center!important;background-size:100% min(82svh,900px)!important}
+#oxideBattleArena[hidden]{display:none!important}
+#oxideBattleArena .oxide-arena-top{height:38px!important;min-height:38px!important;position:relative!important;z-index:5!important;background:transparent!important}
+#oxideBattleArena .oxide-arena-brand{font-size:12px!important;text-shadow:0 0 8px #6e9cff}
+#oxideBattleArena .oxide-arena-round{font-size:9px!important}
+#oxideBattleArena #oxideArenaClose{width:34px!important;height:34px!important}
+#oxideBattleArena .oxide-arena-vsline{display:none!important}
+#oxideBattleArena .oxide-arena-fighters{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) 19% minmax(0,1fr)!important;gap:1%!important;align-items:stretch!important;width:100%!important;height:calc(min(82svh,900px) - 52px)!important;margin:0!important;padding:0!important}
+#oxideBattleArena .oxide-fighter-card{position:relative!important;display:block!important;min-width:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#oxideBattleArena .oxide-fighter-team{position:absolute!important;top:17%!important;left:4%!important;width:92%!important;text-align:center!important;background:transparent!important;border:0!important;padding:2px 0!important;font-size:clamp(8px,2.5vw,12px)!important;text-shadow:0 0 8px currentColor!important}
+#oxideBattleArena .oxide-fighter-avatar-wrap{position:absolute!important;top:1%!important;left:22%!important;width:56%!important;height:14%!important;aspect-ratio:1!important;margin:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important}
+#oxideBattleArena .oxide-fighter-avatar{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;border:2px solid currentColor!important;box-shadow:0 0 12px currentColor!important}
+#oxideBattleArena .oxide-fighter-name{position:absolute!important;top:15%!important;left:2%!important;width:96%!important;text-align:center!important;font-size:clamp(10px,3vw,15px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-shadow:0 2px 5px #000!important}
+#oxideBattleArena .oxide-fighter-character{position:absolute!important;top:18%!important;left:2%!important;width:96%!important;text-align:center!important;font-size:9px!important}
+#oxideBattleArena .oxide-fighter-level{display:none!important}
+#oxideBattleArena .oxide-fighter-hp-head{position:absolute!important;top:29%!important;left:5%!important;width:90%!important;font-size:9px!important}
+#oxideBattleArena .oxide-fighter-hp-track{position:absolute!important;top:32%!important;left:5%!important;width:90%!important;height:5px!important}
+#oxideBattleArena .oxide-fighter-stats-four{position:absolute!important;top:22%!important;left:0!important;width:100%!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;margin:0!important}
+#oxideBattleArena .oxide-fighter-stats-four>div{min-width:0!important;padding:3px 1px!important;background:rgba(5,8,28,.68)!important;border:1px solid rgba(142,157,255,.35)!important;border-radius:9px!important}
+#oxideBattleArena .oxide-fighter-stats-four>div:nth-child(2){display:none!important}
+#oxideBattleArena .oxide-fighter-stats-four svg{width:17px!important;height:17px!important}
+#oxideBattleArena .oxide-fighter-stats-four small{font-size:7px!important}
+#oxideBattleArena .oxide-fighter-stats-four b{font-size:10px!important}
+#oxideBattleArena .oxide-fighter-character-art{position:absolute!important;left:4%!important;bottom:2%!important;width:92%!important;height:40%!important;margin:0!important;overflow:visible!important;background:transparent!important;border:0!important;border-radius:0!important}
+#oxideBattleArena .oxide-fighter-character-art img{width:100%!important;height:100%!important;object-fit:contain!important;filter:drop-shadow(0 5px 10px rgba(0,0,0,.7))!important}
+#oxideBattleArena .oxide-fighter-weapon{display:none!important}
+#oxideBattleArena .oxide-arena-center{position:relative!important;z-index:3!important;align-self:start!important;margin-top:22%!important;min-width:0!important}
+#oxideBattleArena .oxide-arena-vs{font-size:clamp(19px,6vw,30px)!important;text-shadow:0 0 12px #b88aff,0 0 20px #398bff!important}
+#oxideBattleArena .oxide-h2h{padding:3px 1px!important;background:rgba(5,8,25,.72)!important}
+#oxideBattleArena .oxide-h2h>small{font-size:6px!important}
+#oxideBattleArena .oxide-h2h b{font-size:13px!important}
+#oxideBattleArena .oxide-arena-countdown{font-size:22px!important;text-shadow:0 0 12px #b88aff!important}
+#oxideBattleArena .oxide-arena-center>small{font-size:6px!important}
+#oxideBattleArena .oxide-arena-status{font-size:7px!important;line-height:1.2!important}
+#oxideBattleArena .oxide-battle-log-panel{position:relative!important;z-index:4!important;margin:8px 0 0!important;background:rgba(5,9,28,.92)!important;border:1px solid rgba(113,131,255,.35)!important;border-radius:14px!important}
+#oxideBattleArena .oxide-arena-footer{position:relative!important;z-index:4!important;color:#b8c4ed!important;font-size:9px!important;text-align:center!important}
+@media(max-width:380px){
+ #oxideBattleArena .oxide-arena-fighters{grid-template-columns:minmax(0,1fr) 17% minmax(0,1fr)!important}
+ #oxideBattleArena .oxide-fighter-name{font-size:10px!important}
+ #oxideBattleArena .oxide-fighter-character-art{height:36%!important}
+}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
