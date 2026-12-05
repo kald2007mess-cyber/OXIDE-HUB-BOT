@@ -11168,7 +11168,7 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
 
 
 <style id="oxide-subscription-gate-style">
-#oxideSubscriptionGate{position:fixed;inset:0;z-index:1000005;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,rgba(115,65,190,.34),transparent 42%),rgba(2,5,16,.97);backdrop-filter:blur(12px);color:#fff;font-family:Arial,sans-serif}
+#oxideSubscriptionGate{position:fixed;inset:0;z-index:1000005;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,rgba(115,65,190,.34),transparent 42%),rgba(2,5,16,.97);backdrop-filter:blur(12px);color:#fff;font-family:Arial,sans-serif}
 #oxideSubscriptionGate .oxide-gate-panel{width:min(100%,430px);padding:25px 20px;border:1px solid rgba(174,126,255,.5);border-radius:23px;background:linear-gradient(160deg,rgba(29,20,55,.98),rgba(5,12,29,.99));box-shadow:0 20px 70px rgba(0,0,0,.55),0 0 28px rgba(139,76,255,.16);text-align:center}
 #oxideSubscriptionGate h2{margin:0 0 9px;font-size:23px;font-weight:900;letter-spacing:.3px}
 #oxideSubscriptionGate .oxide-gate-sub{margin:0 0 20px;color:#c9bddf;font-size:13px;line-height:1.6}
@@ -11207,6 +11207,7 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
  const message=document.getElementById("oxideGateMessage");
  let missionRows=[];
  let busy=false;
+ let entryCheckBusy=false;
  const lang=(document.documentElement.lang||"").toLowerCase();
  const ar=lang.startsWith("ar")||!lang;
  const copy=ar?{join:"اشترك في القناة",joined:"تم التحقق ✓",pending:"لم يتم التحقق بعد",checking:"جارٍ التحقق...",all:"تحقق من الاشتراكين",need:"اشترك في القناتين أولاً ثم اضغط تحقق.",fail:"تعذر التحقق الآن. تأكد من اشتراكك وحاول مجددًا.",admin:"تعذر التحقق؛ يجب أن يكون البوت مشرفًا في القناتين.",success:"تم التحقق من اشتراكك! مرحبًا بك في OXIDE HUB."}:{join:"JOIN CHANNEL",joined:"Verified ✓",pending:"Not verified yet",checking:"Checking...",all:"VERIFY BOTH SUBSCRIPTIONS",need:"Join both channels, then tap verify.",fail:"Could not verify. Join both channels and try again.",admin:"Verification unavailable. The bot must be an admin in both channels.",success:"Subscriptions verified. Welcome to OXIDE HUB."};
@@ -11265,13 +11266,23 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
     }
    }
    const complete=await load();
-   if(!complete)show();
+   if(complete)hide();
+   else show();
   }catch(error){
    console.error("OXIDE subscription gate start failed:",error);
    show();message.textContent=copy.fail;
   }
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ async function runEntryCheck(){
+  if(entryCheckBusy)return;
+  entryCheckBusy=true;
+  try{await start();}finally{entryCheckBusy=false;}
+ }
+ // Check every fresh launch, including returning accounts. Recheck after
+ // Telegram restores the Mini App or the user returns from a channel link.
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",runEntryCheck,{once:true});else runEntryCheck();
+ window.addEventListener("pageshow",event=>{if(event.persisted)runEntryCheck();});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")runEntryCheck();});
 })();
 </script>
 </body>
