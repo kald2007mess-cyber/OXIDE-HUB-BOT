@@ -155,6 +155,8 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
       beta_pc: "PC BETA",
       island: "الجزيرة (Island)",
       wheel: "العجلة 🎟️",
+      wheel_free: "التدوير المجاني في العجلة",
+      battle_start: "بدء معركة",
       tournament: "إعلان المسابقة",
       frame: "إطار الملف الشخصي",
       battle_return: "إعلان العودة من نتيجة المعركة",
@@ -162,9 +164,11 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
     };
     const progress = offer === "tournament"
       ? Number(result.completedAds || 0) + " إعلان هذا الأسبوع"
-      : result.platformProgress && offer !== "island"
-        ? Number(result.platformProgress[offer] || 0) + "/10"
-        : Number(result.completedAds || 0) + "/10";
+      : (offer === "battle_start" || offer === "wheel_free")
+        ? "إعلان واحد مكتمل"
+        : result.platformProgress && offer !== "island"
+          ? Number(result.platformProgress[offer] || 0) + "/10"
+          : Number(result.completedAds || 0) + "/10";
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Algiers",
       year: "numeric", month: "2-digit", day: "2-digit",
@@ -179,7 +183,7 @@ async function notifyAdminAdWatch(env, DB, userUuid, result, offer, now) {
       "🆔 Telegram ID: " + String(profile?.telegram_user_id || "غير متوفر"),
       "🪪 OX: " + String(profile?.public_id || userUuid),
       "📊 إعلانات هذا القسم: " + progress,
-      offer === "wheel" ? "🎟️ المحاولة: +1 محاولة للعجلة" : offer === "tournament" ? "🏆 تقدم المسابقة: +1 إعلان مؤكد" : "💰 المكافأة: +" + Number(result.pointsAwarded || 0) + " نقطة",
+      offer === "wheel" ? "🎟️ المحاولة: +1 محاولة للعجلة" : offer === "wheel_free" ? "🎡 تم فتح التدوير المجاني بعد مشاهدة الإعلان" : offer === "battle_start" ? "⚔️ تم تأكيد إعلان بدء المعركة" : offer === "tournament" ? "🏆 تقدم المسابقة: +1 إعلان مؤكد" : "💰 المكافأة: +" + Number(result.pointsAwarded || 0) + " نقطة",
       "⭐ الرصيد الحالي: " + Number(result.points || 0),
       "🕒 الوقت: " + time
     ].join("\n");
@@ -344,6 +348,17 @@ export async function onRequestGet({ request, env }) {
       ).bind(identity.user_uuid).first();
       if (!pending) return json({success:false,error:"NO_PENDING_REWARD"},409);
       const pendingOffer = String(pending.offer || "");
+      if (pendingOffer === "battle_start" || pendingOffer === "wheel_free") {
+        if (now - Number(pending.created_at || 0) > 600) return json({success:false,error:"AD_WATCH_EXPIRED"},409);
+        const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer=? AND created_at=?")
+          .bind(identity.user_uuid,pendingOffer,Number(pending.created_at)).run();
+        if (Number(consumed?.meta?.changes || 0) !== 1) return json({success:false,error:"AD_WATCH_ALREADY_CONFIRMED"},409);
+        const balance = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(identity.user_uuid).first();
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{
+          completedAds:1,pointsAwarded:0,points:Number(balance?.points || 0)
+        },pendingOffer,now);
+        return json({success:true,offer:pendingOffer,completed:true});
+      }
       if (pendingOffer === "battle_return") {
         if (now - Number(pending.created_at || 0) > 600) return json({success:false,error:"BATTLE_RETURN_AD_EXPIRED"},409);
         const consumed = await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='battle_return' AND created_at=?")
@@ -457,6 +472,13 @@ export async function onRequestPost({ request, env }) {
     if (!userId) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
     const body = await request.json().catch(() => ({}));
     const offer = String(body?.offer || "");
+    if (offer === "battle_start" || offer === "wheel_free") {
+      await env.DB.prepare("DELETE FROM oxide_wheel_ad_pending WHERE user_id=?").bind(userId).run();
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at")
+        .bind(userId,offer,now).run();
+      return json({success:true,offer});
+    }
     if (offer === "wheel") {
       await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(userId).run();
       const now = Math.floor(Date.now() / 1000);
