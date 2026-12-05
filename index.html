@@ -10691,4 +10691,23 @@ body.oxide-warrior-home-active #oxideRandomBattleTopButton{
  height:58px!important;
  min-height:58px!important;
 }
+
+/* Half-width, 99%-transparent blue/purple 3D battle button. */
+body.oxide-warrior-home-active #oxideRandomBattleTopButton{
+ width:calc((100vw - 32px)/2)!important;
+ max-width:215px!important;
+ background:linear-gradient(125deg,rgba(91,119,255,.01),rgba(153,91,255,.01))!important;
+ border:1px solid rgba(139,174,255,.78)!important;
+ border-bottom:4px solid rgba(74,55,164,.92)!important;
+ border-radius:15px!important;
+ backdrop-filter:blur(9px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(9px) saturate(155%)!important;
+ box-shadow:0 5px 0 rgba(39,32,111,.82),0 10px 22px rgba(0,0,0,.38),0 0 18px rgba(79,137,255,.24),0 0 24px rgba(155,91,255,.2),inset 0 1px 2px rgba(210,224,255,.48),inset 0 -2px 5px rgba(104,79,210,.2)!important;
+ text-shadow:0 0 8px rgba(132,177,255,.85),0 0 12px rgba(175,124,255,.72)!important;
+}
+body.oxide-warrior-home-active #oxideRandomBattleTopButton:active{
+ transform:translate(-50%,3px)!important;
+ border-bottom-width:1px!important;
+ box-shadow:0 1px 0 rgba(39,32,111,.82),0 3px 9px rgba(0,0,0,.35),inset 0 1px 4px rgba(110,128,255,.22)!important;
+}
 </style>
