@@ -7967,9 +7967,9 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  const center=document.getElementById("oxideWarriorCenter");
  const battleTopButton=document.getElementById("oxideRandomBattleTopButton");
  const message=document.getElementById("oxideWarriorMessage");
- if(!toggle||!center)return;
+ if(!center)return;
  document.body.appendChild(center);
- document.body.appendChild(toggle);
+ if(toggle)document.body.appendChild(toggle);
  /* The shortcuts are shown only while the Home page is active. */
  document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");
 
