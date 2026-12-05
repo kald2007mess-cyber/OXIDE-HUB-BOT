@@ -7293,6 +7293,17 @@ function applyAccountPageLanguage(language){
   if(busy)return;
   busy=true;update();
   try{
+   if(freeAvailable){
+    if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("نظام الإعلانات غير متاح حالياً.");
+    const registered=await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"wheel_free"})});
+    const registration=await registered.json().catch(()=>({}));
+    if(!registered.ok||!registration.success)throw new Error(registration.error||"تعذر تجهيز إعلان التدوير المجاني.");
+    if(adMessage)adMessage.textContent="شاهد الإعلان كاملاً لفتح التدوير المجاني...";
+    if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
+    const adResult=await window.oxideAdsgramController.show();
+    if(!adResult||adResult.done!==true)throw new Error("لم يكتمل الإعلان؛ لم يتم تدوير العجلة.");
+    if(adMessage)adMessage.textContent="اكتمل الإعلان، جارٍ تدوير العجلة...";
+   }
    const response=await fetch("/api/wheel",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({action:"spin"})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok||!data.success)throw new Error(data.error==="NO_SPINS_AVAILABLE"?"لا توجد محاولات متاحة. شاهد إعلاناً للحصول على 🎟️.":data.error||"تعذر تدوير العجلة.");
@@ -8276,8 +8287,8 @@ function showArenaDamage(team,amount,attackerTeam){
  if(popup){popup.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/><path d="m14 7-3 4 2 2-3 4"/></svg><b>−'+Math.max(0,Number(amount)||0)+'</b>';popup.classList.remove("is-visible");void popup.offsetWidth;popup.classList.add("is-visible");}
  const arena=document.getElementById("oxideBattleArena");
  if(arena){arena.classList.remove("is-impact");void arena.offsetWidth;arena.classList.add("is-impact");setTimeout(()=>arena.classList.remove("is-impact"),420);}
- if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");setTimeout(()=>card.classList.remove("is-hit"),520);}
- if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),700);}
+ if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");setTimeout(()=>card.classList.remove("is-hit"),620);}
+ if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),760);}
  if(attackerTeam){const attackerArt=document.querySelector("#"+(attackerTeam==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");if(attackerArt){attackerArt.classList.remove("is-attacking");void attackerArt.offsetWidth;attackerArt.classList.add("is-attacking");setTimeout(()=>attackerArt.classList.remove("is-attacking"),900);}}
 }
 function renderArenaLog(events,red,blue){
@@ -8441,7 +8452,10 @@ async function pollBattleSearch(){
    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
    if(buttonLabel)buttonLabel.textContent=currentLanguage==="en"?"Loading ad...":currentLanguage==="ru"?"Загрузка рекламы...":"جارٍ تحضير الإعلان...";
    try{
-     /* The ad is an interstitial gate only: its reward/completion status never blocks matchmaking. */
+     /* Register this placement before showing the ad; the AdsGram server callback confirms completion and notifies the owner. */
+     try{
+       await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"battle_start"})});
+     }catch(registerError){console.warn("OXIDE battle ad registration failed:",registerError);}
      if(window.Adsgram&&typeof window.Adsgram.init==="function"){
        try{
          if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
@@ -9132,6 +9146,40 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 }
 </style>
 
+<style id="oxide-hit-recipient-and-home-offset">
+/* The receiving fighter takes the impact; blade trails are drawn over the victim. */
+#oxideBattleArena .oxide-fighter-character-art{position:relative!important}
+#oxideBattleArena .oxide-fighter-character-art.is-attacking::after{display:none!important}
+#oxideBattleArena .oxide-fighter-card.is-hit{animation:oxideVictimCardShake .58s cubic-bezier(.25,.8,.3,1) both!important}
+#oxideBattleArena .oxide-fighter-card.is-hit .oxide-fighter-character-art::before,
+#oxideBattleArena .oxide-fighter-card.is-hit .oxide-fighter-character-art::after{
+ content:"";position:absolute;z-index:8;left:12%;top:34%;width:78%;height:5px;border-radius:99px;pointer-events:none;opacity:0;
+ background:linear-gradient(90deg,transparent 0%,rgba(125,220,255,.18) 12%,#fff 48%,#b7d9ff 72%,transparent 100%);
+ box-shadow:0 0 7px #fff,0 0 15px rgba(67,166,255,.95),0 0 25px rgba(157,78,255,.8);
+}
+#oxideBattleArena .oxide-fighter-card.is-hit .oxide-fighter-character-art::before{animation:oxideVictimSlashOne .48s ease-out both}
+#oxideBattleArena .oxide-fighter-card.is-hit .oxide-fighter-character-art::after{top:51%;left:8%;width:84%;animation:oxideVictimSlashTwo .5s .035s ease-out both}
+@keyframes oxideVictimCardShake{
+ 0%,100%{transform:translateX(0)}
+ 12%{transform:translateX(-7px)}25%{transform:translateX(8px)}
+ 39%{transform:translateX(-6px)}53%{transform:translateX(5px)}
+ 68%{transform:translateX(-2px)}82%{transform:translateX(1px)}
+}
+@keyframes oxideVictimSlashOne{
+ 0%{opacity:0;transform:translate(-30px,20px) rotate(-34deg) scaleX(.12)}
+ 22%{opacity:1;transform:translate(0,0) rotate(-34deg) scaleX(1)}
+ 72%{opacity:.95;transform:translate(8px,-4px) rotate(-34deg) scaleX(1)}
+ 100%{opacity:0;transform:translate(18px,-9px) rotate(-34deg) scaleX(.7)}
+}
+@keyframes oxideVictimSlashTwo{
+ 0%{opacity:0;transform:translate(25px,-15px) rotate(28deg) scaleX(.1)}
+ 25%{opacity:1;transform:translate(0,0) rotate(28deg) scaleX(1)}
+ 72%{opacity:.9;transform:translate(-5px,3px) rotate(28deg) scaleX(1)}
+ 100%{opacity:0;transform:translate(-15px,8px) rotate(28deg) scaleX(.65)}
+}
+/* Move only the home character artwork down by exactly 70px; preserve the card and background. */
+#homePage .oxide-warrior-character>img{transform:translateY(70px)!important}
+</style>
 </body>
 </html>
 
