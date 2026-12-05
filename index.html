@@ -9215,6 +9215,43 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 #homePage>.oxide-warrior-card>.oxide-warrior-character{position:relative!important;z-index:5!important;overflow:visible!important}
 #homePage>.oxide-warrior-card>.oxide-warrior-character>img{position:relative!important;z-index:6!important;transform:translate(-10px,50px)!important}
 </style>
+
+<style id="oxide-battle-advance-attack-v2">
+/* New battle-only attack: step forward, strike, recoil and return to the platform. */
+#oxideBattleArena .oxide-fighter-character-art.is-attacking{
+  z-index:5;
+  transform-origin:50% 85%;
+  animation-duration:1.12s!important;
+  animation-timing-function:cubic-bezier(.2,.78,.22,1)!important;
+  animation-fill-mode:both!important;
+}
+#oxideFighterRed .oxide-fighter-character-art.is-attacking{
+  animation-name:oxideRedAdvanceStrikeV2!important;
+}
+#oxideFighterBlue .oxide-fighter-character-art.is-attacking{
+  animation-name:oxideBlueAdvanceStrikeV2!important;
+}
+@keyframes oxideRedAdvanceStrikeV2{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  18%{transform:translate3d(10px,-2px,0) scale(1.035)}
+  43%{transform:translate3d(31px,-5px,0) scale(1.09) rotate(-3deg)}
+  57%{transform:translate3d(25px,1px,0) scale(1.04) rotate(2deg)}
+  78%{transform:translate3d(-3px,0,0) scale(.99)}
+  100%{transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes oxideBlueAdvanceStrikeV2{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  18%{transform:translate3d(-10px,-2px,0) scale(1.035)}
+  43%{transform:translate3d(-31px,-5px,0) scale(1.09) rotate(3deg)}
+  57%{transform:translate3d(-25px,1px,0) scale(1.04) rotate(-2deg)}
+  78%{transform:translate3d(3px,0,0) scale(.99)}
+  100%{transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #oxideBattleArena .oxide-fighter-character-art.is-attacking{animation:none!important}
+}
+</style>
+
 </body>
 </html>
 
