@@ -3055,7 +3055,7 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
     <div class="oxide-battle-image-status">جارٍ البحث عن خصم مناسب ...</div>
   </section>
 
-  <section id="oxideBattleArena" class="oxide-battle-arena" hidden aria-label="ساحة المعركة">
+  <section id="oxideBattleArena" class="oxide-battle-arena" hidden aria-label="New battle arena"><img id="oxideNewBattleBackground" src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/77c2c26fc5cfe9d926abc212c12700d138f9dfb7/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png" alt=""><div id="oxideBattleLegacy" hidden>
     <div class="oxide-arena-top"><div class="oxide-arena-brand"><span class="oxide-arena-brand-mark">OX</span><span>OXIDE <b>BATTLE</b></span></div><div class="oxide-arena-round" id="oxideArenaRound">ROUND 01</div><button type="button" id="oxideArenaClose" aria-label="إغلاق المعركة">×</button></div>
     <div class="oxide-arena-vsline"><span>⚔</span><b>LIVE COMBAT</b><span>⚔</span></div>
     <div class="oxide-arena-fighters">
@@ -3136,7 +3136,7 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
         </div>
       </div>
     </section>
-  </section>
+  </div></section>
 
   <section id="oxideBattleSearchOverlay" class="oxide-battle-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oxideBattleSearchTitle">
     <div class="oxide-battle-search-card oxide-matchmaking-screen">
@@ -10878,54 +10878,9 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
 </style>
 
 
-<style id="oxide-battle-image-only-final">
-/* Replace the entire live battle UI with the supplied arena artwork only. */
-#oxideBattleArena{
-  position:fixed!important;
-  inset:0!important;
-  width:100vw!important;
-  height:100vh!important;
-  height:100dvh!important;
-  min-height:0!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  display:block!important;
-  border:0!important;
-  border-radius:0!important;
-  background:#050718 url('/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png') center center / contain no-repeat!important;
-}
-#oxideBattleArena[hidden]{display:none!important}
-#oxideBattleArena>*{display:none!important}
-</style>
 
-<style id="oxide-battle-image-only-correction">
-/* The battle screen is the supplied image only; keep the separate result dialog available. */
-#oxideBattleArena{
- position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
- min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;
- background:#050718 url('https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/77c2c26fc5cfe9d926abc212c12700d138f9dfb7/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png') center center/100% 100% no-repeat!important;
-}
-#oxideBattleArena[hidden]{display:none!important}
-#oxideBattleArena>*:not(#oxideBattleResult){display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-#oxideBattleArena #oxideBattleResult:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:2147483647!important}
-</style>
-<script id="oxide-battle-image-only-runtime">
-(function(){
- const apply=()=>{
-  const arena=document.getElementById('oxideBattleArena');
-  if(!arena)return;
-  arena.style.setProperty('background-image',"url('https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/77c2c26fc5cfe9d926abc212c12700d138f9dfb7/BATTLE/file_00000000d11c8243aeb07bb6b417fe71.png')",'important');
-  arena.style.setProperty('background-size','100% 100%','important');
-  arena.querySelectorAll(':scope > *:not(#oxideBattleResult)').forEach(el=>{
-   el.style.setProperty('display','none','important');
-   el.style.setProperty('visibility','hidden','important');
-  });
- };
- document.addEventListener('DOMContentLoaded',apply);
- const observer=new MutationObserver(apply);
- observer.observe(document.documentElement,{childList:true,subtree:true});
- setInterval(apply,700);
-})();
-</script>
+
+
+
+
+<style id="oxide-new-battle-clean-slate">#oxideBattleArena{position:fixed!important;inset:0!important;z-index:2147483646!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;display:block!important;background:#05050b!important;border:0!important;border-radius:0!important}#oxideBattleArena[hidden]{display:none!important}#oxideBattleArena>#oxideNewBattleBackground{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}#oxideBattleArena>#oxideBattleLegacy{display:none!important;visibility:hidden!important}</style>
