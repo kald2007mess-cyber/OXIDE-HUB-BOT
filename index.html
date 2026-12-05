@@ -3061,9 +3061,9 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
   <div class="oxide-live-name" id="oxideLiveRedName">جاري تحميل اللاعب...</div>
   <div class="oxide-live-level" id="oxideLiveRedLevel"></div>
   <div class="oxide-live-stats">
-    <div><span>❤️</span><b id="oxideLiveRedHp">--</b></div>
-    <div><span>🛡️</span><b id="oxideLiveRedDef">--</b></div>
-    <div><span>💪</span><b id="oxideLiveRedStr">--</b></div>
+    <div><b id="oxideLiveRedHp">--</b></div>
+    <div><b id="oxideLiveRedDef">--</b></div>
+    <div><b id="oxideLiveRedStr">--</b></div>
   </div>
   <img class="oxide-live-character" id="oxideLiveRedCharacter" alt="شخصية اللاعب">
 </div>
@@ -3072,9 +3072,9 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
   <div class="oxide-live-name" id="oxideLiveBlueName">جاري تحميل الخصم...</div>
   <div class="oxide-live-level" id="oxideLiveBlueLevel"></div>
   <div class="oxide-live-stats">
-    <div><span>❤️</span><b id="oxideLiveBlueHp">--</b></div>
-    <div><span>🛡️</span><b id="oxideLiveBlueDef">--</b></div>
-    <div><span>💪</span><b id="oxideLiveBlueStr">--</b></div>
+    <div><b id="oxideLiveBlueHp">--</b></div>
+    <div><b id="oxideLiveBlueDef">--</b></div>
+    <div><b id="oxideLiveBlueStr">--</b></div>
   </div>
   <img class="oxide-live-character" id="oxideLiveBlueCharacter" alt="شخصية الخصم">
 </div><div id="oxideBattleLegacy" hidden>
@@ -10972,5 +10972,21 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
   }
   #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{left:0!important}
   #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{right:0!important}
+}
+</style>
+<style id="oxide-arena-equal-character-size-no-stat-emojis">
+/* Both fighters use the exact same display box and share one ground baseline. */
+#oxideBattleArena .oxide-live-character{
+  width:52%!important;height:48%!important;bottom:calc(12% - 15px)!important;
+  object-fit:contain!important;object-position:center bottom!important;transform-origin:center bottom!important;
+}
+#oxideBattleArena .oxide-live-fighter.red .oxide-live-character{left:0!important;right:auto!important;transform:none!important}
+#oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{right:0!important;left:auto!important;transform:scaleX(-1)!important}
+#oxideBattleArena .oxide-live-stats>div{justify-content:center!important;gap:0!important}
+#oxideBattleArena .oxide-live-stats b{font-size:clamp(11px,2.8vw,16px)!important}
+@media(max-width:420px){
+ #oxideBattleArena .oxide-live-character{width:58%!important;height:44%!important;bottom:calc(12% - 15px)!important}
+ #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{left:0!important}
+ #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{right:0!important}
 }
 </style>
