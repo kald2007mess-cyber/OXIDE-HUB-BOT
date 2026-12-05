@@ -2837,6 +2837,30 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 }
 </style>
 
+<style id="oxide-home-sticker-hit-area-fix">
+/* Keep the seven visible stickers above decorative layers and fully tappable. */
+#oxideHomeStickerGallery{
+  z-index:2147481000!important;
+  pointer-events:auto!important;
+  isolation:isolate!important;
+}
+#oxideHomeStickerGallery img{
+  position:relative!important;
+  z-index:1!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(max-width:600px){
+  body{
+    min-height:100dvh!important;
+    background-size:100% 100dvh!important;
+    background-position:center top!important;
+    background-attachment:scroll!important;
+  }
+}
+</style>
+
 
 <style id="oxide-home-character-only">
 /* Home: show the warrior artwork alone; preserve the character image and app logic. */
@@ -7949,15 +7973,16 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
  document.body.classList.toggle("oxide-warrior-home-active",document.getElementById("homePage")?.style.display!=="none");
 
  const closeButton=center.querySelector(".oxide-warrior-close");
- /* Home sticker shortcuts: map the five active stickers to existing app views. */
+ /* Home sticker shortcuts: connect all seven stickers to their existing app views. */
  const homeStickers=document.querySelectorAll("#oxideHomeStickerGallery img");
  const stickerActions={
-  0:()=>{openOxideVipModal();},
+  0:()=>{closeCenter();openOxideVipModal();},
   1:()=>{openCenter();selectWarriorTab("character");},
   2:()=>{openCenter();selectWarriorTab("weapons");},
   3:()=>{closeCenter();openOxideLeaderboard();},
   4:()=>{closeCenter();showPage("missions");},
-  5:()=>{closeCenter();showPage("wheel");}
+  5:()=>{closeCenter();showPage("wheel");},
+  6:()=>{closeCenter();showPage("rewards");}
  };
  homeStickers.forEach((sticker,index)=>{
   const action=stickerActions[index];
