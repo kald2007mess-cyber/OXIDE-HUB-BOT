@@ -8466,11 +8466,21 @@ function showLiveArenaAttack(attackerTeam,targetTeam,amount){
  if(image){
    const base=image.dataset.oxideBaseSrc||image.getAttribute("src")||"/character.gif";
    const attackGif="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/e7c66d8ed3d35febfa40d2b3b23e5d858fdb8137/BATTLE/file_0000000089888246868863c396fbb061.gif";
-   const until=Date.now()+1250;
-   image.dataset.oxideAttackUntil=String(until);
+   const attackToken=String(Date.now())+"-"+Math.random().toString(36).slice(2);
+   image.dataset.oxideAttackToken=attackToken;
+   image.dataset.oxideBaseSrc=base;
    image.src=attackGif;
-   image.animate([{translate:"0 0"},{translate:(attacker==="red"?"58px":"-58px")+" -5px",offset:.42},{translate:(attacker==="red"?"72px":"-72px")+" 0",offset:.58},{translate:"0 0"}],{duration:900,easing:"cubic-bezier(.2,.75,.25,1)"});
-   setTimeout(()=>{if(Number(image.dataset.oxideAttackUntil)<=Date.now()){image.src=image.dataset.oxideBaseSrc||base;image.dataset.oxideAttackUntil="0";}},1300);
+   if(image.animate){
+     image.getAnimations().forEach(a=>a.cancel());
+     image.animate([{translate:"0 0"},{translate:(attacker==="red"?"58px":"-58px")+" -5px",offset:.42},{translate:(attacker==="red"?"72px":"-72px")+" 0",offset:.58}],{duration:620,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+   }
+   /* End the attack pose exactly at the impact beat, then restore the idle fighter. */
+   setTimeout(()=>{
+     if(image.dataset.oxideAttackToken!==attackToken)return;
+     image.src=image.dataset.oxideBaseSrc||base;
+     image.dataset.oxideAttackToken="";
+     if(image.animate)image.animate([{translate:(attacker==="red"?"72px":"-72px")+" 0"},{translate:"0 0"}],{duration:180,easing:"ease-out",fill:"forwards"});
+   },650);
  }
  if(arena){
    let hit=arena.querySelector(".oxide-live-hit-number");
@@ -11153,7 +11163,12 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
 }
 </style>
 
-/* OXIDE BATTLE — lower both fighters by 25px */
+/* OXIDE BATTLE — lower both fighters by another 30px */
 #oxideBattleArena .oxide-live-character {
-  bottom: calc(12% - 15px + 75px) !important;
+  bottom: calc(12% - 15px + 105px) !important;
+}
+@media(max-width:420px){
+  #oxideBattleArena .oxide-live-character {
+    bottom: calc(12% - 15px + 130px) !important;
+  }
 }
