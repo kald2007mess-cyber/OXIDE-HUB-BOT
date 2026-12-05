@@ -7268,7 +7268,7 @@ function applyAccountPageLanguage(language){
   if(balanceEl)balanceEl.textContent=wheelBalance.toLocaleString("en-US");
   adButton.disabled=busy||wheelAds>=10;
   spin.disabled=busy||(!freeAvailable&&adSpinsAvailable<=0);
-  if(spinLabel)spinLabel.textContent=freeAvailable?"قم بالتدوير مجاناً":"استخدم 🎟️ للتدوير";
+  if(spinLabel)spinLabel.textContent=freeAvailable?"شاهد إعلاناً ثم دوّر مجاناً":"استخدم 🎟️ للتدوير";
   if(remaining>0){
    const h=String(Math.floor(remaining/3600)).padStart(2,"0");
    const m=String(Math.floor((remaining%3600)/60)).padStart(2,"0");
