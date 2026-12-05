@@ -11031,3 +11031,40 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
  #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{transform:scale(-1.17,1.17)!important}
 }
 </style>
+<style id="oxide-arena-user-final-tweaks">
+/* Keep only the three numeric values: remove the black stat panel, border and glow. */
+#oxideBattleArena .oxide-live-stats{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#oxideBattleArena .oxide-live-stats>div{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#oxideBattleArena .oxide-live-stats b{
+  color:#fff!important;
+  text-shadow:0 2px 5px #000,0 0 3px #000!important;
+}
+/* Both health bars move down by exactly 10 screen pixels. */
+#oxideBattleArena .oxide-live-healthbar{transform:translateY(10px)!important}
+/* Match the rendered character scale and keep both feet on the same floor line. */
+#oxideBattleArena .oxide-live-character{
+  bottom:calc(12% - 15px)!important;
+  transform-origin:center bottom!important;
+}
+#oxideBattleArena .oxide-live-fighter.red .oxide-live-character{
+  transform:scale(1.17)!important;
+}
+#oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{
+  transform:scale(-1.17,1.17)!important;
+}
+@media(max-width:420px){
+ #oxideBattleArena .oxide-live-healthbar{transform:translateY(10px)!important}
+ #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{transform:scale(1.17)!important}
+ #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{transform:scale(-1.17,1.17)!important}
+}
+</style>
