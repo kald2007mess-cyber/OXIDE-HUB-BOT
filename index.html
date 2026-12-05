@@ -7996,6 +7996,29 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
    if(event.key==="Enter"||event.key===" "){event.preventDefault();action();}
   });
  });
+ /* Capture taps even when a transparent overlay sits above a sticker. */
+ if(!window.__oxideStickerCaptureBound){
+  window.__oxideStickerCaptureBound=true;
+  document.addEventListener("click",event=>{
+   const gallery=document.getElementById("oxideHomeStickerGallery");
+   if(!gallery||document.getElementById("homePage")?.style.display==="none")return;
+   const direct=event.target?.closest?.("#oxideHomeStickerGallery img");
+   if(direct)return;
+   const x=event.clientX,y=event.clientY;
+   if(!Number.isFinite(x)||!Number.isFinite(y))return;
+   const images=gallery.querySelectorAll("img");
+   for(let i=0;i<images.length;i++){
+    const rect=images[i].getBoundingClientRect();
+    if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){
+     event.preventDefault();
+     event.stopImmediatePropagation();
+     const action=stickerActions[i];
+     if(action)action();
+     return;
+    }
+   }
+  },true);
+ }
  const bottomTabs=center.querySelector(".oxide-warrior-bottom-tabs");
  const tabs=Array.from(center.querySelectorAll("[data-warrior-tab]"));
  const panels=Array.from(center.querySelectorAll("[data-warrior-panel]"));
