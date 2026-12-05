@@ -2897,6 +2897,13 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 }
 </style>
 
+
+<style id="oxide-home-character-final-position-fix">
+/* Apply the vertical offset to the character stage, not the animated image. */
+#homePage .oxide-warrior-card .oxide-warrior-character{position:relative!important;z-index:20!important;overflow:visible!important;transform:translateY(450px)!important}
+#homePage .oxide-warrior-card .oxide-warrior-character>img{position:relative!important;z-index:21!important;transform:none!important}
+#homePage .oxide-warrior-card{position:relative!important;z-index:19!important;overflow:visible!important}
+</style>
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
