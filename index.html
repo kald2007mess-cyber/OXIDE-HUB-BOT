@@ -8607,35 +8607,21 @@ async function pollBattleSearch(){
  }
  let oxideBattleAdGateBusy=false;
  async function startBattleLoading(){
+   // Temporary pause: skip the battle-start ad and go straight to matchmaking.
    if(oxideBattleAdGateBusy||battleSearchActive)return;
    oxideBattleAdGateBusy=true;
    const button=document.getElementById("oxideRandomBattleTopButton");
-   const buttonLabel=button?.querySelector(".oxide-battle-button-label");
    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
-   if(buttonLabel)buttonLabel.textContent=currentLanguage==="en"?"Loading ad...":currentLanguage==="ru"?"Загрузка рекламы...":"جارٍ تحضير الإعلان...";
    try{
-     /* Register this placement before showing the ad; the AdsGram server callback confirms completion and notifies the owner. */
-     try{
-       await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({offer:"battle_start"})});
-     }catch(registerError){console.warn("OXIDE battle ad registration failed:",registerError);}
-     if(window.Adsgram&&typeof window.Adsgram.init==="function"){
-       try{
-         if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
-         await window.oxideAdsgramController.show();
-       }catch(adError){
-         console.warn("OXIDE battle-start ad ended or unavailable; continuing to matchmaking.",adError);
-       }
-     }else{
-       console.warn("OXIDE battle-start ad SDK unavailable; continuing to matchmaking.");
-     }
+     const loading=document.getElementById("oxideBattleLoading");
+     if(loading)loading.hidden=true;
+     const imagePage=document.getElementById("oxideBattleImagePage");
+     if(imagePage)imagePage.hidden=true;
+     await openBattleSearch();
    }finally{
      if(button){button.disabled=false;button.removeAttribute("aria-busy");}
      oxideBattleAdGateBusy=false;
    }
-   const loading=document.getElementById("oxideBattleLoading");
-   if(loading)loading.hidden=true;
-   const imagePage=document.getElementById("oxideBattleImagePage");if(imagePage)imagePage.hidden=true;
-   await openBattleSearch();
  }
  async function openBattleSearch(){
    /* Keep the Home screen and its live timer visible for exactly five seconds. */
