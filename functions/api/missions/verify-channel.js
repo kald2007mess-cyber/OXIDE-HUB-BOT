@@ -1,7 +1,9 @@
 import { getVisitor, json } from "../_lib/session.js";
 
-const CHANNEL = "@OxideHubOfficial";
-const CHANNEL_URL = "https://t.me/OxideHubOfficial";
+const ALLOWED_CHANNELS = {
+  "https://t.me/OxideHubOfficial": "@OxideHubOfficial",
+  "https://t.me/oxidebeta_hub": "@oxidebeta_hub"
+};
 
 async function ensureTables(DB) {
   await DB.prepare(`
@@ -92,16 +94,22 @@ export async function onRequestPost({ request, env }) {
     }
 
     stage = "READ_MISSION";
+    const body = await request.json().catch(() => ({}));
+    const missionId = Math.floor(Number(body.missionId));
+    if (!Number.isSafeInteger(missionId) || missionId <= 0) {
+      return json({success:false,error:"INVALID_MISSION"},400);
+    }
     const mission = await env.DB.prepare(`
-      SELECT id, reward_points FROM oxide_admin_missions
-      WHERE platform='telegram_join' AND target_url=? AND enabled=1
-      ORDER BY id ASC LIMIT 1
-    `).bind(CHANNEL_URL).first();
+      SELECT id, reward_points, target_url FROM oxide_admin_missions
+      WHERE id=? AND platform='telegram_join' AND enabled=1
+      LIMIT 1
+    `).bind(missionId).first();
+    const CHANNEL_URL = String(mission?.target_url || "");
+    const CHANNEL = ALLOWED_CHANNELS[CHANNEL_URL];
+    if (!mission || !CHANNEL) return json({success:false,error:"MISSION_NOT_AVAILABLE"},404);
     if (!mission) return json({ success:false, error:"MISSION_NOT_AVAILABLE" },404);
     const reward = Math.max(0, Math.floor(Number(mission.reward_points) || 0));
-    if (reward <= 0) {
-      return json({ success:false, error:"MISSION_REWARD_NOT_CONFIGURED" },409);
-    }
+    // Subscription gates may award zero points; membership is still recorded.
 
     stage = "CHECK_EXISTING_CLAIM";
     const existing = await env.DB.prepare(`
@@ -142,39 +150,36 @@ export async function onRequestPost({ request, env }) {
     // while this mission is stored in oxide_admin_missions.
 
 
-    const claimResults = await env.DB.batch([
-      env.DB.prepare(`
-        INSERT OR IGNORE INTO telegram_channel_claims(user_id,mission_id,claimed_at)
-        VALUES(?,?,?)
-      `).bind(userId,mission.id,now),
-      env.DB.prepare(`
-        UPDATE users SET points=points+?, updated_at=?
-        WHERE user_uuid=? AND status='active' AND changes()=1
-      `).bind(reward,now,userId),
-      env.DB.prepare(`
-        INSERT INTO point_ledger
-          (user_uuid,delta,balance_after,reason,reference_type,reference_id,created_at)
-        SELECT user_uuid,?,points,'telegram_channel_join','telegram_channel',?,?
-        FROM users WHERE user_uuid=? AND changes()=1
-      `).bind(reward,String(mission.id),now,userId),
-      env.DB.prepare(`
-        UPDATE visitors SET points=(SELECT points FROM users WHERE user_uuid=?)
-        WHERE user_id=? AND EXISTS (
-          SELECT 1 FROM telegram_channel_claims WHERE user_id=? AND mission_id=?
-        )
-      `).bind(userId,userId,userId,mission.id)
-    ]);
-
-    const claimed = Number(claimResults[0]?.meta?.changes || 0) === 1;
-    const credited = Number(claimResults[1]?.meta?.changes || 0) === 1;
+    const claimInsert = await env.DB.prepare(`
+      INSERT OR IGNORE INTO telegram_channel_claims(user_id,mission_id,claimed_at)
+      VALUES(?,?,?)
+    `).bind(userId,mission.id,now).run();
+    const claimed = Number(claimInsert?.meta?.changes || 0) === 1;
     if (!claimed) {
       const latest = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();
       return json({success:true,alreadyCompleted:true,points:Number(latest?.points||0),rewardPoints:reward});
     }
-    if (!credited) {
-      await env.DB.prepare("DELETE FROM telegram_channel_claims WHERE user_id=? AND mission_id=?")
-        .bind(userId,mission.id).run();
-      return json({success:false,error:"REWARD_CREDIT_FAILED"},500);
+
+    if (reward > 0) {
+      const credit = await env.DB.prepare(`
+        UPDATE users SET points=points+?, updated_at=?
+        WHERE user_uuid=? AND status='active'
+      `).bind(reward,now,userId).run();
+      if (Number(credit?.meta?.changes || 0) !== 1) {
+        await env.DB.prepare("DELETE FROM telegram_channel_claims WHERE user_id=? AND mission_id=?")
+          .bind(userId,mission.id).run();
+        return json({success:false,error:"REWARD_CREDIT_FAILED"},500);
+      }
+      await env.DB.prepare(`
+        INSERT INTO point_ledger
+          (user_uuid,delta,balance_after,reason,reference_type,reference_id,created_at)
+        SELECT user_uuid,?,points,'telegram_channel_join','telegram_channel',?,?
+        FROM users WHERE user_uuid=?
+      `).bind(reward,String(mission.id),now,userId).run();
+      await env.DB.prepare(`
+        UPDATE visitors SET points=(SELECT points FROM users WHERE user_uuid=?)
+        WHERE user_id=?
+      `).bind(userId,userId).run();
     }
 
     const updated = await env.DB.prepare("SELECT points FROM users WHERE user_uuid=?").bind(userId).first();
