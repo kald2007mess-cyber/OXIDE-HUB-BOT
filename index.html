@@ -11246,12 +11246,30 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
  }
  verifyButton.addEventListener("click",verify);
  async function start(){
-  if(!window.Telegram||!window.Telegram.WebApp||!window.Telegram.WebApp.initData)return;
   try{
-   if(typeof window.loadUserId==="function")await window.loadUserId();
+   const tg=window.Telegram&&window.Telegram.WebApp;
+   if(tg){try{tg.ready();tg.expand();}catch(_){}}
+   // Telegram may populate initData just after the Mini App document starts.
+   for(let attempt=0;attempt<20&&tg&&!tg.initData;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,150));
+   }
+   if(!tg||!tg.initData){
+    show();
+    message.textContent=ar?"تعذر قراءة بيانات تيليغرام. أغلق التطبيق وافتحه من داخل البوت مجددًا.":"Telegram data is unavailable. Reopen the Mini App from the bot.";
+    return;
+   }
+   if(typeof window.loadUserId==="function"){
+    const authenticated=await window.loadUserId();
+    if(!authenticated){
+     show();message.textContent=copy.fail;return;
+    }
+   }
    const complete=await load();
    if(!complete)show();
-  }catch(error){show();message.textContent=copy.fail;}
+  }catch(error){
+   console.error("OXIDE subscription gate start failed:",error);
+   show();message.textContent=copy.fail;
+  }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
