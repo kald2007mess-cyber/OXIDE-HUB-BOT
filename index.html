@@ -11207,3 +11207,102 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
     bottom: calc(12% - 15px + 130px) !important;
   }
 }
+
+<style id="oxide-subscription-gate-style">
+#oxideSubscriptionGate{position:fixed;inset:0;z-index:1000005;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,rgba(115,65,190,.34),transparent 42%),rgba(2,5,16,.97);backdrop-filter:blur(12px);color:#fff;font-family:Arial,sans-serif}
+#oxideSubscriptionGate .oxide-gate-panel{width:min(100%,430px);padding:25px 20px;border:1px solid rgba(174,126,255,.5);border-radius:23px;background:linear-gradient(160deg,rgba(29,20,55,.98),rgba(5,12,29,.99));box-shadow:0 20px 70px rgba(0,0,0,.55),0 0 28px rgba(139,76,255,.16);text-align:center}
+#oxideSubscriptionGate h2{margin:0 0 9px;font-size:23px;font-weight:900;letter-spacing:.3px}
+#oxideSubscriptionGate .oxide-gate-sub{margin:0 0 20px;color:#c9bddf;font-size:13px;line-height:1.6}
+#oxideSubscriptionGate .oxide-gate-task{display:flex;align-items:center;gap:12px;margin:10px 0;padding:13px;border:1px solid rgba(155,122,220,.25);border-radius:15px;background:rgba(255,255,255,.045);text-align:start}
+#oxideSubscriptionGate .oxide-gate-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(148,91,255,.2);color:#d8baff;font-weight:900}
+#oxideSubscriptionGate .oxide-gate-info{flex:1;min-width:0}
+#oxideSubscriptionGate .oxide-gate-info b{display:block;font-size:13px}
+#oxideSubscriptionGate .oxide-gate-info small{display:block;margin-top:4px;color:#a99bbf;font-size:11px}
+#oxideSubscriptionGate .oxide-gate-link{border:1px solid rgba(164,118,255,.55);border-radius:10px;padding:9px 11px;background:rgba(121,75,202,.22);color:#fff;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+#oxideSubscriptionGate .oxide-gate-state{font-size:11px;color:#c9b6e7;margin-top:5px}
+#oxideSubscriptionGate .oxide-gate-state.done{color:#75e6a5}
+#oxideSubscriptionGate .oxide-gate-check{width:100%;margin-top:15px;padding:14px;border:0;border-radius:13px;background:linear-gradient(90deg,#783ee8,#3478ef);color:white;font-weight:900;font-size:14px}
+#oxideSubscriptionGate .oxide-gate-check:disabled{opacity:.55}
+#oxideSubscriptionGate .oxide-gate-message{min-height:18px;margin-top:10px;color:#ffca85;font-size:12px;line-height:1.5}
+</style>
+<div id="oxideSubscriptionGate" role="dialog" aria-modal="true" aria-labelledby="oxideGateTitle">
+ <div class="oxide-gate-panel">
+  <div style="font-size:34px;margin-bottom:9px">🔒</div>
+  <h2 id="oxideGateTitle">اشترك لفتح OXIDE HUB</h2>
+  <p class="oxide-gate-sub">يجب الاشتراك في القناتين التاليتين قبل استخدام المنصة.</p>
+  <div id="oxideGateTasks"></div>
+  <button id="oxideGateVerifyAll" class="oxide-gate-check" type="button">تحقق من الاشتراكين</button>
+  <div id="oxideGateMessage" class="oxide-gate-message" role="status"></div>
+ </div>
+</div>
+<script id="oxide-subscription-gate-script">
+(function(){
+ const channels=[
+  {url:"https://t.me/OxideHubOfficial",title:"OXIDE HUB"},
+  {url:"https://t.me/oxidebeta_hub",title:"OXIDE BETA HUB"}
+ ];
+ const gate=document.getElementById("oxideSubscriptionGate");
+ if(!gate)return;
+ const tasks=document.getElementById("oxideGateTasks");
+ const verifyButton=document.getElementById("oxideGateVerifyAll");
+ const message=document.getElementById("oxideGateMessage");
+ let missionRows=[];
+ let busy=false;
+ const lang=(document.documentElement.lang||"").toLowerCase();
+ const ar=lang.startsWith("ar")||!lang;
+ const copy=ar?{join:"اشترك في القناة",joined:"تم التحقق ✓",pending:"لم يتم التحقق بعد",checking:"جارٍ التحقق...",all:"تحقق من الاشتراكين",need:"اشترك في القناتين أولاً ثم اضغط تحقق.",fail:"تعذر التحقق الآن. تأكد من اشتراكك وحاول مجددًا.",admin:"تعذر التحقق؛ يجب أن يكون البوت مشرفًا في القناتين.",success:"تم التحقق من اشتراكك! مرحبًا بك في OXIDE HUB."}:{join:"JOIN CHANNEL",joined:"Verified ✓",pending:"Not verified yet",checking:"Checking...",all:"VERIFY BOTH SUBSCRIPTIONS",need:"Join both channels, then tap verify.",fail:"Could not verify. Join both channels and try again.",admin:"Verification unavailable. The bot must be an admin in both channels.",success:"Subscriptions verified. Welcome to OXIDE HUB."};
+ function show(){gate.style.display="flex";document.body.style.overflow="hidden";}
+ function hide(){gate.style.display="none";document.body.style.overflow="";}
+ function render(){
+  tasks.innerHTML="";
+  channels.forEach((channel,index)=>{
+   const row=missionRows.find(m=>m.targetUrl===channel.url);
+   const done=!!row&&row.status==="approved";
+   const item=document.createElement("div");item.className="oxide-gate-task";
+   item.innerHTML='<span class="oxide-gate-number">'+(index+1)+'</span><span class="oxide-gate-info"><b></b><small class="oxide-gate-state"></small></span><a class="oxide-gate-link" target="_blank" rel="noopener noreferrer"></a>';
+   item.querySelector("b").textContent=channel.title;
+   const state=item.querySelector("small");state.textContent=done?copy.joined:copy.pending;if(done)state.classList.add("done");
+   const link=item.querySelector("a");link.href=channel.url;link.textContent=done?"✓":copy.join;
+   tasks.appendChild(item);
+  });
+ }
+ async function load(){
+  const response=await fetch("/api/missions/status",{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.error||"STATUS_FAILED");
+  missionRows=(data.missions||[]).filter(m=>channels.some(c=>c.url===m.targetUrl));
+  render();
+  return channels.every(c=>missionRows.some(m=>m.targetUrl===c.url&&m.status==="approved"));
+ }
+ async function verify(){
+  if(busy)return;busy=true;verifyButton.disabled=true;verifyButton.textContent=copy.checking;message.textContent="";
+  try{
+   for(const channel of channels){
+    const row=missionRows.find(m=>m.targetUrl===channel.url);
+    if(!row||row.status==="approved")continue;
+    const response=await fetch("/api/missions/verify-channel",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({missionId:row.id})});
+    const data=await response.json();
+    if(!response.ok||!data.success){
+     if(data.error==="CHANNEL_NOT_JOINED")throw new Error("NOT_JOINED");
+     if(data.error==="BOT_NOT_ADMIN_OR_CHANNEL_UNAVAILABLE")throw new Error("BOT_ADMIN");
+     throw new Error(data.error||"VERIFY_FAILED");
+    }
+   }
+   const complete=await load();
+   if(complete){message.textContent=copy.success;setTimeout(hide,700);}
+   else message.textContent=copy.need;
+  }catch(error){message.textContent=error.message==="NOT_JOINED"?copy.need:error.message==="BOT_ADMIN"?copy.admin:copy.fail;}
+  finally{busy=false;verifyButton.disabled=false;verifyButton.textContent=copy.all;}
+ }
+ verifyButton.addEventListener("click",verify);
+ async function start(){
+  if(!window.Telegram||!window.Telegram.WebApp||!window.Telegram.WebApp.initData)return;
+  try{
+   if(typeof window.loadUserId==="function")await window.loadUserId();
+   const complete=await load();
+   if(!complete)show();
+  }catch(error){show();message.textContent=copy.fail;}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
