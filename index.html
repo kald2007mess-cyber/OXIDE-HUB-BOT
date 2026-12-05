@@ -4539,14 +4539,15 @@ function closeOxideCompetition(){
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&oxideCompetitionOpen)closeOxideCompetition();});
 async function loadOxideHomeBalance(){
  const node=document.getElementById("oxideHomeBalanceValue");if(!node)return;
+ node.textContent="...";
  try{
-  if(!userIdLoaded&&!await loadUserId())return;
+  if(!await loadUserId())throw new Error("USER_AUTH_REQUIRED");
   const response=await fetch("/api/rewards",{method:"GET",credentials:"same-origin",cache:"no-store"});
   const data=await response.json();
-  if(!response.ok||!data.success)throw new Error(data.error||"BALANCE_LOAD_FAILED");
-  rewardPoints=Math.max(0,Number(data.points)||0);
+  if(!response.ok||!data.success||!Number.isFinite(Number(data.points)))throw new Error(data.error||"BALANCE_LOAD_FAILED");
+  rewardPoints=Math.max(0,Number(data.points));
   node.textContent=rewardPoints.toLocaleString("en-US");
- }catch(error){console.warn("Home balance could not be loaded:",error);}
+ }catch(error){node.textContent="—";console.warn("Home balance could not be loaded:",error);}
 }
 function showPage(page){
  if(page!=="missions")document.querySelectorAll("#oxideMissionIconTabs .oxide-mission-icon-tab").forEach(item=>{item.classList.remove("active");item.setAttribute("aria-pressed","false");});
