@@ -8311,13 +8311,49 @@ function setArenaFighter(team,fighter,hp){
  const weapon=document.getElementById(p+"Weapon");if(weapon)weapon.textContent="⚔ "+(fighter.weaponName||"بدون سلاح");
 }
 function showArenaDamage(team,amount,attackerTeam){
- const p=team==="red"?"oxideRed":"oxideBlue",popup=document.getElementById(p+"Damage"),card=document.getElementById(team==="red"?"oxideFighterRed":"oxideFighterBlue"),art=document.querySelector("#"+(team==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");
+ const target=String(team||"").toLowerCase()==="red"?"red":"blue";
+ const attacker=String(attackerTeam||"").toLowerCase()==="red"?"red":"blue";
+ const p=target==="red"?"oxideRed":"oxideBlue";
+ const targetId=target==="red"?"oxideFighterRed":"oxideFighterBlue";
+ const attackerId=attacker==="red"?"oxideFighterRed":"oxideFighterBlue";
+ const popup=document.getElementById(p+"Damage");
+ const card=document.getElementById(targetId);
+ const art=document.querySelector("#"+targetId+" .oxide-fighter-character-art");
+ const image=art&&art.querySelector("img");
  if(popup){popup.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/><path d="m14 7-3 4 2 2-3 4"/></svg><b>−'+Math.max(0,Number(amount)||0)+'</b>';popup.classList.remove("is-visible");void popup.offsetWidth;popup.classList.add("is-visible");}
  const arena=document.getElementById("oxideBattleArena");
  if(arena){arena.classList.remove("is-impact");void arena.offsetWidth;arena.classList.add("is-impact");setTimeout(()=>arena.classList.remove("is-impact"),420);}
  if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");setTimeout(()=>card.classList.remove("is-hit"),620);}
- if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),760);}
- if(attackerTeam){const attackerArt=document.querySelector("#"+(attackerTeam==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");if(attackerArt){attackerArt.classList.remove("is-attacking");void attackerArt.offsetWidth;attackerArt.classList.add("is-attacking");setTimeout(()=>attackerArt.classList.remove("is-attacking"),900);}}
+ /* Animate the actual fighter art with Web Animations so later CSS rules cannot cancel the lunge. */
+ const attackerArt=document.querySelector("#"+attackerId+" .oxide-fighter-character-art");
+ const attackerImage=attackerArt&&attackerArt.querySelector("img");
+ if(attackerArt&&attackerArt.animate){
+   const direction=attacker==="red"?1:-1;
+   attackerArt.getAnimations().forEach(a=>a.cancel());
+   attackerArt.animate([
+     {transform:"translateX(0) scale(1)",offset:0},
+     {transform:"translateX("+(direction*48)+"px) translateY(-5px) scale(1.08)",offset:.30},
+     {transform:"translateX("+(direction*58)+"px) translateY(1px) scale(1.1)",offset:.48},
+     {transform:"translateX("+(direction*18)+"px) translateY(0) scale(1.02)",offset:.68},
+     {transform:"translateX(0) scale(1)",offset:1}
+   ],{duration:920,easing:"cubic-bezier(.2,.75,.25,1)",fill:"none"});
+ }
+ if(attackerImage&&attackerImage.animate){
+   attackerImage.animate([
+     {transform:"translateX(0) rotate(0) scale(1)"},
+     {transform:"translateX("+(attacker==="red"?12:-12)+"px) rotate("+(attacker==="red"?-9:9)+"deg) scale(1.12)",offset:.42},
+     {transform:"translateX(0) rotate(0) scale(1)"}
+   ],{duration:650,easing:"ease-out"});
+ }
+ if(art&&art!==attackerArt&&art.animate){
+   art.getAnimations().forEach(a=>a.cancel());
+   art.animate([
+     {transform:"translateX(0)"},
+     {transform:"translateX("+(target==="red"?-20:20)+"px) rotate("+(target==="red"?-4:4)+"deg)",offset:.28},
+     {transform:"translateX("+(target==="red"?-8:8)+"px) rotate(2deg)",offset:.62},
+     {transform:"translateX(0) rotate(0)"}
+   ],{duration:570,easing:"ease-out"});
+ }
 }
 function renderArenaLog(events,red,blue){
  const log=document.getElementById("oxideBattleLog"),count=document.getElementById("oxideBattleLogCount");if(!log)return;if(count)count.textContent=(events.length||0)+" HITS";
