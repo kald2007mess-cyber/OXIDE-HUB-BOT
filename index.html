@@ -8274,9 +8274,11 @@ function setArenaFighter(team,fighter,hp){
 function showArenaDamage(team,amount,attackerTeam){
  const p=team==="red"?"oxideRed":"oxideBlue",popup=document.getElementById(p+"Damage"),card=document.getElementById(team==="red"?"oxideFighterRed":"oxideFighterBlue"),art=document.querySelector("#"+(team==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");
  if(popup){popup.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/><path d="m14 7-3 4 2 2-3 4"/></svg><b>−'+Math.max(0,Number(amount)||0)+'</b>';popup.classList.remove("is-visible");void popup.offsetWidth;popup.classList.add("is-visible");}
- if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");}
- if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),620);}
- if(attackerTeam){const attackerArt=document.querySelector("#"+(attackerTeam==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");if(attackerArt){attackerArt.classList.remove("is-attacking");void attackerArt.offsetWidth;attackerArt.classList.add("is-attacking");setTimeout(()=>attackerArt.classList.remove("is-attacking"),760);}}
+ const arena=document.getElementById("oxideBattleArena");
+ if(arena){arena.classList.remove("is-impact");void arena.offsetWidth;arena.classList.add("is-impact");setTimeout(()=>arena.classList.remove("is-impact"),420);}
+ if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");setTimeout(()=>card.classList.remove("is-hit"),520);}
+ if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),700);}
+ if(attackerTeam){const attackerArt=document.querySelector("#"+(attackerTeam==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");if(attackerArt){attackerArt.classList.remove("is-attacking");void attackerArt.offsetWidth;attackerArt.classList.add("is-attacking");setTimeout(()=>attackerArt.classList.remove("is-attacking"),900);}}
 }
 function renderArenaLog(events,red,blue){
  const log=document.getElementById("oxideBattleLog"),count=document.getElementById("oxideBattleLogCount");if(!log)return;if(count)count.textContent=(events.length||0)+" HITS";
@@ -8367,13 +8369,26 @@ function renderArenaSnapshot(s){
  const round=document.getElementById("oxideArenaRound");if(round)round.textContent="ROUND "+String(Math.floor((Number(s.turnNo)||0)/2)+1).padStart(2,"0");
  const countdown=document.getElementById("oxideArenaCountdown");if(countdown)countdown.textContent=s.status==="active"?String(Math.max(0,Number(s.secondsToNextAttack)||0)).padStart(2,"0"):"END";
  const status=document.getElementById("oxideArenaStatus");
- if(s.status==="completed"){oxideBattleFinished=true;arena.classList.add("is-finished");if(status)status.textContent=s.winnerUserId===s.you.userId?"🏆 فزت!":"انتهت المعركة";renderBattleResult(s);}
+ if(s.status==="completed"){
+   oxideBattleFinished=true;
+   arena.classList.add("is-finished","is-finishing");
+   if(status)status.textContent=s.winnerUserId===s.you.userId?"🏆 فزت!":"انتهت المعركة";
+   const winnerTeam=s.winnerUserId===s.red.userId?"red":"blue";
+   const winnerCard=document.getElementById(winnerTeam==="red"?"oxideFighterRed":"oxideFighterBlue");
+   const loserCard=document.getElementById(winnerTeam==="red"?"oxideFighterBlue":"oxideFighterRed");
+   winnerCard?.classList.add("is-victorious");
+   loserCard?.classList.add("is-defeated");
+   if(!arena.dataset.resultPending){
+     arena.dataset.resultPending="1";
+     setTimeout(()=>{arena.dataset.resultPending="";renderBattleResult(s);},1250);
+   }
+ }
  else if(status)status.textContent=s.attackerUserId===s.you.userId?"دورك القادم":"الخصم يستعد للهجوم";
  renderArenaLog(s.events||[],s.red,s.blue);
  (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage,e.attackerUserId===s.red.userId?"red":"blue");oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
 }
 async function pollBattleArena(){if(!oxideBattleCurrentMatchId||oxideBattleFinished)return;try{const s=await oxideBattleRequest(oxideBattleCurrentMatchId);renderArenaSnapshot(s);}catch(e){const n=document.getElementById("oxideArenaStatus");if(n)n.textContent="جارٍ إعادة الاتصال...";}if(!oxideBattleFinished)oxideBattlePollId=setTimeout(pollBattleArena,1000);}
-function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished");arena.classList.remove("is-entering");void arena.offsetWidth;arena.classList.add("is-entering");setTimeout(()=>arena.classList.remove("is-entering"),1050);arena.hidden=false;document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
+function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished","is-entering","is-finishing");arena.querySelectorAll(".is-defeated,.is-victorious,.is-hit,.is-impact").forEach(node=>node.classList.remove("is-defeated","is-victorious","is-hit","is-impact"));arena.hidden=false;void arena.offsetWidth;arena.classList.add("is-entering");setTimeout(()=>arena.classList.remove("is-entering"),1350);document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
 document.getElementById("oxideArenaClose").addEventListener("click",()=>{if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattlePollId=null;arena.hidden=true;document.body.classList.remove("oxide-battle-mode");});
 async function pollBattleSearch(){
    if(!battleSearchActive)return;
@@ -8987,6 +9002,136 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 @keyframes oxideBlueRecoil{0%,100%{transform:translateX(0)}35%{transform:translateX(15px) rotate(2deg)}65%{transform:translateX(7px) rotate(-1deg)}}
 @media(prefers-reduced-motion:reduce){#oxideBattleArena.is-entering .oxide-fighter-character-art,#oxideBattleArena .oxide-fighter-character-art.is-attacking,#oxideBattleArena .oxide-fighter-character-art.is-recoiling{animation:none!important}}
 </style>
+
+<style id="oxide-battle-sequence-rebuild">
+/* OXIDE battle sequence: a new animated matchmaking, live arena and result presentation. */
+#oxideBattleSearchOverlay:not([hidden]){
+ background:
+  radial-gradient(circle at 50% 36%,rgba(116,66,255,.26),transparent 32%),
+  radial-gradient(circle at 15% 80%,rgba(30,123,255,.18),transparent 38%),
+  linear-gradient(160deg,#070817 0%,#090d24 52%,#030611 100%)!important;
+}
+#oxideBattleSearchOverlay:not([hidden])::before{
+ content:"";position:absolute;inset:-30%;pointer-events:none;opacity:.42;
+ background:repeating-linear-gradient(115deg,transparent 0 38px,rgba(143,126,255,.09) 39px 40px,transparent 41px 78px);
+ animation:oxideSearchGridDrift 14s linear infinite;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-card.oxide-matchmaking-screen{
+ z-index:1!important;justify-content:center!important;gap:clamp(18px,4vh,34px)!important;
+ background:transparent!important;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-heading{position:relative;gap:9px!important}
+#oxideBattleSearchOverlay .oxide-matchmaking-heading>span{
+ display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid rgba(166,132,255,.42);
+ border-radius:30px;background:rgba(91,55,175,.18);color:#c6b4ff;letter-spacing:2px;
+ box-shadow:0 0 24px rgba(125,77,255,.22);animation:oxideSearchBadgePulse 2.2s ease-in-out infinite;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-heading strong{
+ font-size:clamp(23px,6vw,34px)!important;letter-spacing:1.2px!important;
+ text-shadow:0 0 24px rgba(128,103,255,.6);
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-heading small{color:#9eadd4!important;font-size:13px!important}
+#oxideBattleSearchOverlay .oxide-matchmaking-players{align-items:center!important;gap:clamp(8px,3vw,20px)!important}
+#oxideBattleSearchOverlay .oxide-matchmaking-player{
+ position:relative!important;overflow:visible!important;padding:16px 8px 14px!important;
+ border:1px solid rgba(146,154,255,.28)!important;border-radius:20px!important;
+ background:linear-gradient(155deg,rgba(23,31,65,.9),rgba(7,12,30,.88))!important;
+ box-shadow:0 16px 40px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08)!important;
+ animation:oxidePlayerCardFloat 3.4s ease-in-out infinite;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-blue{animation-delay:-1.7s}
+#oxideBattleSearchOverlay .oxide-matchmaking-avatar{
+ position:relative!important;border:2px solid rgba(173,146,255,.8)!important;
+ box-shadow:0 0 0 6px rgba(119,79,255,.1),0 0 28px rgba(118,88,255,.35)!important;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-blue .oxide-matchmaking-avatar::after{
+ content:"";position:absolute;inset:-10px;border:1px solid rgba(104,153,255,.5);border-radius:50%;
+ animation:oxideOpponentScan 2.1s linear infinite;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-vs{
+ color:#fff!important;text-shadow:0 0 18px #9b78ff,0 0 34px #437bff!important;
+ animation:oxideVsPulse 1.2s ease-in-out infinite;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-clock{
+ width:min(100%,390px)!important;padding:16px 18px!important;border:1px solid rgba(149,129,255,.3)!important;
+ border-radius:18px!important;background:rgba(10,16,39,.78)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#oxideBattleSearchOverlay .oxide-matchmaking-track{height:7px!important;overflow:hidden;border-radius:10px;background:#1d294d!important}
+#oxideBattleSearchOverlay .oxide-matchmaking-track span{
+ display:block;height:100%;width:38%;border-radius:10px;
+ background:linear-gradient(90deg,#8150ff,#5c8dff,#c18cff);
+ box-shadow:0 0 16px #8b69ff;animation:oxideSearchProgress 2.1s ease-in-out infinite;
+}
+#oxideBattleSearchOverlay .oxide-battle-search-close{z-index:5!important}
+#oxideBattleArena{
+ background:
+  radial-gradient(ellipse at 50% 46%,rgba(94,73,190,.22),transparent 44%),
+  radial-gradient(ellipse at 8% 25%,rgba(255,43,77,.22),transparent 36%),
+  radial-gradient(ellipse at 92% 25%,rgba(35,125,255,.23),transparent 36%),
+  linear-gradient(155deg,#080b19,#030713 60%,#080d20)!important;
+}
+#oxideBattleArena::before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;
+ background:repeating-linear-gradient(0deg,transparent 0 42px,rgba(139,159,255,.07) 43px 44px);
+ mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent);
+}
+#oxideBattleArena .oxide-arena-vsline{position:relative;z-index:1}
+#oxideBattleArena .oxide-fighter-card{position:relative;overflow:visible!important;transition:filter .2s ease,transform .2s ease}
+#oxideBattleArena .oxide-fighter-character-art{
+ position:relative!important;overflow:visible!important;isolation:isolate;
+ border-color:rgba(146,133,255,.3)!important;
+ background:radial-gradient(ellipse,rgba(116,89,255,.24),rgba(3,8,20,.3) 72%)!important;
+}
+#oxideBattleArena .oxide-fighter-character-art img{
+ position:relative;z-index:1;transform-origin:50% 90%;
+ animation:oxideWarriorIdle 2.6s ease-in-out infinite;
+}
+#oxideFighterBlue .oxide-fighter-character-art img{animation-delay:-1.3s}
+#oxideBattleArena.is-entering #oxideFighterRed .oxide-fighter-character-art{animation:oxideRedEnter .95s cubic-bezier(.16,.82,.24,1) both!important}
+#oxideBattleArena.is-entering #oxideFighterBlue .oxide-fighter-character-art{animation:oxideBlueEnter .95s cubic-bezier(.16,.82,.24,1) both!important}
+#oxideBattleArena .oxide-fighter-character-art.is-attacking img{animation:oxideWarriorAttackPose .82s ease-in-out both}
+#oxideBattleArena .oxide-fighter-character-art.is-recoiling img{animation:oxideWarriorHitPose .66s ease-out both}
+#oxideBattleArena .oxide-fighter-character-art.is-attacking::after{
+ content:"";position:absolute;z-index:2;top:22%;width:72%;height:3px;left:14%;
+ background:linear-gradient(90deg,transparent,#fff,#a5caff,transparent);
+ box-shadow:0 0 12px #9acaff,0 0 25px #8c5cff;
+ transform:rotate(-24deg) scaleX(0);transform-origin:center;
+ animation:oxideSlashFlash .52s ease-out .16s both;
+}
+#oxideBattleArena .oxide-fighter-card.is-hit{animation:oxideCardImpact .42s ease-out both}
+#oxideBattleArena.is-impact{animation:oxideArenaShake .36s ease-out}
+#oxideBattleArena .oxide-fighter-card.is-victorious .oxide-fighter-character-art img{animation:oxideWinnerRise .9s ease-out both}
+#oxideBattleArena .oxide-fighter-card.is-defeated .oxide-fighter-character-art img{animation:oxideLoserFall 1.05s cubic-bezier(.3,.05,.7,.3) both}
+#oxideBattleArena.is-finishing .oxide-arena-vsline{opacity:.3;transition:opacity .5s}
+#oxideBattleResult:not([hidden]) .oxide-result-shell{animation:oxideResultReveal .72s cubic-bezier(.18,.8,.22,1) both}
+#oxideBattleResult:not([hidden]) .oxide-result-emblem{animation:oxideResultMedal 1.1s ease-out both}
+#oxideBattleResult:not([hidden]) .oxide-result-player{animation:oxideResultPlayerIn .65s ease-out both}
+#oxideBattleResult:not([hidden]) .oxide-result-player.enemy{animation-delay:.12s}
+@keyframes oxideSearchGridDrift{from{transform:translate3d(-2%,0,0)}to{transform:translate3d(2%,2%,0)}}
+@keyframes oxideSearchBadgePulse{0%,100%{box-shadow:0 0 12px rgba(125,77,255,.14)}50%{box-shadow:0 0 28px rgba(125,77,255,.5)}}
+@keyframes oxidePlayerCardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes oxideOpponentScan{from{transform:rotate(0deg) scale(.96);opacity:.8}to{transform:rotate(360deg) scale(1.12);opacity:.2}}
+@keyframes oxideVsPulse{0%,100%{transform:scale(.92);filter:brightness(.9)}50%{transform:scale(1.12);filter:brightness(1.5)}}
+@keyframes oxideSearchProgress{0%{width:12%;transform:translateX(-10%)}55%{width:78%;transform:translateX(12%)}100%{width:42%;transform:translateX(125%)}}
+@keyframes oxideWarriorIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-1deg)}}
+@keyframes oxideWarriorAttackPose{0%,100%{transform:translateX(0) scale(1)}28%{transform:translateX(16px) rotate(-5deg) scale(1.07)}52%{transform:translateX(28px) rotate(3deg) scale(1.1)}78%{transform:translateX(-4px) scale(.98)}}
+@keyframes oxideWarriorHitPose{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-18px) rotate(-7deg)}60%{transform:translateX(-8px) rotate(3deg)}}
+@keyframes oxideSlashFlash{0%{transform:rotate(-24deg) scaleX(0);opacity:0}35%{transform:rotate(-24deg) scaleX(1);opacity:1}100%{transform:rotate(-24deg) scaleX(.2);opacity:0}}
+@keyframes oxideCardImpact{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}}
+@keyframes oxideArenaShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+@keyframes oxideRedEnter{0%{opacity:.2;transform:translateX(-95px) scale(.72)}68%{opacity:1;transform:translateX(12px) scale(1.06)}100%{transform:translateX(0) scale(1)}}
+@keyframes oxideBlueEnter{0%{opacity:.2;transform:translateX(95px) scale(.72)}68%{opacity:1;transform:translateX(-12px) scale(1.06)}100%{transform:translateX(0) scale(1)}}
+@keyframes oxideWinnerRise{0%{transform:translateY(0) scale(1)}55%{transform:translateY(-14px) scale(1.08)}100%{transform:translateY(-9px) scale(1.04)}}
+@keyframes oxideLoserFall{0%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-5px) rotate(-5deg) scale(1.02)}100%{transform:translateY(20px) rotate(78deg) scale(.78);filter:grayscale(1) brightness(.55);opacity:.45}}
+@keyframes oxideResultReveal{0%{opacity:0;transform:translateY(28px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes oxideResultMedal{0%{transform:rotateY(90deg) scale(.6);opacity:0}65%{transform:rotateY(-12deg) scale(1.12);opacity:1}100%{transform:rotateY(0) scale(1)}}
+@keyframes oxideResultPlayerIn{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ #oxideBattleSearchOverlay::before,#oxideBattleSearchOverlay .oxide-matchmaking-heading>span,#oxideBattleSearchOverlay .oxide-matchmaking-player,#oxideBattleSearchOverlay .oxide-matchmaking-blue .oxide-matchmaking-avatar::after,#oxideBattleSearchOverlay .oxide-matchmaking-vs,#oxideBattleSearchOverlay .oxide-matchmaking-track span,#oxideBattleArena .oxide-fighter-character-art img{animation:none!important}
+}
+</style>
+
 </body>
 </html>
 
