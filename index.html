@@ -8273,10 +8273,12 @@ function setArenaFighter(team,fighter,hp){
  const strength=document.getElementById(p+"Strength");if(strength)strength.textContent=Math.round(Number(fighter.strength)||0);
  const weapon=document.getElementById(p+"Weapon");if(weapon)weapon.textContent="⚔ "+(fighter.weaponName||"بدون سلاح");
 }
-function showArenaDamage(team,amount){
- const p=team==="red"?"oxideRed":"oxideBlue",popup=document.getElementById(p+"Damage"),card=document.getElementById(team==="red"?"oxideFighterRed":"oxideFighterBlue");if(!popup)return;
- popup.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/><path d="m14 7-3 4 2 2-3 4"/></svg><b>−'+Math.max(0,Number(amount)||0)+'</b>';
- popup.classList.remove("is-visible");void popup.offsetWidth;popup.classList.add("is-visible");if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");}
+function showArenaDamage(team,amount,attackerTeam){
+ const p=team==="red"?"oxideRed":"oxideBlue",popup=document.getElementById(p+"Damage"),card=document.getElementById(team==="red"?"oxideFighterRed":"oxideFighterBlue"),art=document.querySelector("#"+(team==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");
+ if(popup){popup.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.6 0L12 6l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/><path d="m14 7-3 4 2 2-3 4"/></svg><b>−'+Math.max(0,Number(amount)||0)+'</b>';popup.classList.remove("is-visible");void popup.offsetWidth;popup.classList.add("is-visible");}
+ if(card){card.classList.remove("is-hit");void card.offsetWidth;card.classList.add("is-hit");}
+ if(art){art.classList.remove("is-recoiling");void art.offsetWidth;art.classList.add("is-recoiling");setTimeout(()=>art.classList.remove("is-recoiling"),620);}
+ if(attackerTeam){const attackerArt=document.querySelector("#"+(attackerTeam==="red"?"oxideFighterRed":"oxideFighterBlue")+" .oxide-fighter-character-art");if(attackerArt){attackerArt.classList.remove("is-attacking");void attackerArt.offsetWidth;attackerArt.classList.add("is-attacking");setTimeout(()=>attackerArt.classList.remove("is-attacking"),760);}}
 }
 function renderArenaLog(events,red,blue){
  const log=document.getElementById("oxideBattleLog"),count=document.getElementById("oxideBattleLogCount");if(!log)return;if(count)count.textContent=(events.length||0)+" HITS";
@@ -8370,10 +8372,10 @@ function renderArenaSnapshot(s){
  if(s.status==="completed"){oxideBattleFinished=true;arena.classList.add("is-finished");if(status)status.textContent=s.winnerUserId===s.you.userId?"🏆 فزت!":"انتهت المعركة";renderBattleResult(s);}
  else if(status)status.textContent=s.attackerUserId===s.you.userId?"دورك القادم":"الخصم يستعد للهجوم";
  renderArenaLog(s.events||[],s.red,s.blue);
- (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage);oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
+ (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage,e.attackerUserId===s.red.userId?"red":"blue");oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
 }
 async function pollBattleArena(){if(!oxideBattleCurrentMatchId||oxideBattleFinished)return;try{const s=await oxideBattleRequest(oxideBattleCurrentMatchId);renderArenaSnapshot(s);}catch(e){const n=document.getElementById("oxideArenaStatus");if(n)n.textContent="جارٍ إعادة الاتصال...";}if(!oxideBattleFinished)oxideBattlePollId=setTimeout(pollBattleArena,1000);}
-function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished");arena.hidden=false;document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
+function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished");arena.classList.remove("is-entering");void arena.offsetWidth;arena.classList.add("is-entering");setTimeout(()=>arena.classList.remove("is-entering"),1050);arena.hidden=false;document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
 document.getElementById("oxideArenaClose").addEventListener("click",()=>{if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattlePollId=null;arena.hidden=true;document.body.classList.remove("oxide-battle-mode");});
 async function pollBattleSearch(){
    if(!battleSearchActive)return;
@@ -8962,6 +8964,24 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 </style>
 
 
+
+<style id="oxide-battle-character-motion-v1">
+/* Character motion: arena entrance, forward strike, and impact recoil. */
+#oxideBattleArena .oxide-fighter-character-art{position:relative;will-change:transform;transform:translateX(0);transition:transform .22s ease}
+#oxideBattleArena.is-entering #oxideFighterRed .oxide-fighter-character-art{animation:oxideRedEnter .82s cubic-bezier(.2,.8,.25,1) both}
+#oxideBattleArena.is-entering #oxideFighterBlue .oxide-fighter-character-art{animation:oxideBlueEnter .82s cubic-bezier(.2,.8,.25,1) both}
+#oxideFighterRed .oxide-fighter-character-art.is-attacking{animation:oxideRedStrike .68s cubic-bezier(.2,.75,.25,1) both}
+#oxideFighterBlue .oxide-fighter-character-art.is-attacking{animation:oxideBlueStrike .68s cubic-bezier(.2,.75,.25,1) both}
+#oxideFighterRed .oxide-fighter-character-art.is-recoiling{animation:oxideRedRecoil .55s ease-out both}
+#oxideFighterBlue .oxide-fighter-character-art.is-recoiling{animation:oxideBlueRecoil .55s ease-out both}
+@keyframes oxideRedEnter{0%{opacity:.35;transform:translateX(-65px) scale(.88)}72%{opacity:1;transform:translateX(8px) scale(1.035)}100%{transform:translateX(0) scale(1)}}
+@keyframes oxideBlueEnter{0%{opacity:.35;transform:translateX(65px) scale(.88)}72%{opacity:1;transform:translateX(-8px) scale(1.035)}100%{transform:translateX(0) scale(1)}}
+@keyframes oxideRedStrike{0%,100%{transform:translateX(0) scale(1)}28%{transform:translateX(27px) scale(1.055)}48%{transform:translateX(34px) scale(1.08)}72%{transform:translateX(-5px) scale(.99)}}
+@keyframes oxideBlueStrike{0%,100%{transform:translateX(0) scale(1)}28%{transform:translateX(-27px) scale(1.055)}48%{transform:translateX(-34px) scale(1.08)}72%{transform:translateX(5px) scale(.99)}}
+@keyframes oxideRedRecoil{0%,100%{transform:translateX(0)}35%{transform:translateX(-15px) rotate(-2deg)}65%{transform:translateX(-7px) rotate(1deg)}}
+@keyframes oxideBlueRecoil{0%,100%{transform:translateX(0)}35%{transform:translateX(15px) rotate(2deg)}65%{transform:translateX(7px) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){#oxideBattleArena.is-entering .oxide-fighter-character-art,#oxideBattleArena .oxide-fighter-character-art.is-attacking,#oxideBattleArena .oxide-fighter-character-art.is-recoiling{animation:none!important}}
+</style>
 </body>
 </html>
 
