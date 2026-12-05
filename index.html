@@ -4164,6 +4164,7 @@ async function loadUserId(){
     const value=document.getElementById("userIdValue");if(value)value.textContent=userDisplayId;
     renderAccountProfile();
     const panel=document.getElementById("oxideBrowserLogin");if(panel)panel.hidden=true;
+    if(document.body.classList.contains("oxide-warrior-home-active"))loadOxideHomeBalance();
     return true;
    }
    showBrowserLoginWidget();
@@ -4183,6 +4184,7 @@ async function loadUserId(){
   document.body.classList.add("telegram-authorized");
   document.getElementById("userIdValue").textContent=userDisplayId;renderAccountProfile();
   const authButton=document.getElementById("authOpenButton");if(authButton)authButton.textContent="✓ Telegram";
+  if(document.body.classList.contains("oxide-warrior-home-active"))loadOxideHomeBalance();
   return true;
  }catch(error){
   console.error("Telegram login diagnostic:",error);
@@ -4196,6 +4198,7 @@ document.addEventListener("visibilitychange",()=>{
   const tg=window.Telegram&&window.Telegram.WebApp;
   const id=String(tg?.initDataUnsafe?.user?.id||"");
   if(id&&oxideAuthenticatedTelegramId&&id!==oxideAuthenticatedTelegramId)loadUserId();
+  if(document.body.classList.contains("oxide-warrior-home-active"))loadOxideHomeBalance();
  }
 });
 async function copyUserId(){if(!userDisplayId)await loadUserId();if(!userDisplayId)return;try{await navigator.clipboard.writeText(userDisplayId);const label=document.getElementById("copyIdButtonText");if(label){label.textContent=currentLanguage==="ru"?"Скопировано":currentLanguage==="ar"?"تم النسخ":"Copied";setTimeout(()=>{label.textContent=t("copyId")},1800)}}catch(error){document.getElementById("userIdValue").textContent=userDisplayId}}
