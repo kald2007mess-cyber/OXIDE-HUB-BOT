@@ -11086,3 +11086,16 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
   bottom:calc(12% - 15px + 50px)!important;
 }
 </style>
+<style id="oxide-arena-character-horizontal-spacing">
+/* Move the left fighter 40px left and the right fighter 40px right. */
+#oxideBattleArena .oxide-live-fighter.red .oxide-live-character{
+  left:-40px!important;right:auto!important;
+}
+#oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{
+  right:-40px!important;left:auto!important;
+}
+@media(max-width:420px){
+  #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{left:-40px!important}
+  #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{right:-40px!important}
+}
+</style>
