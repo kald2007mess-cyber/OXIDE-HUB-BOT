@@ -50,6 +50,12 @@ export async function onRequestPost({request,env}){
    await env.DB.prepare("INSERT INTO oxide_user_warrior_equipped_weapon(user_uuid,weapon_id,updated_at) VALUES(?,?,?) ON CONFLICT(user_uuid) DO UPDATE SET weapon_id=excluded.weapon_id,updated_at=excluded.updated_at").bind(userId,id,now).run();
    return json({success:true,equippedWeaponId:id});
   }
+  if(action==="unequip"){
+   const current=await env.DB.prepare("SELECT weapon_id FROM oxide_user_warrior_equipped_weapon WHERE user_uuid=? AND weapon_id=?").bind(userId,id).first();
+   if(!current)return json({success:false,error:"WEAPON_NOT_EQUIPPED"},409);
+   await env.DB.prepare("DELETE FROM oxide_user_warrior_equipped_weapon WHERE user_uuid=? AND weapon_id=?").bind(userId,id).run();
+   return json({success:true,equippedWeaponId:""});
+  }
   return json({success:false,error:"INVALID_ACTION"},400);
  }catch(e){console.error("warrior weapon action",e);return json({success:false,error:"ACTION_FAILED"},500);}
 }
