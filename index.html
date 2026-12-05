@@ -8174,7 +8174,7 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      const actions=document.createElement("div");actions.className="oxide-published-warrior-actions";
      const action=document.createElement("button");action.type="button";
      if(warriorWeaponOwned.has(item.id)){
-       if(warriorEquippedWeaponId===item.id){action.textContent="مجهز حالياً";action.className="oxide-warrior-equip";action.disabled=true;}
+       if(warriorEquippedWeaponId===item.id){action.textContent="إلغاء التجهيز";action.className="oxide-warrior-unequip";action.onclick=()=>window.oxideUnequipWarriorWeapon(item.id);}
        else{action.textContent="تجهيز";action.className="oxide-warrior-equip";action.onclick=()=>window.oxideEquipWarriorWeapon(item.id);}
      }else{
        action.textContent="💜 "+Number(item.pointsPrice||0).toLocaleString()+" OXIDE COINS";action.className="oxide-warrior-locked";action.onclick=()=>window.oxideBuyWarriorWeapon(item.id,item.name);
@@ -8215,6 +8215,16 @@ body.oxide-warrior-home-active .oxide-warrior-edge-toggle{display:flex!important
      const response=await fetch("/api/warrior-weapons",{method:"POST",credentials:"same-origin",body:form});
      const result=await response.json();
      if(!response.ok||!result.success)throw new Error(result.error||"تعذر تجهيز السلاح");
+     await refreshWarriorWeapons();
+   }catch(error){alert(error.message);}
+ };
+ window.oxideUnequipWarriorWeapon=async function(id){
+   try{
+     if(typeof loadUserId!=="function"||!await loadUserId())throw new Error("TELEGRAM_SESSION_REQUIRED");
+     const form=new FormData();form.append("action","unequip");form.append("id",id);
+     const response=await fetch("/api/warrior-weapons",{method:"POST",credentials:"same-origin",body:form});
+     const result=await response.json();
+     if(!response.ok||!result.success)throw new Error(result.error||"تعذر إلغاء تجهيز السلاح");
      await refreshWarriorWeapons();
    }catch(error){alert(error.message);}
  };
@@ -9044,7 +9054,7 @@ body.oxide-warrior-home-active #oxideWarriorEdgeToggle.oxide-warrior-edge-toggle
  "عادي":["Common","Обычный"],"غير شائع":["Uncommon","Необычный"],"نادر":["Rare","Редкий"],"نادر جداً":["Very Rare","Очень редкий"],"ملحمي":["Epic","Эпический"],"أسطوري":["Legendary","Легендарный"],"ماسي":["Diamond","Алмазный"],
  "بيد واحدة":["One-handed","Одной рукой"],"بكلتا اليدين":["Two-handed","Двумя руками"],"بيد واحدة + على الكتف":["One hand + shoulder","Одной рукой + на плече"],
  "لا توجد أسلحة منشورة في هذا التصنيف حالياً.":["No weapons are published in this category yet.","В этой категории пока нет опубликованного оружия."],
- "مجهز حالياً":["Equipped","Экипировано"],"تجهيز":["Equip","Экипировать"],"شراء":["Buy","Купить"],
+ "مجهز حالياً":["Equipped","Экипировано"],"تجهيز":["Equip","Экипировать"],"إلغاء التجهيز":["Unequip","Снять"],"شراء":["Buy","Купить"],
  "شروط فتح معركة ⛔":["Battle unlock requirements ⛔","Условия открытия битвы ⛔"],
  "يجب أن يصل مستواك إلى":["You must reach level","Вы должны достичь уровня"],
  "على الأقل.":["at least.","как минимум."],
