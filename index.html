@@ -5803,7 +5803,7 @@ async function loadMissionStatus(){
     const balance = document.getElementById("missionsBalance");
     if(balance) balance.textContent = points.toLocaleString();const missionTop=document.getElementById("missionTopBalance");if(missionTop)missionTop.textContent=points.toLocaleString();
 
-    missionData = Array.isArray(data.missions) ? data.missions.filter(item => item.status !== "pending") : [];
+    missionData = Array.isArray(data.missions) ? data.missions.filter(item => item.status !== "pending" && item.platform !== "telegram_join") : [];
     missionSubmissionHistory = Array.isArray(data.submissions) ? data.submissions : [];
     renderMissionHistory();
     const availableCount = missionData.filter(item => item.status !== "approved").length;
