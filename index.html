@@ -2854,7 +2854,8 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 @media(max-width:600px){
   body{
     min-height:100dvh!important;
-    background-size:100% 100dvh!important;
+    /* End the background immediately above the fixed bottom navigation. */
+    background-size:100% calc(100dvh - 94px - env(safe-area-inset-bottom))!important;
     background-position:center top!important;
     background-attachment:scroll!important;
   }
