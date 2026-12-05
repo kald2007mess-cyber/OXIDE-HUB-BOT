@@ -8396,7 +8396,7 @@ function setArenaFighter(team,fighter,hp){
  if(liveHp)liveHp.textContent=Math.round(current);
  if(liveDef)liveDef.textContent=Math.round(Number(fighter.defense)||0);
  if(liveStr)liveStr.textContent=Math.round(Number(fighter.strength)||0);
- if(liveCharacter){liveCharacter.src=fighter.imageUrl||"/character.gif";liveCharacter.alt=fighter.characterName||"Warrior";liveCharacter.onerror=()=>{liveCharacter.src="/character.gif";};}
+ if(liveCharacter){const base=fighter.imageUrl||"/character.gif";liveCharacter.dataset.oxideBaseSrc=base;if(Number(liveCharacter.dataset.oxideAttackUntil||0)<=Date.now()&&liveCharacter.getAttribute("src")!==base)liveCharacter.src=base;liveCharacter.alt=fighter.characterName||"Warrior";liveCharacter.onerror=()=>{if(Number(liveCharacter.dataset.oxideAttackUntil||0)<=Date.now())liveCharacter.src="/character.gif";};}
 }
 function showArenaDamage(team,amount,attackerTeam){
  const target=String(team||"").toLowerCase()==="red"?"red":"blue";
@@ -8456,6 +8456,33 @@ function showArenaDamage(team,amount,attackerTeam){
      {transform:"translateX("+(target==="red"?-8:8)+"px) rotate(2deg)",offset:.62},
      {transform:"translateX(0) rotate(0)"}
    ],{duration:570,easing:"ease-out"});
+ }
+}
+function showLiveArenaAttack(attackerTeam,targetTeam,amount){
+ const attacker=attackerTeam==="red"?"red":"blue";
+ const target=targetTeam==="red"?"red":"blue";
+ const image=document.getElementById(attacker==="red"?"oxideLiveRedCharacter":"oxideLiveBlueCharacter");
+ const arena=document.getElementById("oxideBattleArena");
+ if(image){
+   const base=image.dataset.oxideBaseSrc||image.getAttribute("src")||"/character.gif";
+   const attackGif="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/e7c66d8ed3d35febfa40d2b3b23e5d858fdb8137/BATTLE/file_0000000089888246868863c396fbb061.gif";
+   const until=Date.now()+1250;
+   image.dataset.oxideAttackUntil=String(until);
+   image.src=attackGif;
+   image.animate([{translate:"0 0"},{translate:(attacker==="red"?"58px":"-58px")+" -5px",offset:.42},{translate:(attacker==="red"?"72px":"-72px")+" 0",offset:.58},{translate:"0 0"}],{duration:900,easing:"cubic-bezier(.2,.75,.25,1)"});
+   setTimeout(()=>{if(Number(image.dataset.oxideAttackUntil)<=Date.now()){image.src=image.dataset.oxideBaseSrc||base;image.dataset.oxideAttackUntil="0";}},1300);
+ }
+ if(arena){
+   let hit=arena.querySelector(".oxide-live-hit-number");
+   if(!hit){hit=document.createElement("div");hit.className="oxide-live-hit-number";arena.appendChild(hit);}
+   hit.className="oxide-live-hit-number "+target;
+   hit.textContent="−💔"+Math.max(0,Number(amount)||0);
+   hit.style.left=target==="red"?"23%":"77%";
+   hit.classList.remove("show");void hit.offsetWidth;hit.classList.add("show");
+   const targetImage=document.getElementById(target==="red"?"oxideLiveRedCharacter":"oxideLiveBlueCharacter");
+   if(targetImage){targetImage.animate([{filter:"brightness(1) saturate(1)",translate:"0 0"},{filter:"brightness(2.2) saturate(1.8)",translate:(target==="red"?"-8px":"8px")+" 2px"},{filter:"brightness(1) saturate(1)",translate:"0 0"}],{duration:480,easing:"ease-out"});}
+   arena.classList.remove("oxide-live-impact");void arena.offsetWidth;arena.classList.add("oxide-live-impact");
+   setTimeout(()=>arena.classList.remove("oxide-live-impact"),420);
  }
 }
 function renderArenaLog(events,red,blue){
@@ -8563,7 +8590,7 @@ function renderArenaSnapshot(s){
  }
  else if(status)status.textContent=s.attackerUserId===s.you.userId?"دورك القادم":"الخصم يستعد للهجوم";
  renderArenaLog(s.events||[],s.red,s.blue);
- (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage,e.attackerUserId===s.red.userId?"red":"blue");oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
+ (s.events||[]).forEach(e=>{if(Number(e.turnNo)>oxideBattleLastTurn){showArenaDamage(e.targetUserId===s.red.userId?"red":"blue",e.damage,e.attackerUserId===s.red.userId?"red":"blue");showLiveArenaAttack(e.attackerUserId===s.red.userId?"red":"blue",e.targetUserId===s.red.userId?"red":"blue",e.damage);oxideBattleLastTurn=Math.max(oxideBattleLastTurn,Number(e.turnNo));}});
 }
 async function pollBattleArena(){if(!oxideBattleCurrentMatchId||oxideBattleFinished)return;try{const s=await oxideBattleRequest(oxideBattleCurrentMatchId);renderArenaSnapshot(s);}catch(e){const n=document.getElementById("oxideArenaStatus");if(n)n.textContent="جارٍ إعادة الاتصال...";}if(!oxideBattleFinished)oxideBattlePollId=setTimeout(pollBattleArena,1000);}
 function openBattleArena(id){if(!id)return;if(oxideBattlePollId)clearTimeout(oxideBattlePollId);oxideBattleCurrentMatchId=id;oxideBattleLastTurn=0;oxideBattleFinished=false;arena.classList.remove("is-finished","is-entering","is-finishing");arena.querySelectorAll(".is-defeated,.is-victorious,.is-hit,.is-impact").forEach(node=>node.classList.remove("is-defeated","is-victorious","is-hit","is-impact"));arena.hidden=false;void arena.offsetWidth;arena.classList.add("is-entering");setTimeout(()=>arena.classList.remove("is-entering"),1350);document.getElementById("oxideBattleLog").innerHTML='<div class="oxide-log-empty">جارٍ الاتصال بساحة المعركة...</div>';pollBattleArena();}
@@ -9378,6 +9405,15 @@ body:has(#oxideBattleResult:not([hidden])) #oxideRandomBattleTopButton{
 </style>
 
 <script src="/BATTLE/SAMURAI/rig.js?v=2"></script>
+<style id="oxide-live-gif-special-attack">
+#oxideBattleArena .oxide-live-fighter.red .oxide-live-character{transform:scale(1.17)!important}
+#oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{transform:scale(-1.17,1.17)!important}
+#oxideBattleArena .oxide-live-hit-number{position:absolute;top:54%;z-index:20;min-width:92px;padding:8px 12px;border:1px solid rgba(255,85,125,.95);border-radius:22px;background:rgba(12,4,20,.94);color:#fff;font:1000 19px Arial,sans-serif;text-align:center;text-shadow:0 0 8px #ff315e;box-shadow:0 0 14px rgba(255,30,90,.8);opacity:0;pointer-events:none;transform:translate(-50%,14px) scale(.7)}
+#oxideBattleArena .oxide-live-hit-number.show{animation:oxideLiveDamageFloat 1.05s ease-out forwards}
+@keyframes oxideLiveDamageFloat{0%{opacity:0;transform:translate(-50%,14px) scale(.65)}15%{opacity:1;transform:translate(-50%,-3px) scale(1.12)}28%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-32px) scale(.95)}}
+#oxideBattleArena.oxide-live-impact{animation:oxideLiveArenaShake .32s ease}
+@keyframes oxideLiveArenaShake{0%,100%{translate:0 0}25%{translate:-3px 1px}50%{translate:3px -1px}75%{translate:-2px 0}}
+</style>
 </body>
 </html>
 
