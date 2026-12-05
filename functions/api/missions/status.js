@@ -40,6 +40,24 @@ async function ensureTables(DB) {
   ).run();
 
   await DB.prepare(`
+    INSERT INTO oxide_admin_missions
+      (title,description,platform,target_url,reward_points,enabled,created_at)
+    SELECT ?,?,?,?,?,1,?
+    WHERE NOT EXISTS (
+      SELECT 1 FROM oxide_admin_missions
+      WHERE platform='telegram_join' AND target_url=?
+    )
+  `).bind(
+    "Join OXIDE BETA HUB",
+    "Subscribe to @oxidebeta_hub to unlock OXIDE HUB.",
+    "telegram_join",
+    "https://t.me/oxidebeta_hub",
+    0,
+    Math.floor(Date.now()/1000),
+    "https://t.me/oxidebeta_hub"
+  ).run();
+
+  await DB.prepare(`
     CREATE TABLE IF NOT EXISTS telegram_channel_claims (
       user_id TEXT NOT NULL,
       mission_id INTEGER NOT NULL,
