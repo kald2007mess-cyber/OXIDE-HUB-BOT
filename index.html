@@ -8462,39 +8462,64 @@ function showLiveArenaAttack(attackerTeam,targetTeam,amount){
  const attacker=attackerTeam==="red"?"red":"blue";
  const target=targetTeam==="red"?"red":"blue";
  const image=document.getElementById(attacker==="red"?"oxideLiveRedCharacter":"oxideLiveBlueCharacter");
+ const targetImage=document.getElementById(target==="red"?"oxideLiveRedCharacter":"oxideLiveBlueCharacter");
  const arena=document.getElementById("oxideBattleArena");
+ const impactDelay=520;
+ const attackDuration=820;
  if(image){
    const base=image.dataset.oxideBaseSrc||image.getAttribute("src")||"/character.gif";
    const attackGif="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/e7c66d8ed3d35febfa40d2b3b23e5d858fdb8137/BATTLE/file_0000000089888246868863c396fbb061.gif";
    const attackToken=String(Date.now())+"-"+Math.random().toString(36).slice(2);
    image.dataset.oxideAttackToken=attackToken;
+   image.dataset.oxideAttackUntil=String(Date.now()+attackDuration+150);
    image.dataset.oxideBaseSrc=base;
    image.src=attackGif;
    if(image.animate){
      image.getAnimations().forEach(a=>a.cancel());
-     image.animate([{translate:"0 0"},{translate:(attacker==="red"?"58px":"-58px")+" -5px",offset:.42},{translate:(attacker==="red"?"72px":"-72px")+" 0",offset:.58}],{duration:620,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+     image.animate([
+       {translate:"0 0",offset:0},
+       {translate:(attacker==="red"?"48px":"-48px")+" -5px",offset:.48},
+       {translate:(attacker==="red"?"62px":"-62px")+" 0",offset:.64},
+       {translate:(attacker==="red"?"62px":"-62px")+" 0",offset:1}
+     ],{duration:impactDelay,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
    }
-   /* End the attack pose exactly at the impact beat, then restore the idle fighter. */
+   /* Impact and damage feedback are triggered together at the contact moment. */
    setTimeout(()=>{
      if(image.dataset.oxideAttackToken!==attackToken)return;
+     if(arena){
+       let hit=arena.querySelector(".oxide-live-hit-number");
+       if(!hit){hit=document.createElement("div");hit.className="oxide-live-hit-number";arena.appendChild(hit);}
+       hit.className="oxide-live-hit-number "+target;
+       hit.textContent="−💔"+Math.max(0,Number(amount)||0);
+       hit.style.left=target==="red"?"23%":"77%";
+       hit.classList.remove("show");void hit.offsetWidth;hit.classList.add("show");
+       arena.classList.remove("oxide-live-impact");void arena.offsetWidth;arena.classList.add("oxide-live-impact");
+       setTimeout(()=>arena.classList.remove("oxide-live-impact"),420);
+     }
+     if(targetImage&&targetImage.animate){
+       targetImage.animate([
+         {filter:"brightness(1) saturate(1)",translate:"0 0"},
+         {filter:"brightness(2.2) saturate(1.8)",translate:(target==="red"?"-8px":"8px")+" 2px"},
+         {filter:"brightness(1) saturate(1)",translate:"0 0"}
+       ],{duration:430,easing:"ease-out"});
+     }
+   },impactDelay);
+   setTimeout(()=>{
+     if(image.dataset.oxideAttackToken!==attackToken)return;
+     if(image.animate){
+       image.getAnimations().forEach(a=>a.cancel());
+       image.animate([
+         {translate:(attacker==="red"?"62px":"-62px")+" 0"},
+         {translate:"0 0"}
+       ],{duration:300,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+     }
      image.src=image.dataset.oxideBaseSrc||base;
      image.dataset.oxideAttackToken="";
-     if(image.animate)image.animate([{translate:(attacker==="red"?"72px":"-72px")+" 0"},{translate:"0 0"}],{duration:180,easing:"ease-out",fill:"forwards"});
-   },650);
- }
- if(arena){
-   let hit=arena.querySelector(".oxide-live-hit-number");
-   if(!hit){hit=document.createElement("div");hit.className="oxide-live-hit-number";arena.appendChild(hit);}
-   hit.className="oxide-live-hit-number "+target;
-   hit.textContent="−💔"+Math.max(0,Number(amount)||0);
-   hit.style.left=target==="red"?"23%":"77%";
-   hit.classList.remove("show");void hit.offsetWidth;hit.classList.add("show");
-   const targetImage=document.getElementById(target==="red"?"oxideLiveRedCharacter":"oxideLiveBlueCharacter");
-   if(targetImage){targetImage.animate([{filter:"brightness(1) saturate(1)",translate:"0 0"},{filter:"brightness(2.2) saturate(1.8)",translate:(target==="red"?"-8px":"8px")+" 2px"},{filter:"brightness(1) saturate(1)",translate:"0 0"}],{duration:480,easing:"ease-out"});}
-   arena.classList.remove("oxide-live-impact");void arena.offsetWidth;arena.classList.add("oxide-live-impact");
-   setTimeout(()=>arena.classList.remove("oxide-live-impact"),420);
+     image.dataset.oxideAttackUntil="0";
+   },attackDuration);
  }
 }
+
 function renderArenaLog(events,red,blue){
  const log=document.getElementById("oxideBattleLog"),count=document.getElementById("oxideBattleLogCount");if(!log)return;if(count)count.textContent=(events.length||0)+" HITS";
  if(!events.length){log.innerHTML='<div class="oxide-log-empty">بانتظار أول ضربة...</div>';return;}
