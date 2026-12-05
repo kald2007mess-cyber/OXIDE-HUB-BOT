@@ -11224,12 +11224,12 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
   });
  }
  async function load(){
-  const response=await fetch("/api/missions/status",{credentials:"same-origin",cache:"no-store"});
+  const response=await fetch("/api/subscription/check",{credentials:"same-origin",cache:"no-store"});
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.error||"STATUS_FAILED");
-  missionRows=(data.missions||[]).filter(m=>channels.some(c=>c.url===m.targetUrl));
+  missionRows=(data.channels||[]).map((c,i)=>({id:i+1,targetUrl:c.url,status:c.joined?"approved":"not_submitted"}));
   render();
-  return channels.every(c=>missionRows.some(m=>m.targetUrl===c.url&&m.status==="approved"));
+  return data.subscribed===true;
  }
  async function verify(){
   if(busy)return;busy=true;verifyButton.disabled=true;verifyButton.textContent=copy.checking;message.textContent="";
