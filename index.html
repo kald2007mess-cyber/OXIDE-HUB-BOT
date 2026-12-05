@@ -3059,7 +3059,7 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 <div class="oxide-live-fighter red" aria-label="بيانات اللاعب الأول">
   <img class="oxide-live-avatar" id="oxideLiveRedAvatar" alt="صورة اللاعب">
   <div class="oxide-live-name" id="oxideLiveRedName">جاري تحميل اللاعب...</div>
-  <div class="oxide-live-level" id="oxideLiveRedLevel"></div>
+  <div class="oxide-live-healthbar purple" role="progressbar" aria-label="صحة اللاعب" aria-valuemin="0" aria-valuemax="100"><div id="oxideLiveRedHealthFill"></div><b id="oxideLiveRedHealthText">-- / --</b></div>
   <div class="oxide-live-stats">
     <div><b id="oxideLiveRedHp">--</b></div>
     <div><b id="oxideLiveRedDef">--</b></div>
@@ -3070,7 +3070,7 @@ body:has(#oxideStartupSplash:not(.is-hidden)) #oxideWarriorEdgeToggle{
 <div class="oxide-live-fighter blue" aria-label="بيانات اللاعب الثاني">
   <img class="oxide-live-avatar" id="oxideLiveBlueAvatar" alt="صورة اللاعب">
   <div class="oxide-live-name" id="oxideLiveBlueName">جاري تحميل الخصم...</div>
-  <div class="oxide-live-level" id="oxideLiveBlueLevel"></div>
+  <div class="oxide-live-healthbar blue" role="progressbar" aria-label="صحة الخصم" aria-valuemin="0" aria-valuemax="100"><div id="oxideLiveBlueHealthFill"></div><b id="oxideLiveBlueHealthText">-- / --</b></div>
   <div class="oxide-live-stats">
     <div><b id="oxideLiveBlueHp">--</b></div>
     <div><b id="oxideLiveBlueDef">--</b></div>
@@ -8387,7 +8387,12 @@ function setArenaFighter(team,fighter,hp){
  const liveCharacter=document.getElementById("oxideLive"+side+"Character");
  if(liveName)liveName.textContent=fighter.username?("@"+String(fighter.username).replace(/^@/,"")):(fighter.name||"لاعب OXIDE");
  if(liveAvatar){liveAvatar.src=fighter.photoUrl||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23101b38'/%3E%3Ccircle cx='50' cy='37' r='19' fill='%2396b9ed'/%3E%3Cpath d='M13 96c3-25 17-37 37-37s34 12 37 37' fill='%2396b9ed'/%3E%3C/svg%3E";liveAvatar.alt=fighter.name||fighter.username||"Player";liveAvatar.onerror=()=>{liveAvatar.removeAttribute("src");};}
- if(liveLevel)liveLevel.textContent=formatWarriorLevel(fighter,true);
+ if(liveLevel)liveLevel.textContent="";
+ const healthFill=document.getElementById("oxideLive"+side+"HealthFill");
+ const healthText=document.getElementById("oxideLive"+side+"HealthText");
+ const healthPercent=Math.max(0,Math.min(100,current/maxHp*100));
+ if(healthFill)healthFill.style.width=healthPercent+"%";
+ if(healthText)healthText.textContent=Math.round(current)+" / "+Math.round(maxHp);
  if(liveHp)liveHp.textContent=Math.round(current);
  if(liveDef)liveDef.textContent=Math.round(Number(fighter.defense)||0);
  if(liveStr)liveStr.textContent=Math.round(Number(fighter.strength)||0);
@@ -10988,5 +10993,41 @@ body.oxide-warrior-home-active #oxideHomeBalance{display:flex}
  #oxideBattleArena .oxide-live-character{width:58%!important;height:44%!important;bottom:calc(12% - 15px)!important}
  #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{left:0!important}
  #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{right:0!important}
+}
+</style>
+<style id="oxide-arena-healthbar-and-character-balance">
+/* Replace the baked-in EXP line with a real, live health bar. */
+#oxideBattleArena .oxide-live-healthbar{
+ position:absolute!important;top:18.5%!important;width:29%!important;height:2.8%!important;
+ border:2px solid rgba(255,255,255,.88)!important;border-radius:5px!important;overflow:hidden!important;
+ background:rgba(4,5,18,.94)!important;box-shadow:0 0 9px currentColor!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+}
+#oxideBattleArena .oxide-live-healthbar.purple{left:3.5%!important;color:#d94cff!important;border-color:#e05aff!important}
+#oxideBattleArena .oxide-live-healthbar.blue{right:3.5%!important;color:#35aaff!important;border-color:#35aaff!important}
+#oxideBattleArena .oxide-live-healthbar>div{
+ position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:100%;
+ background:linear-gradient(90deg,#8e18ed,#df4cff)!important;transition:width .25s ease!important;
+}
+#oxideBattleArena .oxide-live-healthbar.blue>div{background:linear-gradient(90deg,#0878ef,#38c7ff)!important}
+#oxideBattleArena .oxide-live-healthbar>b{
+ position:relative!important;z-index:1!important;color:#fff!important;font-size:clamp(9px,2.5vw,14px)!important;
+ font-weight:900!important;text-shadow:0 1px 3px #000!important;white-space:nowrap!important;
+}
+/* Cover the artwork's decorative stat emojis; show only the live values. */
+#oxideBattleArena .oxide-live-stats{
+ background:rgba(5,7,22,.96)!important;border:1px solid rgba(255,255,255,.65)!important;
+ border-radius:7px!important;box-shadow:0 0 9px rgba(95,110,255,.35)!important;
+}
+#oxideBattleArena .oxide-live-stats>div{background:transparent!important}
+#oxideBattleArena .oxide-live-stats b{color:#fff!important}
+/* Compensate for different transparent margins in the two character source images. */
+#oxideBattleArena .oxide-live-character{bottom:calc(12% - 15px)!important;transform-origin:center bottom!important}
+#oxideBattleArena .oxide-live-fighter.red .oxide-live-character{transform:scale(.82)!important}
+#oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{transform:scale(-1.17,1.17)!important}
+@media(max-width:420px){
+ #oxideBattleArena .oxide-live-healthbar{top:18.5%!important;height:2.8%!important}
+ #oxideBattleArena .oxide-live-fighter.red .oxide-live-character{transform:scale(.82)!important}
+ #oxideBattleArena .oxide-live-fighter.blue .oxide-live-character{transform:scale(-1.17,1.17)!important}
 }
 </style>
