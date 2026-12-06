@@ -8650,17 +8650,46 @@ async function pollBattleSearch(){
  }
  let oxideBattleAdGateBusy=false;
  async function startBattleLoading(){
-   // Temporary pause: skip the battle-start ad and go straight to matchmaking.
    if(oxideBattleAdGateBusy||battleSearchActive)return;
    oxideBattleAdGateBusy=true;
    const button=document.getElementById("oxideRandomBattleTopButton");
+   const originalButtonHtml=button?.innerHTML||"";
+   const setBattleAdStatus=(ar,ru,en)=>{const label=button?.querySelector("span:last-child");if(label)label.textContent=currentLanguage==="ru"?ru:currentLanguage==="en"?en:ar;};
    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
    try{
+     if(!window.Adsgram||typeof window.Adsgram.init!=="function")throw new Error("AD_SYSTEM_UNAVAILABLE");
+     setBattleAdStatus("شاهد الإعلان لبدء المعركة","Посмотрите рекламу, чтобы начать битву","Watch the ad to start the battle");
+     const startResponse=await fetch("/api/adsgram-reward",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({offer:"battle_start"})});
+     const startData=await startResponse.json().catch(()=>({}));
+     if(!startResponse.ok||!startData.success)throw new Error(startData.error||"AD_START_FAILED");
+     if(!window.oxideAdsgramController)window.oxideAdsgramController=window.Adsgram.init({blockId:"61386"});
+     setBattleAdStatus("جارٍ تحميل الإعلان...","Загрузка рекламы...","Loading ad...");
+     const adResult=await window.oxideAdsgramController.show();
+     if(!adResult||adResult.done!==true)throw new Error("AD_NOT_COMPLETED");
+     setBattleAdStatus("تم الإعلان، نتحقق من تأكيده...","Реклама завершена, проверяем подтверждение...","Ad finished; verifying...");
+     let confirmed=null;
+     for(let attempt=0;attempt<10;attempt++){
+       const response=await fetch("/api/adsgram-reward",{method:"GET",credentials:"same-origin",cache:"no-store"});
+       const data=await response.json().catch(()=>({}));
+       if(response.ok&&data.success&&data.offer==="battle_start"&&data.completed===true){confirmed=data;break;}
+       await new Promise(resolve=>setTimeout(resolve,1500));
+     }
+     if(!confirmed)throw new Error("AD_CONFIRMATION_TIMEOUT");
      const loading=document.getElementById("oxideBattleLoading");
      if(loading)loading.hidden=true;
      const imagePage=document.getElementById("oxideBattleImagePage");
      if(imagePage)imagePage.hidden=true;
      await openBattleSearch();
+   }catch(error){
+     console.warn("OXIDE battle-start ad failed:",error);
+     const messages={
+       AD_SYSTEM_UNAVAILABLE:["نظام الإعلانات غير متاح حالياً","Реклама сейчас недоступна","Ads are currently unavailable"],
+       AD_NOT_COMPLETED:["يجب إكمال الإعلان أولاً","Сначала необходимо досмотреть рекламу","Please complete the ad first"],
+       AD_CONFIRMATION_TIMEOUT:["لم يصل تأكيد الإعلان، حاول مجدداً","Подтверждение рекламы не получено. Попробуйте ещё раз","Ad confirmation was not received. Please try again"]
+     };
+     const message=messages[error?.message]||["تعذر تشغيل الإعلان، حاول مجدداً","Не удалось запустить рекламу. Попробуйте ещё раз","Could not start the ad. Please try again"];
+     setBattleAdStatus(...message);
+     setTimeout(()=>{if(button&&button.isConnected)button.innerHTML=originalButtonHtml;},3000);
    }finally{
      if(button){button.disabled=false;button.removeAttribute("aria-busy");}
      oxideBattleAdGateBusy=false;
