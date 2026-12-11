@@ -2213,8 +2213,36 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 @media(prefers-reduced-motion:reduce){body.oxide-frame-mode .oxide-frame-tab.active{animation:none!important}}
 </style>
+
+<style id="oxide-home-winter-assets">
+/* Homepage-only winter assets. Existing element dimensions and tap handlers remain unchanged. */
+body.oxide-home-mode{
+ background-color:#030816!important;
+ background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000530c81f4aa1f5da54a7786ad.png"),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000530c81f4aa1f5da54a7786ad.png")!important;
+ background-position:center center,center center!important;
+ background-size:contain,cover!important;
+ background-repeat:no-repeat,no-repeat!important;
+ background-attachment:fixed,fixed!important;
+}
+body.oxide-home-mode .navigation{
+ background-image:linear-gradient(rgba(0,0,0,.40),rgba(0,0,0,.40)),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000530c81f4aa1f5da54a7786ad.png")!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+ background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#homePage .tap-coin img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ mix-blend-mode:screen!important;filter:drop-shadow(0 0 15px #a642ff88)!important;
+}
+#homePage .tap-value-upgrade img{mix-blend-mode:screen!important;object-fit:contain!important}
+#tapBalance::after{
+ background-image:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000693481f4aa1f5da54a7786ad.png")!important;
+ background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;
+ mix-blend-mode:screen!important;
+}
+</style>
+
 </head>
-<body>
+<body class="oxide-home-mode">
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
  <img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/a86a28d334f013a679b9bd06b80505299a52f1df/file_000000005528821084279174db759b58.png" alt="OXIDE HUB space startup screen" fetchpriority="high">
  <div id="oxideStartupDust" aria-hidden="true"></div>
@@ -2259,7 +2287,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
   <div class="tap-balance"><span>رصيدك الحالي</span><strong id="tapBalance">0.00</strong><small>OXIDE COINS</small></div>
   <div class="tap-stage">
     <div class="tap-aura"></div>
-    <button class="tap-coin" id="tapCoin" type="button" aria-label="اضغط لجمع عملة"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="OXIDE purple flame coin"></button>
+    <button class="tap-coin" id="tapCoin" type="button" aria-label="اضغط لجمع عملة"><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000693481f4aa1f5da54a7786ad.png" alt="OXIDE purple flame coin"></button>
     
     <div class="tap-hint">اضغط على العملة</div>
     <div id="tapFloatLayer" class="tap-floats" aria-hidden="true"></div>
@@ -2272,7 +2300,7 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
       </div>
       <div class="tap-energy-panel">
         <span class="tap-stat-caption">قيمة الضغطة</span>
-        <button type="button" class="tap-value-upgrade" id="tapTapUpgradeOpen"><strong><span id="tapRewardText">+0.01</span><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/685a823a1bd328ea2a2247813a5b9ed70f853741/file_00000000233481f4bc72d013007183a5.png" alt="OXIDE"></strong></button>
+        <button type="button" class="tap-value-upgrade" id="tapTapUpgradeOpen"><strong><span id="tapRewardText">+0.01</span><img src="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/0dff11be4ad7bdaef1c6d39067abba87dced4b5c/WINTER/file_00000000693481f4aa1f5da54a7786ad.png" alt="OXIDE"></strong></button>
       </div>
     </section>
     <section class="tap-energy-section" aria-label="الطاقة">
@@ -3413,6 +3441,7 @@ let oxideSwipePage="home";
  document.addEventListener("touchcancel",()=>{eligible=false;},{passive:true});
 })();
 function showPage(page){
+ document.body.classList.toggle("oxide-home-mode",page==="home");
  if(page!=="missions")document.querySelectorAll("#oxideMissionIconTabs .oxide-mission-icon-tab").forEach(item=>{item.classList.remove("active");item.setAttribute("aria-pressed","false");});
  if(OXIDE_SWIPE_TABS.includes(page))oxideSwipePage=page;else oxideSwipePage=null;
  const support=page==="support";
