@@ -2242,6 +2242,16 @@ body.oxide-home-mode .navigation{
 </style>
 
 <style id="oxide-vip-top-left-fix">
+.top-bar{position:relative!important;padding-left:0!important;min-height:58px!important}
+.top-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;direction:ltr!important;width:100%!important;gap:8px!important}
+.top-actions>.oxide-vip-top-button{position:static!important;inset:auto!important;flex:0 0 auto!important;order:-1!important;margin:0!important}
+@media(max-width:520px){
+ .top-actions>.oxide-vip-top-button{width:96px!important;min-width:96px!important;height:46px!important;border-radius:18px!important}
+}
+@media(max-width:360px){
+ .top-actions>.oxide-vip-top-button{width:84px!important;min-width:84px!important;height:43px!important}
+}
+</style>
 .top-bar{position:relative!important}
 .top-bar>.oxide-vip-top-button{
  position:absolute!important;
@@ -2267,7 +2277,7 @@ body.oxide-home-mode .navigation{
 <div class="rain-glass" aria-hidden="true"><canvas id="oxideRainCanvas"></canvas></div>
 <main class="container">
 <div class="top-bar">
-  <div class="top-actions"><div class="language-box"><select id="language" onchange="changeLanguage(this.value)"><option value="ar">🇩🇿 العربية</option><option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option></select></div><button class="messages-top-button" id="messagesTopButton" type="button" aria-label="Notifications" title="Notifications" onclick="toggleNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-count" id="notificationCount">0</span></button><button class="support-top-button" id="supportTopButton" type="button" onclick="showPage('support')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="12" width="4" height="7" rx="2"></rect><rect x="17" y="12" width="4" height="7" rx="2"></rect><path d="M19 19a3 3 0 0 1-3 2h-2"></path></svg><span id="supportTopButtonText">الدعم الفني</span><span class="oxide-new-badge" id="supportUnreadBadge" aria-label="رسائل دعم جديدة"></span></button></div><button class="oxide-vip-top-button" id="oxideVipTopButton" type="button" onclick="openOxideVipModal()" aria-label="OXIDE VIP"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 10 6.5 5L16 5l5.5 10 6.5-5-2.5 15h-19L4 10Z"/><path d="M7 28h18"/></svg><span>VIP</span></button>
+  <div class="top-actions"><button class="oxide-vip-top-button" id="oxideVipTopButton" type="button" onclick="openOxideVipModal()" aria-label="OXIDE VIP"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 10 6.5 5L16 5l5.5 10 6.5-5-2.5 15h-19L4 10Z"/><path d="M7 28h18"/></svg><span>VIP</span></button><div class="language-box"><select id="language" onchange="changeLanguage(this.value)"><option value="ar">🇩🇿 العربية</option><option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option></select></div><button class="messages-top-button" id="messagesTopButton" type="button" aria-label="Notifications" title="Notifications" onclick="toggleNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><span class="notification-count" id="notificationCount">0</span></button><button class="support-top-button" id="supportTopButton" type="button" onclick="showPage('support')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="12" width="4" height="7" rx="2"></rect><rect x="17" y="12" width="4" height="7" rx="2"></rect><path d="M19 19a3 3 0 0 1-3 2h-2"></path></svg><span id="supportTopButtonText">الدعم الفني</span><span class="oxide-new-badge" id="supportUnreadBadge" aria-label="رسائل دعم جديدة"></span></button></div>
     <button class="oxide-wheel-top-button" id="oxideWheelTopButton" type="button" onclick="showPage(&quot;wheel&quot;)" aria-label="عجلة الحظ" title="عجلة الحظ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2.8v7.1M21.2 12h-7.1M12 21.2v-7.1M2.8 12h7.1M5.5 5.5l5 5M18.5 5.5l-5 5M18.5 18.5l-5-5M5.5 18.5l5-5"/><path d="m10 2.9 2-2 2 2"/></svg></button>
     <button class="oxide-leaderboard-open oxide-leaderboard-top-button" type="button" onclick="openOxideLeaderboard()" aria-label="فتح الترتيب" title="الترتيب">
       <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>
