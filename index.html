@@ -2213,6 +2213,39 @@ body.oxide-frame-mode .oxide-frame-tab.active{animation:oxideFrameTabActiveGlow 
 }
 @media(prefers-reduced-motion:reduce){body.oxide-frame-mode .oxide-frame-tab.active{animation:none!important}}
 </style>
+
+<style id="oxide-winter-edition-2026">
+/* OXIDE HUB — Winter / Christmas visual layer. Visual-only: preserves existing controls and handlers. */
+:root{--winter-ice:#dff7ff;--winter-blue:#77d9ff;--winter-purple:#bd8aff;--winter-glass:rgba(12,18,48,.76)}
+html,body{background-color:#05071b!important}
+body{background-image:linear-gradient(180deg,rgba(3,5,24,.12),rgba(8,4,30,.2)),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png"),url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/4bc2b9f1cd3b11bf70a21b555182a4552516b251/file_0000000005e882469e55b5721385efa2.png")!important;background-position:center,center center,center center!important;background-size:cover,contain,cover!important;background-repeat:no-repeat!important}
+body:after{content:"";position:fixed;inset:-8vh 0 0;z-index:40;pointer-events:none;opacity:.82;background-image:radial-gradient(2px 2px at 18px 28px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 74px 92px,#dff7ff 98%,transparent),radial-gradient(2px 2px at 135px 42px,#fff 98%,transparent),radial-gradient(1px 1px at 182px 118px,#c7a8ff 98%,transparent),radial-gradient(2px 2px at 230px 70px,#fff 98%,transparent);background-size:260px 180px;animation:oxideWinterSnowFall 13s linear infinite}
+@keyframes oxideWinterSnowFall{0%{transform:translate3d(0,-8%,0)}100%{transform:translate3d(18px,105vh,0)}}
+#homePage.tap-home{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,rgba(104,42,186,.12),transparent 58%)}
+#homePage .tap-heading h1{text-shadow:0 0 12px #a64cff,0 0 28px #4aaeff,0 2px 0 #fff!important}
+#homePage .tap-balance,#homePage .tap-meter,#homePage .tap-session-card{border-color:rgba(190,224,255,.5)!important;background:linear-gradient(145deg,rgba(28,32,76,.82),rgba(10,14,43,.88))!important;box-shadow:0 0 18px rgba(111,176,255,.18),inset 0 1px 0 rgba(255,255,255,.32)!important}
+#homePage .tap-stage{overflow:visible!important}
+#homePage .tap-stage:before{content:"🎄";position:absolute;z-index:4;left:2%;bottom:8%;font-size:clamp(45px,13vw,72px);filter:drop-shadow(0 0 12px rgba(85,225,255,.55));transform:rotate(-7deg);pointer-events:none;animation:oxideTreeGlow 3s ease-in-out infinite alternate}
+#homePage .tap-stage:after{content:"🎁  🎁";position:absolute;z-index:4;right:2%;bottom:8%;font-size:clamp(25px,8vw,42px);filter:drop-shadow(0 0 9px rgba(197,118,255,.65));pointer-events:none;animation:oxideGiftFloat 3.2s ease-in-out infinite}
+@keyframes oxideTreeGlow{from{filter:drop-shadow(0 0 5px #55cfff)}to{filter:drop-shadow(0 0 17px #c58aff)}}
+@keyframes oxideGiftFloat{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-8px) rotate(-3deg)}}
+#homePage .tap-coin{position:relative;z-index:5;filter:drop-shadow(0 0 16px #b45affaa) drop-shadow(0 16px 18px #030016)!important}
+#homePage .tap-coin:before{content:"";position:absolute;z-index:8;top:-5%;right:10%;width:56px;height:42px;transform:rotate(22deg);pointer-events:none;background:linear-gradient(145deg,#fff 0 25%,#e9f5ff 26% 58%,#d62c48 60% 100%);clip-path:polygon(8% 30%,25% 8%,80% 0,100% 45%,72% 65%,47% 100%,18% 78%);filter:drop-shadow(0 3px 5px #16052d)}
+#homePage .tap-coin:after{content:"❄";position:absolute;z-index:9;top:-9%;right:2%;font-size:24px;color:#fff;text-shadow:0 0 8px #79dfff;pointer-events:none}
+#homePage .tap-footer,#homePage .tap-meter{position:relative}
+#homePage .tap-meter:before{content:"❄  ❄  ❄";position:absolute;top:-9px;left:10px;right:10px;text-align:center;letter-spacing:18px;color:#fff;font-size:12px;text-shadow:0 0 7px #8edfff;pointer-events:none}
+button,.nav-item,.platform-button,.tap-quick-card,.stage-watch-button,.support-top-button,.messages-top-button,.copy-id-button,.referral-button,.mission-submit-button,.island-watch-button,.reward-button{position:relative;overflow:visible}
+button:not(.tap-coin):before,.nav-item:before,.platform-button:before,.tap-quick-card:before,.stage-watch-button:before,.support-top-button:before,.messages-top-button:before,.copy-id-button:before,.referral-button:before,.mission-submit-button:before,.island-watch-button:before,.reward-button:before{content:"";position:absolute;left:7px;right:7px;top:-4px;height:8px;border-radius:50% 50% 35% 35%;background:linear-gradient(180deg,#fff 0%,#e8f8ff 55%,rgba(174,226,255,.82) 100%);box-shadow:0 2px 5px rgba(145,219,255,.38);opacity:.95;pointer-events:none;z-index:3}
+.nav-item:before{top:-3px;left:5px;right:5px;height:6px}
+#homePage .tap-meter{border-color:rgba(174,222,255,.48)!important}
+#homePage .tap-meter .tap-meter-fill{box-shadow:0 0 12px #a9e8ff}
+.navigation{border-color:rgba(170,211,255,.38)!important;background:linear-gradient(180deg,rgba(17,17,48,.9),rgba(5,8,28,.98))!important;box-shadow:0 -8px 25px rgba(117,78,207,.2),inset 0 1px rgba(255,255,255,.16)!important}
+.nav-item.active{background:linear-gradient(145deg,rgba(120,61,207,.46),rgba(38,30,91,.72))!important;box-shadow:inset 0 2px 0 rgba(230,215,255,.65),0 0 18px rgba(150,100,255,.22)!important}
+.progress-box,.guide-box,.support-box,.balance-card,.island-section,.referral-card,.referral-stat,.referral-ranking,.mission-center,.news-card,.account-actions,.user-id-card,.reward-card,.tap-session-card{border-color:rgba(174,213,255,.35)!important;box-shadow:0 9px 26px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.14)!important}
+@media(max-width:380px){#homePage .tap-stage:before{left:-1%;bottom:6%;font-size:43px}#homePage .tap-stage:after{right:-1%;bottom:6%;font-size:24px}#homePage .tap-coin:before{width:43px;height:34px}}
+@media(prefers-reduced-motion:reduce){body:after,#homePage .tap-stage:before,#homePage .tap-stage:after{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div id="oxideStartupSplash" aria-label="OXIDE HUB loading">
