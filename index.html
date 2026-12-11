@@ -7447,3 +7447,37 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 }
 
 </style>
+
+<script id="oxide-global-error-panel">
+(function(){
+ if(window.__oxideErrorPanelReady)return;window.__oxideErrorPanelReady=true;
+ function showOxideError(message,details){
+  let panel=document.getElementById("oxideGlobalErrorPanel");
+  if(!panel){
+   panel=document.createElement("section");panel.id="oxideGlobalErrorPanel";
+   panel.setAttribute("role","alert");panel.setAttribute("aria-live","assertive");
+   panel.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:2147483000;max-width:560px;margin:0 auto;padding:13px;border:2px solid #ff3030;border-radius:13px;background:rgba(35,5,8,.97);color:#fff;box-shadow:0 8px 30px rgba(255,0,0,.28);font:14px/1.55 Arial,sans-serif;direction:rtl";
+   const head=document.createElement("div");head.textContent="⚠️ حدث خطأ";head.style.cssText="font-weight:800;color:#ff7777;margin-bottom:7px";
+   const body=document.createElement("pre");body.id="oxideGlobalErrorText";body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;max-height:28vh;overflow:auto;margin:0 0 10px;font:12px/1.5 monospace;user-select:text";
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px";
+   const copy=document.createElement("button");copy.type="button";copy.textContent="نسخ الخطأ";copy.style.cssText="flex:1;padding:10px;border:1px solid #ff7777;border-radius:9px;background:#a71924;color:white;font-weight:700";
+   copy.onclick=async function(){const value=body.textContent;try{await navigator.clipboard.writeText(value);copy.textContent="تم النسخ ✓"}catch(e){const area=document.createElement("textarea");area.value=value;area.style.cssText="position:fixed;opacity:0";document.body.appendChild(area);area.select();try{document.execCommand("copy");copy.textContent="تم النسخ ✓"}catch(_){copy.textContent="حدد النص وانسخه"}area.remove()}};
+   const close=document.createElement("button");close.type="button";close.textContent="إغلاق";close.style.cssText="padding:10px 15px;border:1px solid #9b5960;border-radius:9px;background:#35151a;color:white";
+   close.onclick=()=>panel.remove();actions.append(copy,close);panel.append(head,body,actions);document.body.appendChild(panel);
+  }
+  const body=panel.querySelector("#oxideGlobalErrorText");
+  const line=String(message||"خطأ غير معروف").slice(0,1800);
+  const extra=details?("\n"+String(details).slice(0,1200)):"";
+  body.textContent=(body.textContent?body.textContent+"\n\n":"")+line+extra;
+  panel.hidden=false;
+ }
+ window.showOxideError=showOxideError;
+ window.addEventListener("error",function(e){showOxideError(e.message||"JavaScript error",e.filename?e.filename+":"+e.lineno+":"+e.colno:"");});
+ window.addEventListener("unhandledrejection",function(e){const r=e.reason;showOxideError(r&&r.message?r.message:String(r||"Unhandled promise rejection"));});
+ const originalError=console.error.bind(console);
+ console.error=function(){
+  try{const msg=Array.from(arguments).map(v=>typeof v==="string"?v:(v&&v.message?v.message:String(v))).join(" ");showOxideError(msg||"Console error");}catch(_){}
+  return originalError.apply(console,arguments);
+ };
+})();
+</script>
