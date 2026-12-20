@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OXIDE HUB — Visual Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#090713;--panel:#120e20;--panel2:#1b1430;--line:#33254e;--purple:#9665ff;--blue:#416cff;--muted:#9b90b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3ff;font:14px Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#211735;color:#eee8ff;border-radius:8px;padding:8px 10px;cursor:pointer}button:hover{border-color:var(--purple);background:#30204c}
+.top{height:58px;background:#100c1c;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.brand{font-weight:800;letter-spacing:.5px;color:#c6a9ff;font-size:17px}.brand span{color:#6d8cff}.actions{display:flex;gap:7px;align-items:center}.status{color:#9c91b4;font-size:12px}
+.workspace{height:calc(100vh - 58px);display:grid;grid-template-columns:245px minmax(360px,1fr) 285px}
+.panel{background:var(--panel);overflow:auto;padding:13px;border-left:1px solid var(--line)}.left{border-left:0;border-right:1px solid var(--line)}
+h3{font-size:13px;color:#cbb6ff;margin:5px 0 11px}.section{padding:12px 0;border-bottom:1px solid #2a203e}.hint{font-size:11px;color:var(--muted);line-height:1.6}
+.page-list,.layer-list{display:grid;gap:5px}.page,.layer{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:right;background:#171126}.page.active{border-color:var(--purple);background:#2b1d46;color:#d8c4ff}
+.center{min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 40%,#21153b,#0c0a15 68%);overflow:hidden}
+.canvasbar{height:45px;display:flex;align-items:center;justify-content:center;gap:8px;border-bottom:1px solid #2a203e;color:#b9acd0;font-size:12px}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:12px;overflow:auto}
+.phone{width:min(390px,100%);height:min(790px,100%);min-height:420px;background:#05040a;border:3px solid #55417b;border-radius:34px;padding:9px;box-shadow:0 0 35px #7044ad35,0 20px 70px #000;position:relative}
+.phone:before{content:"";position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:90px;height:17px;border-radius:0 0 13px 13px;background:#05040a}
+.phone iframe{width:100%;height:100%;border:0;border-radius:25px;background:#0b0812}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}.field{display:grid;gap:5px;margin:8px 0}.field label{font-size:11px;color:#a99cbe}.field input,.field select{width:100%;min-width:0;background:#0c0915;color:white;border:1px solid var(--line);border-radius:7px;padding:8px}
+.full{grid-column:1/-1}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}.swatch{width:28px;height:28px;padding:0;border-radius:7px}.danger{color:#ff9dba}.primary{background:linear-gradient(110deg,#6d3dc1,#3159d5);border:0}.bottom{padding:8px 12px;border-top:1px solid #2a203e;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+@media(max-width:900px){.workspace{grid-template-columns:190px minmax(300px,1fr) 230px}.panel{padding:9px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">✦ OXIDE <span>HUB</span> <small style="font-size:10px;color:#9383ad">VISUAL EDITOR</small></div>
+ <div class="actions">
+  <button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button>
+  <button id="mode" class="primary">وضع التحرير</button><button id="save">حفظ المسودة</button>
+  <button id="export">تصدير التعديلات</button>
+ </div>
+ <div class="status" id="status">جاهز · فرع visual-editor-test</div>
+</header>
+<main class="workspace">
+ <aside class="panel left">
+  <section class="section"><h3>صفحات التطبيق</h3><div class="page-list" id="pages">
+   <button class="page active" data-page="home">⌂ الرئيسية <span>HOME</span></button>
+   <button class="page" data-page="store">▣ المتجر <span>STORE</span></button>
+   <button class="page" data-page="tasks">◈ المهام <span>TASKS</span></button>
+   <button class="page" data-page="referrals">♧ الإحالات <span>REFERRALS</span></button>
+   <button class="page" data-page="rankings">♜ الترتيب <span>RANKINGS</span></button>
+   <button class="page" data-page="wheel">◉ العجلة <span>WHEEL</span></button>
+   <button class="page" data-page="profile">♙ الحساب <span>PROFILE</span></button>
+   <button class="page" data-page="achievements">✧ الإنجازات <span>ACHIEVEMENTS</span></button>
+   <button class="page" data-page="frames">▧ الإطارات <span>FRAMES</span></button>
+   <button class="page" data-page="platforms">▤ المنصات <span>PLATFORMS</span></button>
+  </div><p class="hint">هذه قائمة تنظيمية أولية. اختيار الصفحة الأصلية يتم من داخل معاينة التطبيق عند تفعيل وضع التجربة.</p></section>
+  <section class="section"><h3>إضافة عنصر</h3><div class="row"><button id="addButton">＋ زر</button><button id="addText">＋ نص</button></div><div class="row"><button id="addBox">＋ بطاقة</button><button id="addImage">＋ صورة</button></div><p class="hint">تُضاف العناصر إلى المعاينة فقط في هذه المرحلة.</p></section>
+  <section class="section"><h3>الطبقات</h3><div class="layer-list" id="layers"><div class="hint">انقر عنصرًا في شاشة الهاتف لتظهر طبقاته هنا.</div></div></section>
+ </aside>
+ <section class="center">
+  <div class="canvasbar"><span>معاينة الهاتف</span><span>│</span><button id="reload">إعادة تحميل</button><button id="zoom">تكبير/تصغير</button><span id="modeLabel">تحرير العناصر</span></div>
+  <div class="stage"><div class="phone" id="phone"><iframe id="app" src="../index.html" title="OXIDE HUB app preview"></iframe></div></div>
+  <div class="bottom"><span>المعاينة من ملفات المشروع الأصلية · لا يتم تعديل وظائف البوت</span><span>OXIDE HUB EDITOR</span></div>
+ </section>
+ <aside class="panel">
+  <section class="section"><h3>خصائص العنصر المحدد</h3><div id="selectedName" class="hint">لم يتم تحديد عنصر</div>
+   <div class="field full"><label>النص</label><input id="text" placeholder="نص العنصر"></div>
+   <div class="fields">
+    <div class="field"><label>العرض (px)</label><input id="width" type="number"></div><div class="field"><label>الارتفاع (px)</label><input id="height" type="number"></div>
+    <div class="field"><label>حجم الخط</label><input id="fontSize" type="number" min="8" max="100"></div><div class="field"><label>استدارة الحواف</label><input id="radius" type="number" min="0" max="100"></div>
+    <div class="field"><label>لون النص</label><input id="color" type="color" value="#ffffff"></div><div class="field"><label>لون الخلفية</label><input id="background" type="color" value="#38205f"></div>
+   </div>
+   <div class="field"><label>الشفافية</label><input id="opacity" type="range" min="0.1" max="1" step="0.05" value="1"></div>
+   <div class="row"><button id="apply" class="primary">تطبيق</button><button id="delete" class="danger">حذف العنصر</button></div>
+  </section>
+  <section class="section"><h3>الخلفيات والتأثيرات</h3>
+   <div class="field"><label>رفع صورة خلفية للعنصر المحدد</label><input id="bgFile" type="file" accept="image/*"></div>
+   <div class="row"><button data-effect="glow">توهج</button><button data-effect="shadow">ظل</button><button data-effect="glass">زجاج</button></div>
+   <div class="field"><label>صورة خلفية الصفحة</label><input id="pageBg" type="file" accept="image/*"></div>
+   <p class="hint">ملفات الصور المختارة تُستخدم في المعاينة الحالية. سنضيف إدارة الأصول والحفظ الدائم في مرحلة الربط المحلي.</p>
+  </section>
+  <section class="section"><h3>أدوات التحديد</h3><div class="row"><button id="clear">إلغاء التحديد</button><button id="previewMode">تجربة التطبيق</button></div><p class="hint">وضع التحرير يحدد العناصر بدل تنفيذ أزرارها. وضع التجربة يسمح بالتفاعل مع التطبيق.</p></section>
+ </aside>
+</main>
+<script>
+(()=>{
+const frame=document.getElementById('app'),$=id=>document.getElementById(id);
+let selected=null,editMode=true,zoomed=false,undoStack=[],redoStack=[],pageImage=null;
+const setStatus=t=>$('status').textContent=t;
+function doc(){try{return frame.contentDocument}catch(e){return null}}
+function snapshot(){if(!selected)return;undoStack.push({el:selected,css:selected.getAttribute('style'),text:selected.innerHTML});if(undoStack.length>60)undoStack.shift();redoStack=[]}
+function hex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
+function clearOutline(){const d=doc();if(d)d.querySelectorAll('[data-oxide-selected]').forEach(e=>{e.style.outline='';e.removeAttribute('data-oxide-selected')})}
+function select(el){if(!el||el===doc()?.body||el===doc()?.documentElement)return;clearOutline();selected=el;el.setAttribute('data-oxide-selected','1');el.style.outline='2px dashed #b58aff';$('selectedName').textContent=el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/).slice(0,2).join('.'):'' );$('text').value=(el.innerText||'').trim().slice(0,120);const s=frame.contentWindow.getComputedStyle(el);$('width').value=Math.round(el.getBoundingClientRect().width);$('height').value=Math.round(el.getBoundingClientRect().height);$('fontSize').value=parseInt(s.fontSize)||16;$('radius').value=parseInt(s.borderRadius)||0;$('color').value=hex(s.color);$('background').value=hex(s.backgroundColor);$('opacity').value=s.opacity||1;renderLayers()}
+function renderLayers(){const host=$('layers');host.innerHTML='';if(!selected){host.innerHTML='<div class="hint">لا يوجد عنصر محدد.</div>';return}let el=selected;for(let i=0;el&&i<6;i++,el=el.parentElement){const b=document.createElement('button');b.className='layer';b.textContent=el.tagName.toLowerCase()+(el.id?' #'+el.id:'');b.onclick=()=>select(el);host.append(b)}}
+function attach(){const d=doc();if(!d)return;d.addEventListener('click',e=>{if(!editMode)return;if(e.target.closest('a,button'))e.preventDefault();e.stopPropagation();select(e.target)},true);d.addEventListener('submit',e=>{if(editMode)e.preventDefault()},true);setStatus('تم تحميل واجهة المشروع الأصلية');}
+frame.addEventListener('load',attach);
+$('pages').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x===b));setStatus('اختر التبويب المقابل من شاشة الهاتف لفتحه في التطبيق الأصلي')});
+$('mode').onclick=()=>{editMode=!editMode;$('mode').textContent=editMode?'وضع التحرير':'وضع التجربة';$('modeLabel').textContent=editMode?'تحرير العناصر':'تجربة التطبيق';setStatus(editMode?'وضع التحرير: انقر لتحديد عنصر':'وضع التجربة: تفاعل مع التطبيق');};
+$('previewMode').onclick=()=>$('mode').click();
+$('reload').onclick=()=>{selected=null;frame.src='../index.html';setStatus('إعادة تحميل التطبيق...')};
+$('zoom').onclick=()=>{zoomed=!zoomed;$('phone').style.width=zoomed?'min(480px,100%)':'min(390px,100%)';$('phone').style.height=zoomed?'min(900px,100%)':'min(790px,100%)'};
+$('apply').onclick=()=>{if(!selected)return alert('حدد عنصرًا أولًا');snapshot();const t=$('text').value;if(t!==''&&selected.children.length===0)selected.textContent=t;for(const [id,prop] of [['width','width'],['height','height'],['fontSize','fontSize'],['radius','borderRadius']]){const v=$(id).value;if(v!=='')selected.style[prop]=v+'px'}selected.style.color=$('color').value;selected.style.backgroundColor=$('background').value;selected.style.opacity=$('opacity').value;select(selected);setStatus('تم تطبيق التغييرات في المعاينة')};
+$('delete').onclick=()=>{if(!selected)return;snapshot();selected.remove();selected=null;$('selectedName').textContent='تم حذف العنصر من المعاينة';renderLayers()};
+$('clear').onclick=()=>{clearOutline();selected=null;$('selectedName').textContent='لم يتم تحديد عنصر';renderLayers()};
+function add(tag,label){const d=doc();if(!d)return;const el=d.createElement(tag);el.textContent=label;el.style.cssText='display:block;margin:10px auto;padding:12px 18px;max-width:90%;color:#fff;background:linear-gradient(110deg,#7040b7,#3158c9);border:1px solid #a77aff;border-radius:12px;font-weight:bold;text-align:center;';(d.body||d.documentElement).append(el);select(el);setStatus('تمت إضافة عنصر تجريبي إلى المعاينة')}
+$('addButton').onclick=()=>add('button','زر جديد');$('addText').onclick=()=>add('p','نص جديد');$('addBox').onclick=()=>add('div','بطاقة جديدة');
+$('addImage').onclick=()=>{const url=prompt('أدخل رابط صورة متاحًا عبر الإنترنت:');if(!url)return;const d=doc(),img=d.createElement('img');img.src=url;img.alt='صورة جديدة';img.style.cssText='display:block;max-width:90%;margin:10px auto;border-radius:12px';d.body.append(img);select(img)};
+$('bgFile').onchange=e=>{if(!selected||!e.target.files[0])return alert('حدد عنصرًا أولًا');snapshot();const url=URL.createObjectURL(e.target.files[0]);selected.style.backgroundImage='url("'+url+'")';selected.style.backgroundSize='cover';selected.style.backgroundPosition='center';setStatus('تم تطبيق الخلفية على المعاينة')};
+$('pageBg').onchange=e=>{if(!e.target.files[0])return;const d=doc();pageImage=URL.createObjectURL(e.target.files[0]);d.body.style.backgroundImage='url("'+pageImage+'")';d.body.style.backgroundSize='cover';setStatus('تم تطبيق خلفية تجريبية للصفحة')};
+document.querySelectorAll('[data-effect]').forEach(b=>b.onclick=()=>{if(!selected)return alert('حدد عنصرًا أولًا');snapshot();const fx=b.dataset.effect;if(fx==='glow')selected.style.boxShadow='0 0 18px #9c62ff,0 0 34px #426bff';if(fx==='shadow')selected.style.boxShadow='0 12px 24px #0009';if(fx==='glass'){selected.style.background='rgba(120,90,180,.22)';selected.style.backdropFilter='blur(12px)';selected.style.border='1px solid #ffffff55'}setStatus('تم تطبيق التأثير في المعاينة')});
+$('undo').onclick=()=>{const h=undoStack.pop();if(!h)return;redoStack.push({el:h.el,css:h.el.getAttribute('style'),text:h.el.innerHTML});h.css===null?h.el.removeAttribute('style'):h.el.setAttribute('style',h.css);h.el.innerHTML=h.text;select(h.el);setStatus('تم التراجع')};
+$('redo').onclick=()=>{const h=redoStack.pop();if(!h)return;undoStack.push({el:h.el,css:h.el.getAttribute('style'),text:h.el.innerHTML});h.css===null?h.el.removeAttribute('style'):h.el.setAttribute('style',h.css);h.el.innerHTML=h.text;select(h.el);setStatus('تمت الإعادة')};
+function exportData(){const d=doc();if(!d)return;const changes=[...d.querySelectorAll('[style]')].filter(e=>e!==d.documentElement&&e!==d.body).map(e=>({tag:e.tagName.toLowerCase(),id:e.id||null,classes:typeof e.className==='string'?e.className:null,text:(e.innerText||'').trim().slice(0,100),style:e.getAttribute('style')}));const blob=new Blob([JSON.stringify({project:'OXIDE-HUB-BOT',branch:'visual-editor-test',generatedAt:new Date().toISOString(),note:'Preview export only; review selectors before applying to production.',changes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='oxide-visual-edits.json';a.click();URL.revokeObjectURL(a.href);setStatus('تم تصدير ملف التعديلات؛ لم يتم نشره على البوت')}
+$('export').onclick=exportData;$('save').onclick=()=>{localStorage.setItem('oxide-editor-draft',JSON.stringify({savedAt:new Date().toISOString(),branch:'visual-editor-test'}));setStatus('حُفظت مسودة إعدادات المحرر محليًا. استخدم تصدير التعديلات لحفظ تغييرات المعاينة.')};
+window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('save').click()}});
+})();
+</script>
+</body>
+</html>
