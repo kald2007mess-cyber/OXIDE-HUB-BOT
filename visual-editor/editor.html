@@ -48,7 +48,7 @@ h3{font-size:13px;color:#cbb6ff;margin:5px 0 11px}.section{padding:12px 0;border
    <button class="page" data-page="achievements">✧ الإنجازات <span>ACHIEVEMENTS</span></button>
    <button class="page" data-page="frames">▧ الإطارات <span>FRAMES</span></button>
    <button class="page" data-page="platforms">▤ المنصات <span>PLATFORMS</span></button>
-  </div><p class="hint">هذه قائمة تنظيمية أولية. اختيار الصفحة الأصلية يتم من داخل معاينة التطبيق عند تفعيل وضع التجربة.</p></section>
+  </div><p class="hint">اختَر أي تبويب لفتح الصفحة المقابلة مباشرة داخل معاينة التطبيق الأصلية.</p></section>
   <section class="section"><h3>إضافة عنصر</h3><div class="row"><button id="addButton">＋ زر</button><button id="addText">＋ نص</button></div><div class="row"><button id="addBox">＋ بطاقة</button><button id="addImage">＋ صورة</button></div><p class="hint">تُضاف العناصر إلى المعاينة فقط في هذه المرحلة.</p></section>
   <section class="section"><h3>الطبقات</h3><div class="layer-list" id="layers"><div class="hint">انقر عنصرًا في شاشة الهاتف لتظهر طبقاته هنا.</div></div></section>
  </aside>
@@ -90,7 +90,8 @@ function select(el){if(!el||el===doc()?.body||el===doc()?.documentElement)return
 function renderLayers(){const host=$('layers');host.innerHTML='';if(!selected){host.innerHTML='<div class="hint">لا يوجد عنصر محدد.</div>';return}let el=selected;for(let i=0;el&&i<6;i++,el=el.parentElement){const b=document.createElement('button');b.className='layer';b.textContent=el.tagName.toLowerCase()+(el.id?' #'+el.id:'');b.onclick=()=>select(el);host.append(b)}}
 function attach(){const d=doc();if(!d)return;d.addEventListener('click',e=>{if(!editMode)return;if(e.target.closest('a,button'))e.preventDefault();e.stopPropagation();select(e.target)},true);d.addEventListener('submit',e=>{if(editMode)e.preventDefault()},true);setStatus('تم تحميل واجهة المشروع الأصلية');}
 frame.addEventListener('load',attach);
-$('pages').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x===b));setStatus('اختر التبويب المقابل من شاشة الهاتف لفتحه في التطبيق الأصلي')});
+const pageRoutes={home:()=>frame.contentWindow.showPage('home'),store:()=>frame.contentWindow.showPage('rewards'),tasks:()=>frame.contentWindow.showPage('missions'),referrals:()=>frame.contentWindow.showPage('referral'),rankings:()=>frame.contentWindow.openOxideLeaderboard(),wheel:()=>frame.contentWindow.showPage('wheel'),profile:()=>frame.contentWindow.showPage('account'),frames:()=>frame.contentWindow.showPage('frames'),platforms:()=>frame.contentWindow.showPage('rewards'),achievements:()=>frame.contentWindow.showPage('account')};
+$('pages').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x===b));try{const go=pageRoutes[b.dataset.page];if(!go)throw new Error('PAGE_NOT_MAPPED');go();setStatus('تم فتح صفحة '+b.innerText.trim()+' داخل التطبيق الأصلي')}catch(err){setStatus('تعذر فتح الصفحة: تأكد أن واجهة البوت محمّلة بالكامل')}});
 $('mode').onclick=()=>{editMode=!editMode;$('mode').textContent=editMode?'وضع التحرير':'وضع التجربة';$('modeLabel').textContent=editMode?'تحرير العناصر':'تجربة التطبيق';setStatus(editMode?'وضع التحرير: انقر لتحديد عنصر':'وضع التجربة: تفاعل مع التطبيق');};
 $('previewMode').onclick=()=>$('mode').click();
 $('reload').onclick=()=>{selected=null;frame.src='../index.html';setStatus('إعادة تحميل التطبيق...')};
