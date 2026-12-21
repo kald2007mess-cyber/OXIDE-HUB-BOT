@@ -2196,14 +2196,37 @@ async function publishBroadcast(){
  const input=document.getElementById("broadcastMedia"),file=input.files?.[0]||null;
  if(!message&&!file){alert("Введите сообщение или выберите изображение либо видео.");return;}
  if(file&&file.size>50*1024*1024){alert("Размер файла не должен превышать 50 МБ.");return;}
+ if(file&&file.type.startsWith("image/")&&file.size>10*1024*1024){alert("حجم الصورة يتجاوز حد Telegram البالغ 10 MB. اختر صورة أصغر.");return;}
  if(file&&!file.type.startsWith("image/")&&!file.type.startsWith("video/")){alert("Можно прикрепить только изображение или видео.");return;}
  if(!confirm("Эта рассылка будет отправлена всем активным пользователям через бота. Продолжить?"))return;
- button.disabled=true;status.textContent="Подготовка рассылки и отправка боту...";
+ button.disabled=true;status.textContent="جارٍ تجهيز المنشور ورفع الصورة إلى الخادم...";
  try{
   const form=new FormData();form.append("initData",tg.initData);form.append("message",message);if(file)form.append("media",file,file.name);form.append("channelIds",JSON.stringify([...document.querySelectorAll(".broadcast-channel-check:checked")].map(x=>Number(x.value))));
-  const response=await fetch("/api/admin/broadcast",{method:"POST",body:form,credentials:"same-origin",cache:"no-store"});
-  const result=await response.json();if(!response.ok||!result.success)throw new Error(result.detail||result.error||"BROADCAST_FAILED");
-  status.textContent="Рассылка принята к отправке. Количество получателей: "+Number(result.total||0)+". Отправка продолжится в фоновом режиме.";
+  const result=await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();
+   xhr.open("POST","/api/admin/broadcast",true);
+   xhr.withCredentials=true;
+   xhr.setRequestHeader("Accept","application/json");
+   xhr.timeout=180000;
+   xhr.upload.addEventListener("progress",event=>{
+    if(!event.lengthComputable)return;
+    const percent=Math.min(99,Math.round(event.loaded/event.total*100));
+    status.textContent="جارٍ رفع المنشور والصورة... "+percent+"%";
+   });
+   xhr.addEventListener("load",()=>{
+    let data;
+    try{data=JSON.parse(xhr.responseText);}catch{reject(new Error("الخادم أعاد استجابة غير صالحة (HTTP "+xhr.status+")."));return;}
+    if(xhr.status<200||xhr.status>=300||!data.success){
+     reject(new Error((data.detail||data.error||"BROADCAST_FAILED")+" • HTTP "+xhr.status));return;
+    }
+    resolve(data);
+   });
+   xhr.addEventListener("error",()=>reject(new Error("انقطع الاتصال بالخادم أثناء رفع الصورة. تحقق من اتصال الإنترنت وحاول بصورة أصغر.")));
+   xhr.addEventListener("timeout",()=>reject(new Error("انتهت مهلة رفع الصورة بعد 3 دقائق. جرّب صورة أصغر أو اتصالاً أقوى.")));
+   xhr.addEventListener("abort",()=>reject(new Error("تم إلغاء رفع المنشور.")));
+   xhr.send(form);
+  });
+  status.textContent="تم قبول المنشور للإرسال. عدد المستلمين: "+Number(result.total||0)+". سيستمر الإرسال في الخلفية.";
   document.getElementById("broadcastMessage").value="";input.value="";
   await refreshBroadcastStatus();
  }catch(error){showBroadcastError(error?.message||String(error));}
