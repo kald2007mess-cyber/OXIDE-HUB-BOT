@@ -143,7 +143,7 @@ async function getOrCreateEvent(DB,now) {
     const nextNumber=Number(event.event_number)+1;
     const nextType=nextNumber%2===1?"ads":"referrals";
     await DB.prepare(`
-      INSERT INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
+      INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
       VALUES(?,?,?,?, 'active',?)
     `).bind(nextNumber,nextType,now,now+EVENT_SECONDS,now).run();
     event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
