@@ -132,6 +132,10 @@ async function awardWinners(DB,event,rankings,now) {
 
 async function getOrCreateEvent(DB,now) {
   let event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
+  if (event && event.status === "active" && event.event_type !== "ads") {
+    await DB.prepare("UPDATE oxide_events SET event_type='ads' WHERE id=? AND status='active'").bind(event.id).run();
+    event = await DB.prepare("SELECT * FROM oxide_events WHERE id=?").bind(event.id).first();
+  }
   if (!event) {
     await DB.prepare(`
       INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
