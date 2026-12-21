@@ -191,9 +191,9 @@ export async function onRequestGet({request,env}) {
       SELECT event_id,rank,prize_code,prize_value,created_at
       FROM oxide_event_awards WHERE user_uuid=? ORDER BY created_at DESC LIMIT 10
     `).bind(userUuid).all();
-    const leaderboard=rankings.slice(0,20).map(({userUuid:ignored,...row})=>row);
+    const leaderboard=rankings.slice(0,20).map(({userUuid:ignored,telegramId:ignoredTelegramId,...row})=>row);
     const previousRow=await env.DB.prepare("SELECT results_json FROM oxide_event_history ORDER BY event_number DESC LIMIT 1").first();
-    const previousWinners=previousRow?JSON.parse(previousRow.results_json||"[]"):[];
+    const previousWinners=previousRow?JSON.parse(previousRow.results_json||"[]").map(({telegramId:ignoredTelegramId,userUuid:ignoredUserUuid,...row})=>row):[];
     return json({
       success:true,
       event:{
