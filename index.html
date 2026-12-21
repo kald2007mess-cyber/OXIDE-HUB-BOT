@@ -7605,14 +7605,12 @@ html.oxide-night-theme #referralShardBalance::after{
 (function(){
  const nightCoin="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/cdb9a2d75c889138fa9267c469e431138308fc65/night/file_00000000140881f499b14f095570a46b.png";
  const coinSelector=".tap-coin img,.tap-value-upgrade img,.oxide-coin-inline,.oxide-exchange-coin,.oxide-pixel-coin,.oxide-referral-coin,.ranking-coin-icon,.platform-coin-icon,.oxide-account-coin-icon img";
- const originalCoinFile="file_0000000028bc81f4bbe37fca54a47e63.png";
  function syncCoins(){
   const night=document.documentElement.classList.contains("oxide-night-theme");
   document.querySelectorAll(coinSelector).forEach(img=>{
    if(!img || !img.getAttribute("src"))return;
    const src=img.getAttribute("src");
-   if(!img.dataset.oxideDayCoin && src.includes(originalCoinFile))img.dataset.oxideDayCoin=src;
-   if(!img.dataset.oxideDayCoin && /oxide|coin/i.test((img.alt||"")+" "+(img.className||"")) && !src.includes("oxide_145_coins.png"))img.dataset.oxideDayCoin=src;
+   if(!img.dataset.oxideDayCoin && src!==nightCoin)img.dataset.oxideDayCoin=src;
    if(!img.dataset.oxideDayCoin)return;
    const wanted=night?nightCoin:img.dataset.oxideDayCoin;
    if(src!==wanted)img.setAttribute("src",wanted);
@@ -7622,8 +7620,7 @@ html.oxide-night-theme #referralShardBalance::after{
   syncCoins();
   const observer=new MutationObserver(syncCoins);
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
-  const oldApply=window.__oxideNightAssetObserver;
-  if(oldApply)oldApply.disconnect();
+  window.__oxideNightAssetObserver?.disconnect();
   window.__oxideNightAssetObserver=observer;
   const rootObserver=new MutationObserver(syncCoins);
   rootObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
