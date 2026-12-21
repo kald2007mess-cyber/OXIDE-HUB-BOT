@@ -49,6 +49,7 @@ async function ensureTables(DB) {
   const platformCols = await DB.prepare("PRAGMA table_info(platform_ad_progress)").all();
   if (!(platformCols.results || []).some(c => c.name === "beta_pc_ads")) await DB.prepare("ALTER TABLE platform_ad_progress ADD COLUMN beta_pc_ads INTEGER NOT NULL DEFAULT 0").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_ad_analytics (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,offer TEXT NOT NULL DEFAULT 'island',event_type TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_events (id INTEGER PRIMARY KEY AUTOINCREMENT,event_number INTEGER NOT NULL,event_type TEXT NOT NULL,starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',created_at INTEGER NOT NULL)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_wheel_ad_progress (user_id TEXT PRIMARY KEY, completed_ads INTEGER NOT NULL DEFAULT 0, used_ads INTEGER NOT NULL DEFAULT 0)").run();
   const wheelCols = await DB.prepare("PRAGMA table_info(oxide_wheel_ad_progress)").all();
   if (!(wheelCols.results || []).some(c => c.name === "used_ads")) await DB.prepare("ALTER TABLE oxide_wheel_ad_progress ADD COLUMN used_ads INTEGER NOT NULL DEFAULT 0").run();
@@ -300,7 +301,23 @@ export async function onRequestGet({ request, env }) {
         "SELECT offer,created_at FROM adsgram_pending_offer WHERE user_id=?"
       ).bind(identity.user_uuid).first();
       if (!pending) return json({success:false,error:"NO_PENDING_REWARD"},409);
+
       const pendingOffer = String(pending.offer || "");
+      if (pendingOffer === "event") {
+        if (now - Number(pending.created_at || 0) > 600) {
+          await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='event'").bind(identity.user_uuid).run();
+          return json({success:false,error:"EVENT_AD_EXPIRED"},409);
+        }
+        const results = await env.DB.batch([
+          env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='event' AND created_at=?").bind(identity.user_uuid,Number(pending.created_at)),
+          env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) SELECT ?,'event','completion',? WHERE changes()=1").bind(identity.user_uuid,now)
+        ]);
+        if (Number(results?.[0]?.meta?.changes || 0)!==1 || Number(results?.[1]?.meta?.changes || 0)!==1) return json({success:false,error:"EVENT_AD_ALREADY_USED"},409);
+        const event = await env.DB.prepare("SELECT starts_at,ends_at FROM oxide_events WHERE status='active' ORDER BY id DESC LIMIT 1").first();
+        const count = event ? await env.DB.prepare("SELECT COUNT(*) AS total FROM adsgram_ad_analytics WHERE user_id=? AND offer='event' AND event_type='completion' AND created_at>=? AND created_at<?").bind(identity.user_uuid,Number(event.starts_at),Number(event.ends_at)).first() : {total:0};
+        await notifyAdminAdWatch(env,env.DB,identity.user_uuid,{completedAds:Number(count?.total||0),pointsAwarded:0,points:0},"event",now);
+        return json({success:true,offer:"event",completedAds:Number(count?.total||0),pointsAwarded:0});
+      }
       if (pendingOffer.startsWith("frame:")) {
         const frameId = pendingOffer.slice(6);
         if (!pending || now - Number(pending.created_at || 0) > 600) return json({success:false,error:"FRAME_AD_EXPIRED"},409);
@@ -360,6 +377,17 @@ export async function onRequestPost({ request, env }) {
     if (!userId) return json({ success: false, error: "NO_TELEGRAM_SESSION" }, 401);
     const body = await request.json().catch(() => ({}));
     const offer = String(body?.offer || "");
+
+    if (offer === "event") {
+      const now = Math.floor(Date.now()/1000);
+      const event = await env.DB.prepare("SELECT id,event_type,starts_at,ends_at,status FROM oxide_events ORDER BY id DESC LIMIT 1").first();
+      if (!event || event.event_type !== "ads" || event.status !== "active" || now < Number(event.starts_at) || now >= Number(event.ends_at)) {
+        return json({success:false,error:"EVENT_NOT_ACTIVE"},409);
+      }
+      await env.DB.prepare("DELETE FROM oxide_wheel_ad_pending WHERE user_id=?").bind(userId).run();
+      await env.DB.prepare("INSERT INTO adsgram_pending_offer(user_id,offer,created_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET offer=excluded.offer,created_at=excluded.created_at").bind(userId,"event",now).run();
+      return json({success:true,offer:"event"});
+    }
     if (offer === "wheel") {
       await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=?").bind(userId).run();
       const now = Math.floor(Date.now() / 1000);
