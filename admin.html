@@ -2353,8 +2353,10 @@ async function loadCompetitionHistory(){
    const winners=Array.isArray(season.results)?season.results.slice(0,10):[];
    const list=winners.map(row=>{
     const id=String(row.telegramId||row.telegram_user_id||"").replace(/[^0-9]/g,"");
-    const name=escapeHtml(row.username?"@"+row.username:(row.firstName||row.publicId||"OXIDE USER"));
-    const link=id?'<a href="tg://user?id='+id+'">'+name+'</a>':'<span>'+name+'</span>';
+    const username=String(row.username||"").replace(/^@/,"");
+    const name=escapeHtml(username?"@"+username:(row.firstName||row.publicId||"OXIDE USER"));
+    const href=id?"tg://user?id="+id:username?"https://t.me/"+encodeURIComponent(username):"";
+    const link=href?'<a href="'+href+'">'+name+'</a>':'<span>'+name+'</span>';
     return '<div class="competition-winner"><b>#'+Number(row.rank||0)+'</b>'+link+'<span class="winner-ox">'+escapeHtml(row.publicId||"OX")+'</span><span class="winner-prize">'+escapeHtml(row.prize||"—")+'</span></div>';
    }).join("");
    return '<article class="competition-history-season"><h4>🏆 الموسم #'+Number(season.event_number||0)+' • '+(season.event_type==="ads"?"الإعلانات":"دعوة الأصدقاء")+'</h4><div class="competition-history-meta">البداية: '+new Date(Number(season.starts_at)*1000).toLocaleString("ar-DZ")+'<br>النهاية: '+new Date(Number(season.ends_at)*1000).toLocaleString("ar-DZ")+'</div>'+ (list||'<div class="users-empty">لا توجد نتائج محفوظة.</div>')+'</article>';
