@@ -68,6 +68,8 @@ async function getRankings(DB, event) {
       SELECT u.user_uuid, u.public_id,
              COALESCE(p.username,'') AS username,
              COALESCE(p.first_name,'') AS first_name,
+             COALESCE(p.telegram_user_id,'') AS telegram_user_id,
+             COALESCE(p.photo_url,'') AS photo_url,
              COUNT(a.id) AS score
       FROM adsgram_ad_analytics a
       JOIN users u ON u.user_uuid = a.user_id AND u.status='active'
@@ -75,7 +77,7 @@ async function getRankings(DB, event) {
       WHERE a.event_type='completion'
         AND a.offer IN ('island','beta','android','ios','beta_pc','event')
         AND a.created_at>=? AND a.created_at<?
-      GROUP BY u.user_uuid,u.public_id,p.username,p.first_name
+      GROUP BY u.user_uuid,u.public_id,p.username,p.first_name,p.telegram_user_id,p.photo_url
       ORDER BY score DESC,u.public_id ASC
       LIMIT 100
     `).bind(from,to).all();
@@ -84,13 +86,15 @@ async function getRankings(DB, event) {
       SELECT u.user_uuid, u.public_id,
              COALESCE(p.username,'') AS username,
              COALESCE(p.first_name,'') AS first_name,
+             COALESCE(p.telegram_user_id,'') AS telegram_user_id,
+             COALESCE(p.photo_url,'') AS photo_url,
              COUNT(r.id) AS score
       FROM referrals r
       JOIN users u ON u.user_uuid=r.referrer_id AND u.status='active'
       LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid
       WHERE r.status='rewarded' AND COALESCE(r.risk_score,0)<70
         AND r.created_at>=? AND r.created_at<?
-      GROUP BY u.user_uuid,u.public_id,p.username,p.first_name
+      GROUP BY u.user_uuid,u.public_id,p.username,p.first_name,p.telegram_user_id,p.photo_url
       ORDER BY score DESC,u.public_id ASC
       LIMIT 100
     `).bind(from,to).all();
@@ -100,21 +104,26 @@ async function getRankings(DB, event) {
     publicId:String(row.public_id || "OXIDE"),
     username:String(row.username || ""),
     firstName:String(row.first_name || ""),
+    telegramId:String(row.telegram_user_id || ""),
+    photoUrl:String(row.photo_url || ""),
     score:Number(row.score || 0),
     userUuid:String(row.user_uuid)
   }));
 }
 
-async function awardWinners(DB,event,rankings,now) {
+async function awardWinners(DB,event,rankings,now,settings={}) {
+  const labels=[settings.prize_1||"🌹",settings.prize_2||"🧸",settings.prize_3||"💝",settings.prize_4_6||"200 OX",settings.prize_4_6||"200 OX",settings.prize_4_6||"200 OX",settings.prize_7_9||"100 OX",settings.prize_7_9||"100 OX",settings.prize_7_9||"100 OX"];
   for (const prize of PRIZES) {
     const winner=rankings.find(row=>row.rank===prize.rank);
     if (!winner) continue;
-    const value=prize.code==="coins_200"?200:prize.code==="coins_100"?100:0;
+    const label=String(labels[prize.rank-1]||prize.label);
+    const match=label.replace(/,/g,"").match(/(\d+(?:\.\d+)?)/);
+    const value=match&&(/\bOX\b|🪙|coin/i.test(label))?Math.max(0,Math.floor(Number(match[1]))):0;
     const inserted=await DB.prepare(`
       INSERT OR IGNORE INTO oxide_event_awards
         (event_id,user_uuid,rank,prize_code,prize_value,created_at)
       VALUES(?,?,?,?,?,?)
-    `).bind(Number(event.id),winner.userUuid,prize.rank,prize.code,value,now).run();
+    `).bind(Number(event.id),winner.userUuid,prize.rank,label,value,now).run();
     if (value>0 && Number(inserted.meta?.changes || 0)===1) {
       const balance=await DB.prepare(`
         UPDATE users SET points=points+?,updated_at=?
@@ -133,7 +142,7 @@ async function awardWinners(DB,event,rankings,now) {
   }
 }
 
-async function getOrCreateEvent(DB,now){
+async function getOrCreateEvent(DB,now,env){
   const settings=await DB.prepare("SELECT * FROM oxide_event_settings WHERE id=1").first();
   let event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
   if(!event){
@@ -145,7 +154,7 @@ async function getOrCreateEvent(DB,now){
   }
   if(event&&Number(event.ends_at)<=now&&event.status==="active"){
     const rankings=await getRankings(DB,event);
-    await awardWinners(DB,event,rankings,now);
+    await awardWinners(DB,event,rankings,now,settings||{});
     const winners=rankings.slice(0,10).map(row=>({...row,prize:row.rank===1?(settings?.prize_1||"🌹"):row.rank===2?(settings?.prize_2||"🧸"):row.rank===3?(settings?.prize_3||"💝"):row.rank<=6?(settings?.prize_4_6||"200 OX"):(settings?.prize_7_9||"100 OX")}));
     await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)")
       .bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(winners),now).run();
@@ -168,7 +177,7 @@ export async function onRequestGet({request,env}) {
     const now=Math.floor(Date.now()/1000);
     await ensureTables(env.DB);
     const settings=await env.DB.prepare("SELECT * FROM oxide_event_settings WHERE id=1").first();
-    const event=await getOrCreateEvent(env.DB,now);
+    const event=await getOrCreateEvent(env.DB,now,env);
     const rankings=await getRankings(env.DB,event);
     const current=rankings.find(row=>row.userUuid===userUuid) || null;
     const awards=await env.DB.prepare(`
