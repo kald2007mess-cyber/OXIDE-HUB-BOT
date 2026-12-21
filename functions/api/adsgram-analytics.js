@@ -12,7 +12,7 @@ export async function onRequestPost({request,env}) {
     if (!userId) return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
     const body = await request.json().catch(()=>({}));
     if (String(body.action||"") !== "impression") return json({success:false,error:"INVALID_ACTION"},400);
-    const offer = ["island","beta","android","ios"].includes(String(body.offer)) ? String(body.offer) : "island";
+    const offer = ["island","beta","android","ios","event"].includes(String(body.offer)) ? String(body.offer) : "island";
     await env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) VALUES(?,?,?,?)").bind(userId,offer,"impression",Math.floor(Date.now()/1000)).run();
     return json({success:true});
   } catch(error) {
