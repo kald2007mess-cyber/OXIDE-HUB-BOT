@@ -308,6 +308,12 @@ export async function onRequestGet({ request, env }) {
           await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='event'").bind(identity.user_uuid).run();
           return json({success:false,error:"EVENT_AD_EXPIRED"},409);
         }
+        const liveEvent = await env.DB.prepare("SELECT starts_at,ends_at,status,event_type FROM oxide_events ORDER BY id DESC LIMIT 1").first();
+        const liveSettings = await env.DB.prepare("SELECT enabled FROM oxide_event_settings WHERE id=1").first().catch(()=>null);
+        if(Number(liveSettings?.enabled)!==1||!liveEvent||liveEvent.status!=="active"||liveEvent.event_type!=="ads"||now<Number(liveEvent.starts_at)||now>=Number(liveEvent.ends_at)){
+          await env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='event'").bind(identity.user_uuid).run();
+          return json({success:false,error:"EVENT_NOT_ACTIVE"},409);
+        }
         const results = await env.DB.batch([
           env.DB.prepare("DELETE FROM adsgram_pending_offer WHERE user_id=? AND offer='event' AND created_at=?").bind(identity.user_uuid,Number(pending.created_at)),
           env.DB.prepare("INSERT INTO adsgram_ad_analytics(user_id,offer,event_type,created_at) SELECT ?,'event','completion',? WHERE changes()=1").bind(identity.user_uuid,now)
