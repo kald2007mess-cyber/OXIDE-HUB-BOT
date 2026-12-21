@@ -152,7 +152,7 @@ async function getOrCreateEvent(DB,now,env){
       .bind(String(settings?.event_type||"ads"),starts,ends,Number(settings?.enabled)===1?"active":"paused",now).run();
     event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
   }
-  if(event&&Number(event.ends_at)<=now&&event.status==="active"){
+  if(event&&Number(settings?.enabled)===1&&Number(event.ends_at)<=now&&event.status==="active"){
     const rankings=await getRankings(DB,event);
     await awardWinners(DB,event,rankings,now,settings||{});
     const prizeForRank=rank=>rank===1?(settings?.prize_1||"🌹"):rank===2?(settings?.prize_2||"🧸"):rank===3?(settings?.prize_3||"💝"):rank>=4&&rank<=6?(settings?.prize_4_6||"200 OX"):rank>=7&&rank<=9?(settings?.prize_7_9||"100 OX"):"—";
