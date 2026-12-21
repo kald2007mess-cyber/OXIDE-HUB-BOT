@@ -155,16 +155,13 @@ async function getOrCreateEvent(DB,now,env){
   if(event&&Number(event.ends_at)<=now&&event.status==="active"){
     const rankings=await getRankings(DB,event);
     await awardWinners(DB,event,rankings,now,settings||{});
-    const winners=rankings.slice(0,10).map(row=>({...row,prize:row.rank===1?(settings?.prize_1||"🌹"):row.rank===2?(settings?.prize_2||"🧸"):row.rank===3?(settings?.prize_3||"💝"):row.rank<=6?(settings?.prize_4_6||"200 OX"):(settings?.prize_7_9||"100 OX")}));
-    await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)")
-      .bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(winners),now).run();
     const prizeForRank=rank=>rank===1?(settings?.prize_1||"🌹"):rank===2?(settings?.prize_2||"🧸"):rank===3?(settings?.prize_3||"💝"):rank<=6?(settings?.prize_4_6||"200 OX"):(settings?.prize_7_9||"100 OX");
     const top=rankings.slice(0,10).map(row=>({...row,prize:prizeForRank(row.rank)}));
     await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(top),now).run();
     const owner=env?.OXIDE_OWNER_TELEGRAM_ID||env?.TELEGRAM_ADMIN_ID;
     if(owner&&env?.TELEGRAM_BOT_TOKEN){
       const lines=top.map(row=>{const nm=row.username?"@"+row.username:(row.firstName||row.publicId);const link=row.telegramId?'<a href="tg://user?id='+row.telegramId+'">'+nm+'</a>':nm;return "#"+row.rank+" • "+link+" • "+row.publicId+" • "+row.prize+" • "+row.score;});
-      const msg=["🏆 <b>نتائج مسابقة OXIDE HUB</b>","الموسم #"+event.event_number,"",...lines].join("\\n");
+      const msg=["🏆 <b>نتائج مسابقة OXIDE HUB</b>","الموسم #"+event.event_number,"",...lines].join("\n");
       await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:String(owner),text:msg,parse_mode:"HTML",disable_web_page_preview:true})}).catch(()=>{});
     }
     await DB.prepare("UPDATE oxide_events SET status='completed' WHERE id=? AND status='active'").bind(event.id).run();
