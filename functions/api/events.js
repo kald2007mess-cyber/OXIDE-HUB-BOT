@@ -133,30 +133,28 @@ async function awardWinners(DB,event,rankings,now) {
   }
 }
 
-async function getOrCreateEvent(DB,now) {
+async function getOrCreateEvent(DB,now){
+  const settings=await DB.prepare("SELECT * FROM oxide_event_settings WHERE id=1").first();
   let event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
-  if (event && event.status === "active" && event.event_type !== "ads") {
-    await DB.prepare("UPDATE oxide_events SET event_type='ads',ends_at=CASE WHEN ends_at-starts_at<? THEN starts_at+? ELSE ends_at END WHERE id=? AND status='active'").bind(EVENT_SECONDS,EVENT_SECONDS,event.id).run();
-    event = await DB.prepare("SELECT * FROM oxide_events WHERE id=?").bind(event.id).first();
-  }
-  if (!event) {
-    await DB.prepare(`
-      INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
-      VALUES(1,'ads',?,?, 'active',?)
-    `).bind(now,now+EVENT_SECONDS,now).run();
+  if(!event){
+    const starts=now+Number(settings?.start_delay_hours||2)*3600;
+    const ends=starts+Number(settings?.duration_hours||24)*3600;
+    await DB.prepare("INSERT INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at) VALUES(1,?,?,?,?,?)")
+      .bind(String(settings?.event_type||"ads"),starts,ends,Number(settings?.enabled)===1?"active":"paused",now).run();
     event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
-    return event;
   }
-  if (Number(event.ends_at)<=now && event.status==="active") {
+  if(event&&Number(event.ends_at)<=now&&event.status==="active"){
     const rankings=await getRankings(DB,event);
     await awardWinners(DB,event,rankings,now);
+    const winners=rankings.slice(0,10).map(row=>({...row,prize:row.rank===1?(settings?.prize_1||"🌹"):row.rank===2?(settings?.prize_2||"🧸"):row.rank===3?(settings?.prize_3||"💝"):row.rank<=6?(settings?.prize_4_6||"200 OX"):(settings?.prize_7_9||"100 OX")}));
+    await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)")
+      .bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(winners),now).run();
     await DB.prepare("UPDATE oxide_events SET status='completed' WHERE id=? AND status='active'").bind(event.id).run();
     const nextNumber=Number(event.event_number)+1;
-    const nextType="ads";
-    await DB.prepare(`
-      INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
-      VALUES(?,?,?,?, 'active',?)
-    `).bind(nextNumber,nextType,now,now+EVENT_SECONDS,now).run();
+    const nextStart=now+Number(settings?.start_delay_hours||2)*3600;
+    const nextEnd=nextStart+Number(settings?.duration_hours||24)*3600;
+    await DB.prepare("INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at) VALUES(?,?,?,?,?,?)")
+      .bind(nextNumber,String(settings?.event_type||"ads"),nextStart,nextEnd,Number(settings?.enabled)===1?"active":"paused",now).run();
     event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
   }
   return event;
