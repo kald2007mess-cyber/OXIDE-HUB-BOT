@@ -1,6 +1,6 @@
 import { getVisitor, json } from "./_lib/session.js";
 
-const EVENT_SECONDS = 3 * 24 * 60 * 60;
+const EVENT_SECONDS = 7 * 24 * 60 * 60;
 const PRIZES = [
   { rank: 1, code: "rose", label: "🌹" },
   { rank: 2, code: "teddy", label: "🧸" },
@@ -70,7 +70,7 @@ async function getRankings(DB, event) {
       JOIN users u ON u.user_uuid = a.user_id AND u.status='active'
       LEFT JOIN oxide_profiles p ON p.user_uuid=u.user_uuid
       WHERE a.event_type='completion'
-        AND a.offer IN ('island','beta','android','ios','beta_pc')
+        AND a.offer IN ('island','beta','android','ios','beta_pc','event')
         AND a.created_at>=? AND a.created_at<?
       GROUP BY u.user_uuid,u.public_id,p.username,p.first_name
       ORDER BY score DESC,u.public_id ASC
@@ -145,7 +145,7 @@ async function getOrCreateEvent(DB,now) {
     await awardWinners(DB,event,rankings,now);
     await DB.prepare("UPDATE oxide_events SET status='completed' WHERE id=? AND status='active'").bind(event.id).run();
     const nextNumber=Number(event.event_number)+1;
-    const nextType=nextNumber%2===1?"ads":"referrals";
+    const nextType="ads";
     await DB.prepare(`
       INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
       VALUES(?,?,?,?, 'active',?)
