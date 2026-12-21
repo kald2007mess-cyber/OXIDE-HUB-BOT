@@ -2168,6 +2168,27 @@ async function saveBroadcastChannel(){
  try{await broadcastChannelRequest({action:"channel_save",chat_id});document.getElementById("broadcastChannelChatId").value="";status.textContent="تمت إضافة القناة وجلب صورتها تلقائياً.";await loadBroadcastChannels();}
  catch(error){status.textContent="تعذرت إضافة القناة: "+error.message;}
 }
+function showBroadcastError(reason){
+ const status=document.getElementById("broadcastStatus");
+ const message=String(reason||"UNKNOWN_ERROR");
+ status.replaceChildren();
+ const heading=document.createElement("div");
+ heading.textContent="تعذر نشر الرسالة";
+ heading.style.cssText="font-weight:800;color:#ff7777;margin-bottom:8px";
+ const frame=document.createElement("div");
+ frame.style.cssText="border:2px solid #ef4444;background:rgba(127,29,29,.16);border-radius:12px;padding:12px;margin-top:8px;direction:ltr;text-align:left";
+ const label=document.createElement("div");
+ label.textContent="ERROR REASON";
+ label.style.cssText="color:#ff7777;font-size:11px;font-weight:800;letter-spacing:1px;margin-bottom:7px";
+ const pre=document.createElement("pre");
+ pre.textContent=message;
+ pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe1e1;margin:0 0 10px;font:13px/1.6 ui-monospace,monospace";
+ const copy=document.createElement("button");
+ copy.type="button";copy.className="secondary";copy.textContent="📋 نسخ سبب الخطأ";copy.style.cssText="width:auto;margin:0";
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(message);copy.textContent="✓ تم النسخ";}catch{const area=document.createElement("textarea");area.value=message;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();try{document.execCommand("copy");copy.textContent="✓ تم النسخ";}catch{copy.textContent="تعذر النسخ";}area.remove();}};
+ frame.append(label,pre,copy);
+ status.append(heading,frame);
+}
 async function publishBroadcast(){
   if(!hasAdminPermission("broadcast")){alert("ليس لديك صلاحية إرسال المنشورات.");return;}
  const button=document.getElementById("broadcastPublishButton"),status=document.getElementById("broadcastStatus");
@@ -2185,7 +2206,7 @@ async function publishBroadcast(){
   status.textContent="Рассылка принята к отправке. Количество получателей: "+Number(result.total||0)+". Отправка продолжится в фоновом режиме.";
   document.getElementById("broadcastMessage").value="";input.value="";
   await refreshBroadcastStatus();
- }catch(error){status.textContent="Не удалось опубликовать сообщение: "+error.message;alert(status.textContent);}
+ }catch(error){showBroadcastError(error?.message||String(error));}
  finally{button.disabled=false;}
 }
 async function refreshBroadcastStatus(){
