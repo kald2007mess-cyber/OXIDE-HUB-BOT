@@ -51,6 +51,10 @@ async function ensureTables(DB) {
       risk_score INTEGER NOT NULL DEFAULT 0
     )
   `).run();
+  const referralColumns = await DB.prepare("PRAGMA table_info(referrals)").all();
+  const referralNames = new Set((referralColumns.results || []).map(column => column.name));
+  if (!referralNames.has("status")) await DB.prepare("ALTER TABLE referrals ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'").run();
+  if (!referralNames.has("risk_score")) await DB.prepare("ALTER TABLE referrals ADD COLUMN risk_score INTEGER NOT NULL DEFAULT 0").run();
 }
 
 async function getRankings(DB, event) {
