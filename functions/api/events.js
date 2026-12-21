@@ -38,6 +38,7 @@ async function ensureTables(DB) {
     )
   `).run();
   await DB.prepare("CREATE INDEX IF NOT EXISTS idx_oxide_event_awards_user ON oxide_event_awards(user_uuid,created_at DESC)").run();
+  await DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_oxide_events_number ON oxide_events(event_number)").run();
   await DB.prepare("CREATE TABLE IF NOT EXISTS adsgram_ad_analytics (id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,offer TEXT NOT NULL DEFAULT 'island',event_type TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
   await DB.prepare(`
     CREATE TABLE IF NOT EXISTS referrals (
@@ -129,7 +130,7 @@ async function getOrCreateEvent(DB,now) {
   let event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
   if (!event) {
     await DB.prepare(`
-      INSERT INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
+      INSERT OR IGNORE INTO oxide_events(event_number,event_type,starts_at,ends_at,status,created_at)
       VALUES(1,'ads',?,?, 'active',?)
     `).bind(now,now+EVENT_SECONDS,now).run();
     event=await DB.prepare("SELECT * FROM oxide_events ORDER BY id DESC LIMIT 1").first();
