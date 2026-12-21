@@ -7587,23 +7587,38 @@ button.oxide-achievement[data-achievement="ads50"]:not(.unlocked) .oxide-achieve
 
 
 <style id="oxide-home-shortcuts">
-/* Homepage image shortcuts — retain the supplied artwork proportions. */
+/* Five medium-sized image shortcuts: three left, two right, without moving the coin. */
+#homePage .tap-stage{position:relative}
 #homePage .oxide-home-shortcuts{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
- width:100%;margin:12px 0 16px;padding:0 2px;
+ position:absolute!important;z-index:4!important;inset:50% 0 auto!important;
+ transform:translateY(-50%)!important;display:flex!important;
+ justify-content:space-between!important;align-items:center!important;
+ width:100%!important;height:auto!important;margin:0!important;padding:0 2px!important;
+ pointer-events:none!important;
+}
+#homePage .oxide-home-shortcut-column{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:center!important;gap:7px!important;width:clamp(56px,15vw,66px)!important;
+ pointer-events:auto!important;
 }
 #homePage .oxide-home-shortcut{
- display:block;position:relative;min-width:0;width:100%;padding:0;
- border:0;background:transparent;box-shadow:none;border-radius:0;
- cursor:pointer;line-height:0;appearance:none;-webkit-appearance:none;
+ display:block!important;position:relative!important;min-width:0!important;
+ width:100%!important;height:auto!important;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ border-radius:0!important;cursor:pointer!important;line-height:0!important;
+ appearance:none!important;-webkit-appearance:none!important;
 }
 #homePage .oxide-home-shortcut img{
- display:block;width:100%;height:auto;object-fit:contain;
- filter:drop-shadow(0 5px 10px rgba(0,0,0,.28));
+ display:block!important;width:100%!important;height:auto!important;
+ max-height:none!important;object-fit:contain!important;
+ filter:drop-shadow(0 5px 10px rgba(0,0,0,.32))!important;
 }
-#homePage .oxide-home-shortcut:active{transform:scale(.975);filter:brightness(1.12)}
+#homePage .oxide-home-shortcut:active{transform:scale(.96);filter:brightness(1.1)}
 #homePage .oxide-home-shortcut:focus-visible{outline:2px solid #8bdcff;outline-offset:3px;border-radius:14px}
-@media(max-width:360px){#homePage .oxide-home-shortcuts{gap:6px;margin:9px 0 13px}}
+#homePage .tap-coin{position:relative;z-index:2!important}
+@media(max-width:380px){
+ #homePage .oxide-home-shortcut-column{width:clamp(52px,14vw,58px)!important;gap:6px!important}
+}
 </style>
 <style id="oxide-winter-background-all-tabs">
 /* Reuse the homepage winter artwork as the shared background on every tab. */
