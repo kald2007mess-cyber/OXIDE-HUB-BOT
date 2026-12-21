@@ -161,7 +161,7 @@ async function getOrCreateEvent(DB,now,env){
     const owner=env?.OXIDE_OWNER_TELEGRAM_ID||env?.TELEGRAM_ADMIN_ID;
     if(Number(archiveResult?.meta?.changes||0)===1&&owner&&env?.TELEGRAM_BOT_TOKEN){
       const esc=value=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-      const lines=top.map(row=>{const nm=esc(row.username?"@"+row.username:(row.firstName||row.publicId));const link=row.telegramId?'<a href="tg://user?id='+esc(row.telegramId)+'">'+nm+'</a>':nm;return "#"+row.rank+" • "+link+" • "+esc(row.publicId)+" • "+esc(row.prize)+" • "+Number(row.score||0);});
+      const lines=top.map(row=>{const username=String(row.username||"").replace(/^@/,"");const nm=esc(username?"@"+username:(row.firstName||row.publicId));const href=row.telegramId?"tg://user?id="+esc(row.telegramId):username?"https://t.me/"+encodeURIComponent(username):"";const link=href?'<a href="'+href+'">'+nm+'</a>':nm;return "#"+row.rank+" • "+link+" • "+esc(row.publicId)+" • "+esc(row.prize)+" • "+Number(row.score||0);});
       const msg=["🏆 <b>نتائج مسابقة OXIDE HUB</b>","الموسم #"+event.event_number,"",...lines].join("\n");
       await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:String(owner),text:msg,parse_mode:"HTML",disable_web_page_preview:true})}).catch(()=>{});
     }
