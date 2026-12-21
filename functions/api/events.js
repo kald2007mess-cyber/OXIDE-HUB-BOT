@@ -213,7 +213,7 @@ export async function onRequestGet({request,env}) {
       prizes:{first:settings?.prize_1||"🌹",second:settings?.prize_2||"🧸",third:settings?.prize_3||"💝",fourthToSixth:settings?.prize_4_6||"200 OX",seventhToNinth:settings?.prize_7_9||"100 OX"},
       me:current?{rank:current.rank,score:current.score}: {rank:null,score:0},
       awards:awards.results||[],
-      prizes:PRIZES.map(({rank,code,label})=>({rank,code,label}))
+      prizeRanks:PRIZES.map(({rank,code,label})=>({rank,code,label}))
     });
   } catch(error) {
     console.error("OXIDE events API failed:",error);
