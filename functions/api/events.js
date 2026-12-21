@@ -169,6 +169,7 @@ export async function onRequestGet({request,env}) {
     if (!userUuid) return json({success:false,error:"NO_TELEGRAM_SESSION"},401);
     const now=Math.floor(Date.now()/1000);
     await ensureTables(env.DB);
+    const settings=await env.DB.prepare("SELECT * FROM oxide_event_settings WHERE id=1").first();
     const event=await getOrCreateEvent(env.DB,now);
     const rankings=await getRankings(env.DB,event);
     const current=rankings.find(row=>row.userUuid===userUuid) || null;
@@ -186,9 +187,12 @@ export async function onRequestGet({request,env}) {
         startsAt:Number(event.starts_at),
         endsAt:Number(event.ends_at),
         remainingSeconds:Math.max(0,Number(event.ends_at)-now),
-        status:event.status
+        status:event.status,
+        enabled:Number(settings?.enabled)===1,
+        soonLocked:Number(settings?.soon_locked)===1
       },
       leaderboard,
+      prizes:{first:settings?.prize_1||"🌹",second:settings?.prize_2||"🧸",third:settings?.prize_3||"💝",fourthToSixth:settings?.prize_4_6||"200 OX",seventhToNinth:settings?.prize_7_9||"100 OX"},
       me:current?{rank:current.rank,score:current.score}: {rank:null,score:0},
       awards:awards.results||[],
       prizes:PRIZES.map(({rank,code,label})=>({rank,code,label}))
