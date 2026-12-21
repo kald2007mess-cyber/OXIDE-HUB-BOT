@@ -3,6 +3,8 @@ import { authorizeAdmin, adminAuthResponse } from "../_lib/admin-auth.js";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 const DEFAULTS={start_delay_hours:2,duration_hours:24,event_type:"ads",enabled:0,soon_locked:1,prize_1:"🌹",prize_2:"🧸",prize_3:"💝",prize_4_6:"200 OX",prize_7_9:"100 OX"};
 async function ensure(DB){
+ await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_events(id INTEGER PRIMARY KEY AUTOINCREMENT,event_number INTEGER NOT NULL,event_type TEXT NOT NULL,starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',created_at INTEGER NOT NULL)").run();
+ await DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_oxide_events_number ON oxide_events(event_number)").run();
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_event_settings(
   id INTEGER PRIMARY KEY CHECK(id=1),start_delay_hours INTEGER NOT NULL DEFAULT 2,duration_hours INTEGER NOT NULL DEFAULT 24,
   event_type TEXT NOT NULL DEFAULT 'ads',enabled INTEGER NOT NULL DEFAULT 0,soon_locked INTEGER NOT NULL DEFAULT 1,
