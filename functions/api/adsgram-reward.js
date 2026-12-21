@@ -381,7 +381,8 @@ export async function onRequestPost({ request, env }) {
     if (offer === "event") {
       const now = Math.floor(Date.now()/1000);
       const event = await env.DB.prepare("SELECT id,event_type,starts_at,ends_at,status FROM oxide_events ORDER BY id DESC LIMIT 1").first();
-      if (!event || event.event_type !== "ads" || event.status !== "active" || now < Number(event.starts_at) || now >= Number(event.ends_at)) {
+      const eventSettings = await env.DB.prepare("SELECT enabled FROM oxide_event_settings WHERE id=1").first().catch(()=>null);
+      if (Number(eventSettings?.enabled)!==1 || !event || event.event_type !== "ads" || event.status !== "active" || now < Number(event.starts_at) || now >= Number(event.ends_at)) {
         return json({success:false,error:"EVENT_NOT_ACTIVE"},409);
       }
       await env.DB.prepare("DELETE FROM oxide_wheel_ad_pending WHERE user_id=?").bind(userId).run();
