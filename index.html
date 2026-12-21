@@ -7564,3 +7564,71 @@ body:not(.oxide-home-mode) .navigation{
  -webkit-backdrop-filter:none!important;
 }
 </style>
+
+
+<!-- OXIDE NIGHT ASSETS: background and coin swap -->
+<style id="oxide-night-assets-style">
+:root{--oxide-night-wallpaper:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/cdb9a2d75c889138fa9267c469e431138308fc65/night/file_0000000047b48210ac8ae38ca8bb0cdd.png");--oxide-night-coin:url("https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/cdb9a2d75c889138fa9267c469e431138308fc65/night/file_00000000140881f499b14f095570a46b.png")}
+html.oxide-night-theme body,
+html.oxide-night-theme body.oxide-home-mode,
+html.oxide-night-theme body:not(.oxide-home-mode){
+ background-color:#061323!important;
+ background-image:var(--oxide-night-wallpaper)!important;
+ background-position:center center!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+}
+html.oxide-night-theme body .navigation{
+ background-image:linear-gradient(rgba(0,8,24,.32),rgba(0,8,24,.32)),var(--oxide-night-wallpaper)!important;
+ background-position:center center!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-color:transparent!important;
+}
+html.oxide-night-theme #homePage .tap-coin img{
+ width:100%!important;height:100%!important;object-fit:contain!important;
+ mix-blend-mode:normal!important;filter:drop-shadow(0 0 15px rgba(83,190,255,.58))!important;
+}
+html.oxide-night-theme #homePage .tap-value-upgrade img{mix-blend-mode:normal!important;object-fit:contain!important}
+html.oxide-night-theme #tapBalance::after,
+html.oxide-night-theme #skillsBalance::after,
+html.oxide-night-theme #pointsBalance::after,
+html.oxide-night-theme #missionTopBalance::after,
+html.oxide-night-theme #referralShardBalance::after{
+ background-image:var(--oxide-night-coin)!important;
+ background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;
+ filter:drop-shadow(0 0 7px rgba(73,190,255,.65))!important;
+}
+</style>
+<script id="oxide-night-asset-swap">
+(function(){
+ const nightCoin="https://raw.githubusercontent.com/kald2007mess-cyber/OXIDE-HUB-BOT/cdb9a2d75c889138fa9267c469e431138308fc65/night/file_00000000140881f499b14f095570a46b.png";
+ const coinSelector=".tap-coin img,.tap-value-upgrade img,.oxide-coin-inline,.oxide-exchange-coin,.oxide-pixel-coin,.oxide-referral-coin,.ranking-coin-icon,.platform-coin-icon,.oxide-account-coin-icon img";
+ const originalCoinFile="file_0000000028bc81f4bbe37fca54a47e63.png";
+ function syncCoins(){
+  const night=document.documentElement.classList.contains("oxide-night-theme");
+  document.querySelectorAll(coinSelector).forEach(img=>{
+   if(!img || !img.getAttribute("src"))return;
+   const src=img.getAttribute("src");
+   if(!img.dataset.oxideDayCoin && src.includes(originalCoinFile))img.dataset.oxideDayCoin=src;
+   if(!img.dataset.oxideDayCoin && /oxide|coin/i.test((img.alt||"")+" "+(img.className||"")) && !src.includes("oxide_145_coins.png"))img.dataset.oxideDayCoin=src;
+   if(!img.dataset.oxideDayCoin)return;
+   const wanted=night?nightCoin:img.dataset.oxideDayCoin;
+   if(src!==wanted)img.setAttribute("src",wanted);
+  });
+ }
+ function start(){
+  syncCoins();
+  const observer=new MutationObserver(syncCoins);
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  const oldApply=window.__oxideNightAssetObserver;
+  if(oldApply)oldApply.disconnect();
+  window.__oxideNightAssetObserver=observer;
+  const rootObserver=new MutationObserver(syncCoins);
+  rootObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
