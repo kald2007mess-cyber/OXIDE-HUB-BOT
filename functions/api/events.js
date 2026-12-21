@@ -157,9 +157,9 @@ async function getOrCreateEvent(DB,now,env){
     await awardWinners(DB,event,rankings,now,settings||{});
     const prizeForRank=rank=>rank===1?(settings?.prize_1||"🌹"):rank===2?(settings?.prize_2||"🧸"):rank===3?(settings?.prize_3||"💝"):rank>=4&&rank<=6?(settings?.prize_4_6||"200 OX"):rank>=7&&rank<=9?(settings?.prize_7_9||"100 OX"):"—";
     const top=rankings.slice(0,10).map(row=>({...row,prize:prizeForRank(row.rank)}));
-    await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(top),now).run();
+    const archiveResult=await DB.prepare("INSERT OR IGNORE INTO oxide_event_history(event_id,event_number,event_type,starts_at,ends_at,results_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(Number(event.id),Number(event.event_number),String(event.event_type),Number(event.starts_at),Number(event.ends_at),JSON.stringify(top),now).run();
     const owner=env?.OXIDE_OWNER_TELEGRAM_ID||env?.TELEGRAM_ADMIN_ID;
-    if(owner&&env?.TELEGRAM_BOT_TOKEN){
+    if(Number(archiveResult?.meta?.changes||0)===1&&owner&&env?.TELEGRAM_BOT_TOKEN){
       const esc=value=>String(value??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
       const lines=top.map(row=>{const nm=esc(row.username?"@"+row.username:(row.firstName||row.publicId));const link=row.telegramId?'<a href="tg://user?id='+esc(row.telegramId)+'">'+nm+'</a>':nm;return "#"+row.rank+" • "+link+" • "+esc(row.publicId)+" • "+esc(row.prize)+" • "+Number(row.score||0);});
       const msg=["🏆 <b>نتائج مسابقة OXIDE HUB</b>","الموسم #"+event.event_number,"",...lines].join("\n");
