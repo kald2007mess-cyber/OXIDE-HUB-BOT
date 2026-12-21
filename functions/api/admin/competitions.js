@@ -1,18 +1,18 @@
 import { authorizeAdmin, adminAuthResponse } from "../_lib/admin-auth.js";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
-const DEFAULTS={start_delay_hours:2,duration_hours:24,event_type:"ads",enabled:0,soon_locked:1,prize_1:"🌹",prize_2:"🧸",prize_3:"💝",prize_4_6:"200 OX",prize_7_9:"100 OX"};
+const DEFAULTS={start_delay_hours:2,duration_hours:24,event_type:"ads",enabled:1,soon_locked:1,prize_1:"🌹",prize_2:"🧸",prize_3:"💝",prize_4_6:"200 OX",prize_7_9:"100 OX"};
 async function ensure(DB){
  await DB.prepare("CREATE TABLE IF NOT EXISTS oxide_events(id INTEGER PRIMARY KEY AUTOINCREMENT,event_number INTEGER NOT NULL,event_type TEXT NOT NULL,starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'active',created_at INTEGER NOT NULL)").run();
  await DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_oxide_events_number ON oxide_events(event_number)").run();
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_event_settings(
   id INTEGER PRIMARY KEY CHECK(id=1),start_delay_hours INTEGER NOT NULL DEFAULT 2,duration_hours INTEGER NOT NULL DEFAULT 24,
-  event_type TEXT NOT NULL DEFAULT 'ads',enabled INTEGER NOT NULL DEFAULT 0,soon_locked INTEGER NOT NULL DEFAULT 1,
+  event_type TEXT NOT NULL DEFAULT 'ads',enabled INTEGER NOT NULL DEFAULT 1,soon_locked INTEGER NOT NULL DEFAULT 1,
   prize_1 TEXT NOT NULL DEFAULT '🌹',prize_2 TEXT NOT NULL DEFAULT '🧸',prize_3 TEXT NOT NULL DEFAULT '💝',
   prize_4_6 TEXT NOT NULL DEFAULT '200 OX',prize_7_9 TEXT NOT NULL DEFAULT '100 OX',updated_at INTEGER NOT NULL
  )`).run();
  await DB.prepare(`INSERT OR IGNORE INTO oxide_event_settings(id,start_delay_hours,duration_hours,event_type,enabled,soon_locked,prize_1,prize_2,prize_3,prize_4_6,prize_7_9,updated_at)
- VALUES(1,2,24,'ads',0,1,'🌹','🧸','💝','200 OX','100 OX',?)`).bind(Math.floor(Date.now()/1000)).run();
+ VALUES(1,2,24,'ads',1,1,'🌹','🧸','💝','200 OX','100 OX',?)`).bind(Math.floor(Date.now()/1000)).run();
  await DB.prepare(`CREATE TABLE IF NOT EXISTS oxide_event_history(
   id INTEGER PRIMARY KEY AUTOINCREMENT,event_id INTEGER NOT NULL UNIQUE,event_number INTEGER NOT NULL,event_type TEXT NOT NULL,
   starts_at INTEGER NOT NULL,ends_at INTEGER NOT NULL,results_json TEXT NOT NULL,created_at INTEGER NOT NULL
