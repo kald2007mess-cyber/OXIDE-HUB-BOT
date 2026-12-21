@@ -187,7 +187,7 @@ export async function onRequestGet({request,env}) {
     await ensureTables(env.DB);
     const settings=await env.DB.prepare("SELECT * FROM oxide_event_settings WHERE id=1").first();
     const event=await getOrCreateEvent(env.DB,now,env);
-    const rankings=await getRankings(env.DB,event);
+    const rankings=event.status==="active"&&Number(settings?.enabled)===1&&now>=Number(event.starts_at)&&now<Number(event.ends_at)?await getRankings(env.DB,event):[];
     const current=rankings.find(row=>row.userUuid===userUuid) || null;
     const awards=await env.DB.prepare(`
       SELECT event_id,rank,prize_code,prize_value,created_at
