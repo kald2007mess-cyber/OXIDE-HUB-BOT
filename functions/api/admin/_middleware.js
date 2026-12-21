@@ -7,7 +7,7 @@ const READ_ACTIONS = new Set([
 const MUTATING_ENDPOINTS = new Set([
   "beta-delivery-upload","beta-delivery","broadcast","downloads","download-conditions","frames","achievements",
   "maintenance","news","redeem-codes","redemption-offers","reset-ads",
-  "reset-data","reviews","rewards","security","support","tasks",
+  "reset-data","reviews","rewards","security","support","tasks","competitions",
   "platform-delivery","platform-unlock","platform-visibility"
 ]);
 const LABELS = {
@@ -28,6 +28,7 @@ const LABELS = {
   "rewards":"إدارة المكافآت",
   "security":"تعديل إعدادات الأمان",
   "support":"إدارة الدعم الفني",
+  "competitions":"إدارة مسابقات الأبطال",
   "tasks":"إدارة المهام",
   "platform-delivery":"إدارة ملفات المنصات",
   "platform-unlock":"فتح منصة",
